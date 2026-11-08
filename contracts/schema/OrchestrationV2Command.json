@@ -320,6 +320,16 @@
         },
         "threadId": {
           "type": "string"
+        },
+        "onlyIfUnused": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -566,6 +576,37 @@
         "type",
         "commandId",
         "threadId"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "thread.tag.set"
+          ]
+        },
+        "commandId": {
+          "type": "string"
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string"
+        },
+        "tagged": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "type",
+        "commandId",
+        "threadId",
+        "tag",
+        "tagged"
       ],
       "additionalProperties": true
     },
@@ -2331,6 +2372,16 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sideChat": {
+          "anyOf": [
+            {
+              "type": "boolean"
             },
             {
               "type": "null"

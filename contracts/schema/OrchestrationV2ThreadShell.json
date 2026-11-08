@@ -784,6 +784,19 @@
         }
       ]
     },
+    "tags": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "lastVisitedAt": {
       "anyOf": [
         {
@@ -942,6 +955,16 @@
         },
         "rootThreadId": {
           "type": "string"
+        },
+        "sideChat": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

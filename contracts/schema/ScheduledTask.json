@@ -131,6 +131,9 @@
           "type": "null"
         }
       ]
+    },
+    "blockedByPolicy": {
+      "type": "string"
     }
   },
   "required": [
@@ -344,6 +347,25 @@
           "required": [
             "type",
             "timeOfDay"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "once"
+              ]
+            },
+            "runAt": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "runAt"
           ],
           "additionalProperties": true
         },

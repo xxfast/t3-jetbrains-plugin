@@ -1,4 +1,4 @@
-// Generated from v0.1.5 by contracts/generate.ts, do not edit.
+// Generated from v0.1.7 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -50,6 +50,8 @@ public sealed interface ProjectMutation {
     val faviconPath: String? = null,
     val defaultThreadEnvMode: String? = null,
     val scripts: List<ProjectScript>? = null,
+    val pinned: Boolean? = null,
+    val archived: Boolean? = null,
   ) : ProjectMutation
 
   @Serializable

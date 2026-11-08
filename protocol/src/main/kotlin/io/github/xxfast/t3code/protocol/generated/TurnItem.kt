@@ -1,4 +1,4 @@
-// Generated from v0.1.5 by contracts/generate.ts, do not edit.
+// Generated from v0.1.7 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -109,6 +109,7 @@ public sealed interface TurnItem {
     val textOmitted: Boolean? = null,
     val context: MessageContext? = null,
     val attachments: List<ChatAttachment>,
+    val modelSwitch: ModelSwitch? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(
@@ -494,6 +495,7 @@ public sealed interface TurnItem {
     val checkpointId: String,
     val scopeId: String,
     val files: List<CheckpointFileSummary>,
+    val filesTotal: CheckpointFileTotals? = null,
     val filesOmitted: Boolean? = null,
   ) : TurnItem {
     @Serializable
@@ -527,6 +529,7 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run_interrupt_request",
     val message: String,
+    val unresponsiveAt: String? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(

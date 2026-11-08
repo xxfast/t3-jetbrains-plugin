@@ -1,4 +1,4 @@
-// Generated from v0.1.5 by contracts/generate.ts, do not edit.
+// Generated from v0.1.7 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -304,6 +304,7 @@ public data class AppThread(
   val autoSettleDisabledAt: String? = null,
   val pinOrderKey: String? = null,
   val activeOrderKey: String? = null,
+  val tags: List<String>? = null,
   val lastVisitedAt: String? = null,
   val opens: ThreadOpens? = null,
   val titleRegeneration: ThreadTitleRegeneration? = null,
@@ -405,6 +406,7 @@ public data class AppThreadLineage(
   val parentThreadId: String?,
   val relationshipToParent: String?,
   val rootThreadId: String,
+  val sideChat: Boolean? = null,
 )
 
 @Serializable
@@ -431,6 +433,7 @@ public data class Checkpoint(
   val ref: String,
   val status: String,
   val files: List<CheckpointFileSummary>,
+  val filesTotal: CheckpointFileTotals? = null,
   val capturedAt: String,
 )
 
@@ -447,6 +450,13 @@ public data class CheckpointCapabilities(
 public data class CheckpointFileSummary(
   val path: String,
   val kind: String,
+  val additions: Long,
+  val deletions: Long,
+)
+
+@Serializable
+public data class CheckpointFileTotals(
+  val count: Long,
   val additions: Long,
   val deletions: Long,
 )
@@ -804,6 +814,12 @@ public data class LinkOrigin(
   val sessionId: String,
   val label: String,
   val access: String? = null,
+)
+
+@Serializable
+public data class ModelSwitch(
+  val from: ModelSelection,
+  val to: ModelSelection,
 )
 
 @Serializable
@@ -1675,6 +1691,7 @@ public data class TurnCapabilities(
   val supportsInterrupt: Boolean,
   val supportsActiveSteering: Boolean,
   val activeSteeringInterruptsTools: Boolean? = null,
+  val activeSteeringAcceptsAttachments: Boolean? = null,
   val supportsSteeringByInterruptRestart: Boolean,
   val supportsQueuedMessages: Boolean,
   val terminalStatusQuality: String,
@@ -2346,6 +2363,12 @@ public sealed interface ScheduledTaskSchedule {
   ) : ScheduledTaskSchedule
 
   @Serializable
+  public data class Once(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "once",
+    val runAt: String,
+  ) : ScheduledTaskSchedule
+
+  @Serializable
   public data class Webhook(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "webhook",
     val signature: ScheduledTaskWebhookSignature?,
@@ -2376,6 +2399,7 @@ public object ScheduledTaskScheduleSerializer : KSerializer<ScheduledTaskSchedul
     when (element["type"]?.jsonPrimitive?.contentOrNull) {
       "interval" -> ScheduledTaskSchedule.Interval.serializer()
       "fixed_time" -> ScheduledTaskSchedule.FixedTime.serializer()
+      "once" -> ScheduledTaskSchedule.Once.serializer()
       "webhook" -> ScheduledTaskSchedule.Webhook.serializer()
       else -> ScheduledTaskSchedule.Unknown.serializer()
     }
@@ -2396,6 +2420,8 @@ public object ScheduledTaskScheduleSerializer : KSerializer<ScheduledTaskSchedul
         ScheduledTaskSchedule.Interval.serializer().serialize(encoder, value)
       is ScheduledTaskSchedule.FixedTime ->
         ScheduledTaskSchedule.FixedTime.serializer().serialize(encoder, value)
+      is ScheduledTaskSchedule.Once ->
+        ScheduledTaskSchedule.Once.serializer().serialize(encoder, value)
       is ScheduledTaskSchedule.Webhook ->
         ScheduledTaskSchedule.Webhook.serializer().serialize(encoder, value)
       is ScheduledTaskSchedule.Unknown ->
@@ -2532,6 +2558,7 @@ public data class SelectProviderOptionDescriptor(
   val options: List<ProviderOptionChoice>,
   val currentValue: String? = null,
   val promptInjectedValues: List<String>? = null,
+  val role: String? = null,
 ) : ProviderOptionDescriptor
 
 @Serializable
@@ -3238,6 +3265,7 @@ public sealed interface TurnTokenUsage {
   public val cacheCreationTokens: Long?
   public val reasoningTokens: Long?
   public val hasSubagents: Boolean
+  public val localCommand: Boolean?
   public val usageStatus: String
   public val inputTokens: Long
   public val outputTokens: Long
@@ -3249,10 +3277,19 @@ public sealed interface TurnTokenUsage {
     override val cacheCreationTokens: Long? = null,
     override val reasoningTokens: Long? = null,
     override val hasSubagents: Boolean,
+    val models: List<String>? = null,
+    override val localCommand: Boolean? = null,
+    val otherUsage: TurnTokenUsage.MainAgent.OtherUsage? = null,
     override val usageStatus: String,
     override val inputTokens: Long,
     override val outputTokens: Long,
-  ) : TurnTokenUsage
+  ) : TurnTokenUsage {
+    @Serializable
+    public data class OtherUsage(
+      val inputTokens: Long,
+      val outputTokens: Long,
+    )
+  }
 
   /** A variant this build doesn't know. [raw] is the whole object as received. */
   @Serializable(with = UnknownTurnTokenUsageSerializer::class)
@@ -3262,6 +3299,7 @@ public sealed interface TurnTokenUsage {
     override val cacheCreationTokens: Long?,
     override val reasoningTokens: Long?,
     override val hasSubagents: Boolean,
+    override val localCommand: Boolean?,
     override val usageStatus: String,
     override val inputTokens: Long,
     override val outputTokens: Long,
@@ -3310,6 +3348,7 @@ public object UnknownTurnTokenUsageSerializer : KSerializer<TurnTokenUsage.Unkno
       cacheCreationTokens = long("cacheCreationTokens"),
       reasoningTokens = long("reasoningTokens"),
       hasSubagents = boolean("hasSubagents") ?: false,
+      localCommand = boolean("localCommand"),
       usageStatus = string("usageStatus") ?: "",
       inputTokens = long("inputTokens") ?: 0L,
       outputTokens = long("outputTokens") ?: 0L,

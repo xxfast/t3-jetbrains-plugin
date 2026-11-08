@@ -5,6 +5,8 @@ import io.github.xxfast.t3code.protocol.generated.ScheduledTask
 import io.github.xxfast.t3code.protocol.generated.ScheduledTaskSchedule
 import java.time.Duration
 import java.time.Instant
+import java.time.ZoneOffset
+import java.util.Locale
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
@@ -30,6 +32,13 @@ class ScheduledTasksLogicTest {
     assertEquals("Sun, Mon, Tue, Wed, Thu at 09:00", scheduleLabel(fixed(0, 1, 2, 3, 4)))
     val unknown = ScheduledTaskSchedule.Unknown(type = "cron", raw = JsonObject(emptyMap()))
     assertEquals("cron", scheduleLabel(unknown))
+  }
+
+  @Test
+  fun `a once schedule shows when it runs, or what it got when that doesn't parse`() {
+    val once = ScheduledTaskSchedule.Once(runAt = "2026-11-12T09:00:00Z")
+    assertEquals("Once, Nov 12, 2026, 9:00 AM", scheduleLabel(once, ZoneOffset.UTC, Locale.US).replace('\u202f', ' '))
+    assertEquals("Once, soon", scheduleLabel(ScheduledTaskSchedule.Once(runAt = "soon")))
   }
 
   @Test

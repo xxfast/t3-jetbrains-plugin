@@ -203,6 +203,27 @@
               "type": "null"
             }
           ]
+        },
+        "pinned": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "archived": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "description": "Threads and files are kept."
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

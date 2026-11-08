@@ -538,6 +538,16 @@
           "items": {
             "$ref": "#/$defs/ChatAttachment"
           }
+        },
+        "modelSwitch": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OrchestrationV2ModelSwitch"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -3265,6 +3275,9 @@
             "$ref": "#/$defs/OrchestrationV2CheckpointFileSummary"
           }
         },
+        "filesTotal": {
+          "$ref": "#/$defs/OrchestrationV2CheckpointFileTotals"
+        },
         "filesOmitted": {
           "type": "boolean",
           "enum": [
@@ -3489,6 +3502,9 @@
           ]
         },
         "message": {
+          "type": "string"
+        },
+        "unresponsiveAt": {
           "type": "string"
         }
       },
@@ -6658,6 +6674,32 @@
       ],
       "additionalProperties": true
     },
+    "OrchestrationV2CheckpointFileTotals": {
+      "type": "object",
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "additions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "deletions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "count",
+        "additions",
+        "deletions"
+      ],
+      "additionalProperties": true
+    },
     "OrchestrationV2FileChangeDetail": {
       "type": "object",
       "properties": {
@@ -6747,6 +6789,22 @@
       },
       "required": [
         "fileName"
+      ],
+      "additionalProperties": true
+    },
+    "OrchestrationV2ModelSwitch": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/ModelSelection"
+        },
+        "to": {
+          "$ref": "#/$defs/ModelSelection"
+        }
+      },
+      "required": [
+        "from",
+        "to"
       ],
       "additionalProperties": true
     },

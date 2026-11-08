@@ -1,4 +1,4 @@
-// Generated from v0.1.5 by contracts/generate.ts, do not edit.
+// Generated from v0.1.7 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -102,6 +102,7 @@ public sealed interface Command {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.delete",
     override val commandId: String,
     val threadId: String,
+    val onlyIfUnused: Boolean? = null,
   ) : Command
 
   @Serializable
@@ -166,6 +167,15 @@ public sealed interface Command {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.unpin",
     override val commandId: String,
     val threadId: String,
+  ) : Command
+
+  @Serializable
+  public data class ThreadTagSet(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.tag.set",
+    override val commandId: String,
+    val threadId: String,
+    val tag: String,
+    val tagged: Boolean,
   ) : Command
 
   @Serializable
@@ -719,6 +729,7 @@ public sealed interface Command {
     val targetThreadId: String,
     val sourcePoint: ThreadForkSourcePoint,
     val title: String? = null,
+    val sideChat: Boolean? = null,
     val createdAt: String? = null,
   ) : Command
 
@@ -830,6 +841,7 @@ public object CommandSerializer : KSerializer<Command> {
       "thread.auto-settle.set" -> Command.ThreadAutoSettleSet.serializer()
       "thread.pin" -> Command.ThreadPin.serializer()
       "thread.unpin" -> Command.ThreadUnpin.serializer()
+      "thread.tag.set" -> Command.ThreadTagSet.serializer()
       "thread.pin.reorder" -> Command.ThreadPinReorder.serializer()
       "thread.active.reorder" -> Command.ThreadActiveReorder.serializer()
       "thread.visit" -> Command.ThreadVisit.serializer()
@@ -905,6 +917,7 @@ public object CommandSerializer : KSerializer<Command> {
         Command.ThreadAutoSettleSet.serializer().serialize(encoder, value)
       is Command.ThreadPin -> Command.ThreadPin.serializer().serialize(encoder, value)
       is Command.ThreadUnpin -> Command.ThreadUnpin.serializer().serialize(encoder, value)
+      is Command.ThreadTagSet -> Command.ThreadTagSet.serializer().serialize(encoder, value)
       is Command.ThreadPinReorder -> Command.ThreadPinReorder.serializer().serialize(encoder, value)
       is Command.ThreadActiveReorder ->
         Command.ThreadActiveReorder.serializer().serialize(encoder, value)

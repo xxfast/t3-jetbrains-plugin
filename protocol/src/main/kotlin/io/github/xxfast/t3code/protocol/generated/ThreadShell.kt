@@ -1,4 +1,4 @@
-// Generated from v0.1.5 by contracts/generate.ts, do not edit.
+// Generated from v0.1.7 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -79,6 +79,7 @@ public data class ThreadShell(
   val autoSettleDisabledAt: String? = null,
   val pinOrderKey: String? = null,
   val activeOrderKey: String? = null,
+  val tags: List<String>? = null,
   val lastVisitedAt: String? = null,
   val opens: ThreadOpens? = null,
   val titleRegeneration: ThreadTitleRegeneration? = null,

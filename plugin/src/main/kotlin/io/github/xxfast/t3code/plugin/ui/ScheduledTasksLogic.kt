@@ -3,6 +3,10 @@ package io.github.xxfast.t3code.plugin.ui
 import io.github.xxfast.t3code.protocol.generated.ScheduledTask
 import io.github.xxfast.t3code.protocol.generated.ScheduledTaskSchedule
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import kotlin.math.ceil
 
 // Ports from apps/web/src/components/settings/ScheduledTasksSettings.tsx and
@@ -12,11 +16,26 @@ import kotlin.math.ceil
 private val WEEKDAY_LABELS: List<String> = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
 
 /**
- * `scheduleLabel`, ScheduledTasksSettings.tsx:289: "On webhook", "Every 30 min",
- * "Weekdays at 09:00". A trigger this build doesn't know shows its type; upstream has no such case.
+ * `scheduleLabel`, ScheduledTasksSettings.tsx:302: "On webhook", "Once, 12 Nov 2026, 09:00",
+ * "Every 30 min", "Weekdays at 09:00". `ONCE_FORMATTER` is a medium date and a short time. A
+ * `runAt` that doesn't parse shows as written, where upstream prints "Invalid Date". A trigger
+ * this build doesn't know shows its type; upstream has no such case.
  */
-fun scheduleLabel(schedule: ScheduledTaskSchedule): String = when (schedule) {
+fun scheduleLabel(
+  schedule: ScheduledTaskSchedule,
+  zone: ZoneId = ZoneId.systemDefault(),
+  locale: Locale = Locale.getDefault(),
+): String = when (schedule) {
   is ScheduledTaskSchedule.Webhook -> "On webhook"
+  is ScheduledTaskSchedule.Once -> {
+    val format: DateTimeFormatter = DateTimeFormatter
+      .ofLocalizedDateTime(FormatStyle.MEDIUM, FormatStyle.SHORT)
+      .withLocale(locale)
+      .withZone(zone)
+    val runAt: String = schedule.runAt.toInstantOrNull()?.let(format::format) ?: schedule.runAt
+    "Once, $runAt"
+  }
+
   is ScheduledTaskSchedule.Interval ->
     if (schedule.everyMs % 60_000 == 0L) "Every ${schedule.everyMs / 60_000} min"
     else "Every ${Math.round(schedule.everyMs / 1000.0)} sec"
