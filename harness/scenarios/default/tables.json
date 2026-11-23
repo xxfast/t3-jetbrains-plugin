@@ -1,0 +1,83 @@
+{
+  "threads": [
+    {
+      "id": "thr_01JC7T0B0LESPRSTAT",
+      "projectId": "prj_01JB2K7Q9V3XKSTORE",
+      "title": "Which PRs still need a look",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JC7T0B0LESPRSTAT"
+      },
+      "status": "completed",
+      "branch": "main",
+      "latestRunId": "run_01JC7T0B1LESRUN1",
+      "itemCount": 2,
+      "visibleItemCount": 2,
+      "hasActionableProposedPlan": false,
+      "createdAt": "2026-11-20T02:00:00.000Z",
+      "updatedAt": "2026-11-20T02:01:30.000Z"
+    }
+  ],
+  "runs": {
+    "thr_01JC7T0B0LESPRSTAT": [
+      {
+        "id": "run_01JC7T0B1LESRUN1",
+        "threadId": "thr_01JC7T0B0LESPRSTAT",
+        "ordinal": 1,
+        "status": "completed",
+        "providerInstanceId": "codex",
+        "modelSelection": {
+          "instanceId": "codex",
+          "model": "gpt-5"
+        },
+        "userMessageId": "msg_tb_u1",
+        "requestedAt": "2026-11-20T02:00:00.000Z",
+        "startedAt": "2026-11-20T02:00:01.000Z",
+        "completedAt": "2026-11-20T02:01:30.000Z"
+      }
+    ]
+  },
+  "items": {
+    "thr_01JC7T0B0LESPRSTAT": [
+      {
+        "type": "user_message",
+        "id": "tb-u1",
+        "threadId": "thr_01JC7T0B0LESPRSTAT",
+        "runId": "run_01JC7T0B1LESRUN1",
+        "ordinal": 1,
+        "status": "completed",
+        "messageId": "msg_tb_u1",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "Which PRs still need a look? Put it in a table.",
+        "startedAt": "2026-11-20T02:00:00.000Z",
+        "completedAt": "2026-11-20T02:00:00.000Z",
+        "updatedAt": "2026-11-20T02:00:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "tb-a1",
+        "threadId": "thr_01JC7T0B0LESPRSTAT",
+        "runId": "run_01JC7T0B1LESRUN1",
+        "ordinal": 2,
+        "status": "completed",
+        "messageId": "msg_tb_a1",
+        "streaming": false,
+        "text": "Four PRs are still open. Here's where each one stands:\n\n| PR | State | Next step |\n| --- | --- | --- |\n| #494 | Approved, but CI fails on the iOS simulator job since the Xcode 26 image landed | Pin the runner image to the previous Xcode until the simulator flake is understood, then rerun |\n| #497 | Changes requested: the reviewer wants the `KStore` codec split out of the file module | Move `JsonCodec` into its own source set and keep the old entry point as a deprecated alias |\n| #501 | Draft, waiting on a decision about whether `IndexedDB` writes should batch | Ask in the thread whether batching belongs in this PR or a follow-up, and benchmark both |\n| #503 | Ready for review, no reviewers assigned yet | Request a review from whoever last touched `storage-browser` |\n\nThe issues they close:\n\n| # | Issue |\n| --- | --- |\n| 212 | Crash on iOS when the store file is missing |\n| 230 | Codec module pulls kotlinx-io into every target |\n| 241 | Writes to IndexedDB from several tabs race and the last writer silently wins over everything the other tabs wrote in between, so a user who edits settings in two tabs loses half of them |\n| 248 | Benchmark the IndexedDB codec |\n| 251 | Document the migration path |\n| 255 | Flaky test on wasmJs |\n\nCI status per target, which is wider than the lane:\n\n| PR | jvm | android | iosArm64 | iosSim | js | wasmJs |\n| --- | --- | --- | --- | --- | --- | --- |\n| #494 | passed | passed | passed | failed | passed | passed |\n| #497 | passed | passed | skipped | skipped | passed | failed |\n| #501 | running | queued | queued | queued | queued | queued |\n| #503 | passed | passed | passed | passed | passed | passed |\n\n#494 is the closest to landing.",
+        "startedAt": "2026-11-20T02:00:05.000Z",
+        "completedAt": "2026-11-20T02:01:30.000Z",
+        "updatedAt": "2026-11-20T02:01:30.000Z"
+      }
+    ]
+  }
+}

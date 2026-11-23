@@ -14,7 +14,6 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.jetbrains.jewel.markdown.MarkdownBlock
-import org.jetbrains.jewel.markdown.extensions.github.tables.GitHubTableProcessorExtension
 import org.jetbrains.jewel.markdown.processing.MarkdownProcessor
 import org.jetbrains.jewel.markdown.rendering.DefaultInlineMarkdownRenderer
 import org.jetbrains.jewel.markdown.rendering.InlinesStyling
@@ -22,7 +21,7 @@ import org.jetbrains.jewel.markdown.InlineMarkdown
 import org.junit.jupiter.api.Test
 
 class ThreadFindTest {
-  private val processor = MarkdownProcessor(listOf(GitHubTableProcessorExtension))
+  private val processor = MarkdownProcessor(listOf(ChatTableProcessorExtension))
   private val inlineStyling = InlinesStyling(
     TextStyle.Default, SpanStyle(), SpanStyle(), SpanStyle(), SpanStyle(), SpanStyle(),
     SpanStyle(), SpanStyle(), SpanStyle(), SpanStyle(), SpanStyle(),
@@ -143,14 +142,10 @@ class ThreadFindTest {
     assertEquals(0, matches.first().segment)
   }
 
-  /** Jewel's table model is internal; read it reflectively here to replay its render order. */
+  /** The cells in the order `ChatTableLayout` composes them: header, then row by row. */
   private fun cellContents(table: MarkdownBlock): List<List<InlineMarkdown>> {
-    fun cells(row: Any): List<Any> = row.javaClass.getMethod("getCells").invoke(row) as List<Any>
-    val header: Any = table.javaClass.getMethod("getHeader").invoke(table)
-    val rows: List<Any> = table.javaClass.getMethod("getRows").invoke(table) as List<Any>
-    @Suppress("UNCHECKED_CAST")
-    return (listOf(header) + rows).flatMap(::cells)
-      .map { it.javaClass.getMethod("getContent").invoke(it) as List<InlineMarkdown> }
+    val block: ChatTableBlock = table as ChatTableBlock
+    return (listOf(block.header) + block.rows).flatten().map { it.content }
   }
 
   @Test

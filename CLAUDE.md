@@ -79,7 +79,9 @@ How it fits together:
   that land as Tasks rows over `after` delays, `subagent-approval.json` with a running parent
   whose subagent waits on an approval (it stays in the inbox, out of the Working shelf),
   `code-blocks.json` with Kotlin, TypeScript, JSON, shell, bare and unknown fences and a Kotlin
-  block that streams in, `usage-limit.json` with a run a usage limit stopped (the recovery
+  block that streams in, `tables.json` with a `PR | State | Next step` table whose PR column
+  keeps its word width next to long prose, a `# | Issue` table with one title that wraps and a
+  seven column CI table that overflows the lane and scrolls sideways, `usage-limit.json` with a run a usage limit stopped (the recovery
   banner above the composer; the plain error banner over the timeline is `unread.json`'s
   failed "Run the wasmJs browser tests headless"), `notifications.json` with `transitions`,
   thread-level `after`s that lay fields over a row: "Fix predictive back on iOS 26" completes

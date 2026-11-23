@@ -127,8 +127,6 @@ import org.jetbrains.jewel.markdown.extensions.github.strikethrough.GitHubStrike
 import org.jetbrains.jewel.markdown.extensions.github.strikethrough.GitHubStrikethroughRendererExtension
 import org.jetbrains.jewel.markdown.extensions.github.tables.GfmTableColors
 import org.jetbrains.jewel.markdown.extensions.github.tables.GfmTableStyling
-import org.jetbrains.jewel.markdown.extensions.github.tables.GitHubTableProcessorExtension
-import org.jetbrains.jewel.markdown.extensions.github.tables.GitHubTableRendererExtension
 import org.jetbrains.jewel.markdown.extensions.markdownBlockRenderer
 import org.jetbrains.jewel.markdown.processing.MarkdownProcessor
 import org.jetbrains.jewel.markdown.rendering.InlinesStyling
@@ -1995,7 +1993,8 @@ private fun chatMarkdownProcessor(
   skills: List<ServerProviderSkill>,
 ): MarkdownProcessor = MarkdownProcessor(
   listOf(
-    GitHubTableProcessorExtension,
+    // Our own table block, so its columns size the browser's way (`ChatMarkdownTable.kt`)
+    ChatTableProcessorExtension,
     GitHubStrikethroughProcessorExtension(),
     AutolinkProcessorExtension,
     // Chips first: the favicon processor turns the images it doesn't know into text
@@ -2014,7 +2013,7 @@ private fun chatMarkdownRenderer(
   MarkdownBlockRenderer.create(
     styling,
     listOf(
-      GitHubTableRendererExtension(tableStyling, styling),
+      ChatTableRendererExtension(tableStyling, styling),
       GitHubStrikethroughRendererExtension,
       // Jewel asks the first image renderer only, so the chips' one wraps the favicons'
       MessageChipsRendererExtension(

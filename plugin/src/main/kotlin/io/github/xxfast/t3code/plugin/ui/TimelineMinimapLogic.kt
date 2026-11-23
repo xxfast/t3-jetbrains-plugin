@@ -25,7 +25,6 @@ import org.commonmark.node.Text
 import org.commonmark.parser.Parser
 import org.jetbrains.jewel.markdown.extensions.autolink.AutolinkProcessorExtension
 import org.jetbrains.jewel.markdown.extensions.github.strikethrough.GitHubStrikethroughProcessorExtension
-import org.jetbrains.jewel.markdown.extensions.github.tables.GitHubTableProcessorExtension
 
 /*
  * The timeline minimap's model and geometry, ported from upstream's
@@ -80,7 +79,7 @@ private fun resolveFinalAssistantTextForTurn(rows: List<TimelineRow>, userRowInd
 private val markdownPreviewParser: Parser = Parser.builder()
   .extensions(
     listOf(
-      GitHubTableProcessorExtension,
+      ChatTableProcessorExtension,
       GitHubStrikethroughProcessorExtension(),
       AutolinkProcessorExtension,
     ).mapNotNull { it.parserExtension },
