@@ -345,6 +345,19 @@
       <add-to-group group-id="GenerateGroup" anchor="last"/>
     </action>
 
+    <!-- Upstream's commandPalette.toggle. Not its mod+K, which is Commit here, nor mod+shift+A,
+         Find Action; mod+alt+K is Add to T3 thread, so shift joins it -->
+    <action
+      id="T3Code.CommandPalette"
+      class="io.github.xxfast.t3code.plugin.actions.CommandPaletteAction"
+      text="T3 Command Palette"
+      description="Search T3 threads and run T3 actions"
+      icon="/icons/t3Sidebar.svg">
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift K"/>
+      <keyboard-shortcut keymap="Mac OS X 10.5+" first-keystroke="meta alt shift K"/>
+      <keyboard-shortcut keymap="Mac OS X" first-keystroke="meta alt shift K"/>
+    </action>
+
     <!-- Upstream's thread.undo: the latest settle, snooze, unpin or archive, while its notice is up -->
     <action
       id="T3Code.UndoThreadAction"
