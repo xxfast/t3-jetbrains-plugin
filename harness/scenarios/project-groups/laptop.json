@@ -1,0 +1,82 @@
+{
+  "projects": [
+    {
+      "id": "prj_01JD7LAPTOPKSTORE0",
+      "title": "KStore (laptop)",
+      "workspaceRoot": "/home/xxfast/code/kstore",
+      "scripts": [],
+      "repositoryIdentity": {
+        "canonicalKey": "github.com/xxfast/kstore",
+        "locator": {
+          "source": "git-remote",
+          "remoteName": "origin",
+          "remoteUrl": "git@github.com:xxfast/KStore.git"
+        },
+        "webUrl": "https://github.com/xxfast/KStore",
+        "displayName": "xxfast/KStore",
+        "provider": "github",
+        "owner": "xxfast",
+        "name": "KStore",
+        "rootPath": "/home/xxfast/code/kstore"
+      },
+      "createdAt": "2026-09-01T10:00:00.000Z",
+      "updatedAt": "2026-10-12T19:20:00.000Z"
+    }
+  ],
+  "threads": [
+    {
+      "id": "thr_01JD7LAPTOPARCH01",
+      "projectId": "prj_01JD7LAPTOPKSTORE0",
+      "title": "Spike a SQLDelight codec",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JD7LAPTOPARCH01"
+      },
+      "status": "completed",
+      "latestRunId": null,
+      "itemCount": 7,
+      "visibleItemCount": 7,
+      "hasActionableProposedPlan": false,
+      "archivedAt": "2026-09-28T08:30:00.000Z",
+      "createdAt": "2026-09-20T09:00:00.000Z",
+      "updatedAt": "2026-09-20T10:12:00.000Z",
+      "settledAt": "2026-09-20T10:12:00.000Z",
+      "settledOverride": "settled"
+    },
+    {
+      "id": "thr_01JD7LAPTOPARCH02",
+      "projectId": "prj_01JD7LAPTOPKSTORE0",
+      "title": "Try Okio 3.10 on Android",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JD7LAPTOPARCH02"
+      },
+      "status": "completed",
+      "latestRunId": null,
+      "itemCount": 7,
+      "visibleItemCount": 7,
+      "hasActionableProposedPlan": false,
+      "archivedAt": "2026-10-14T21:05:00.000Z",
+      "createdAt": "2026-10-05T14:00:00.000Z",
+      "updatedAt": "2026-10-05T15:40:00.000Z",
+      "settledAt": "2026-10-05T15:40:00.000Z",
+      "settledOverride": "settled"
+    }
+  ]
+}

@@ -246,6 +246,11 @@ public class WebSocketT3Client internal constructor(
     return decode(PullRequestDetail.serializer(), call("pullRequests.detail", payload))
   }
 
+  override suspend fun archivedShellSnapshot(): ArchivedShellSnapshot {
+    val result: JsonElement = call("orchestration.getArchivedShellSnapshot", buildJsonObject {})
+    return decode(ArchivedShellSnapshot.serializer(), result)
+  }
+
   override suspend fun listRefs(input: VcsListRefsInput): VcsListRefsResult {
     val payload: JsonElement = T3JsonOut.encodeToJsonElement(VcsListRefsInput.serializer(), input)
     return decode(VcsListRefsResult.serializer(), call("vcs.listRefs", payload))

@@ -33,6 +33,7 @@ export const CURATED: ReadonlyArray<readonly [name: string, module: string]> = [
   ["OrchestrationV2ShellStreamItem", "orchestrationV2.ts"],
   ["OrchestrationV2SubscribeThreadInput", "orchestrationV2.ts"],
   ["OrchestrationV2ThreadStreamItem", "orchestrationV2.ts"],
+  ["OrchestrationV2ArchivedShellSnapshot", "orchestrationV2.ts"],
   ["OrchestrationGetTurnDiffInput", "checkpointDiff.ts"],
   ["OrchestrationGetTurnDiffResult", "checkpointDiff.ts"],
   ["OrchestrationGetFullThreadDiffInput", "checkpointDiff.ts"],

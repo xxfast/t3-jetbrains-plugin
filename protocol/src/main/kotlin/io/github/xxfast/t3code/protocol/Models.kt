@@ -27,6 +27,13 @@ public typealias ProjectRecord = io.github.xxfast.t3code.protocol.generated.Proj
 /** `OrchestrationV2ThreadShell`, the list row. */
 public typealias Thread = ThreadShell
 
+/**
+ * `OrchestrationV2ArchivedShellSnapshot`, what `orchestration.getArchivedShellSnapshot` answers:
+ * every archived thread and the projects they belong to. The live shell stream never has them.
+ */
+public typealias ArchivedShellSnapshot =
+  io.github.xxfast.t3code.protocol.generated.ArchivedShellSnapshot
+
 /** A `Run` is upstream's "turn". `ordinal` is what the diff RPCs call a turn count. */
 public typealias Run = io.github.xxfast.t3code.protocol.generated.Run
 

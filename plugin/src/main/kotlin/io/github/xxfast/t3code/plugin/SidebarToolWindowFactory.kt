@@ -304,6 +304,11 @@ class SidebarToolWindowFactory : ToolWindowFactory, DumbAware {
     toolWindow.contentManager.addContent(
       ContentFactory.getInstance().createContent(scheduled, "Scheduled", false),
     )
+    // Upstream's Settings > Archive, the archived threads `subscribeShell` never sends
+    val archived: JComponent = JewelComposePanel { ArchivedThreadsContent(project) }
+    toolWindow.contentManager.addContent(
+      ContentFactory.getInstance().createContent(archived, "Archived", false),
+    )
   }
 }
 

@@ -30,6 +30,7 @@ import io.github.xxfast.t3code.plugin.ui.useThreadDiscoveredPorts
 import io.github.xxfast.t3code.plugin.ui.buildPendingUserInputAnswers
 import io.github.xxfast.t3code.plugin.review.checkpointForRun
 import io.github.xxfast.t3code.protocol.Checkpoint
+import io.github.xxfast.t3code.protocol.ArchivedShellSnapshot
 import io.github.xxfast.t3code.protocol.ConnectionState
 import io.github.xxfast.t3code.protocol.DEFAULT_SNOOZE_PRESETS
 import io.github.xxfast.t3code.protocol.Project
@@ -132,7 +133,8 @@ class FixtureClientTest {
     val folders: List<Path> = list(scenarios).filter { it.isDirectory() }
     assertEquals(
       listOf(
-        "auth-error", "boring", "default", "disconnected", "empty-server", "pairing", "read-only",
+        "auth-error", "boring", "default", "disconnected", "empty-server", "pairing",
+        "project-groups", "read-only",
       ),
       folders.map { it.name },
     )
@@ -947,6 +949,31 @@ class FixtureClientTest {
   }
 
   @Test
+  fun `the archived snapshot is the archived rows and their projects, live`() = runTest {
+    val client = FixtureClient(scenarios.resolve("project-groups"), backgroundScope)
+    client.threads.first { it.isNotEmpty() }
+    val snapshot: ArchivedShellSnapshot = client.archivedShellSnapshot()
+    assertEquals(
+      setOf("thr_01JBZQ2D8NARCHIVE", LAPTOP_ARCHIVED, "thr_01JD7LAPTOPARCH02"),
+      snapshot.threads.map { it.id }.toSet(),
+    )
+    assertEquals(
+      setOf("prj_01JB2K8M4R7DROUTER", "prj_01JD7LAPTOPKSTORE0"),
+      snapshot.projects.map { it.id }.toSet(),
+    )
+
+    client.dispatch(Command.ThreadUnarchive(commandId = "c1", threadId = LAPTOP_ARCHIVED))
+    client.threads.first { threads ->
+      threads.any { it.id == LAPTOP_ARCHIVED && it.archivedAt == null }
+    }
+    client.dispatch(Command.ThreadDelete(commandId = "c2", threadId = "thr_01JD7LAPTOPARCH02"))
+    client.threads.first { threads -> threads.none { it.id == "thr_01JD7LAPTOPARCH02" } }
+    val after: ArchivedShellSnapshot = client.archivedShellSnapshot()
+    assertEquals(listOf("thr_01JBZQ2D8NARCHIVE"), after.threads.map { it.id })
+    assertEquals(listOf("prj_01JB2K8M4R7DROUTER"), after.projects.map { it.id })
+  }
+
+  @Test
   fun `auto-settle opts out and back in`() = runTest {
     val client = FixtureClient(default, backgroundScope)
     client.threads.first { threads -> threads.any { it.id == IDLE } }
@@ -1244,3 +1271,5 @@ class FixtureClientTest {
     const val QUESTION_REQUEST = "req_01JC4D7R0QA1"
   }
 }
+
+private const val LAPTOP_ARCHIVED: String = "thr_01JD7LAPTOPARCH01"

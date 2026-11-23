@@ -99,6 +99,13 @@ public interface T3Client {
   public suspend fun pullRequestDetail(ref: PullRequestRef): PullRequestDetail
 
   /**
+   * `orchestration.getArchivedShellSnapshot` (`orchestration:read`): every archived thread and
+   * its project. `subscribeShell` always sends `archivedThreads: []`, so this is the only way to
+   * list archives from before this session.
+   */
+  public suspend fun archivedShellSnapshot(): ArchivedShellSnapshot
+
+  /**
    * The project's favicon as encoded image bytes, or null when the server has none for it.
    * `assets.createUrl` then a GET of the signed URL it answers with; either failing throws.
    */

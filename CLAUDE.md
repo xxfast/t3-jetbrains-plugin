@@ -118,7 +118,9 @@ How it fits together:
   marked stale under the banner (`ShellSnapshotCache`, #71). `boring/` is that copy plus
   default's `connection.json` and `waiting-approval.json`, for the boring sidebar: turn it on
   by hand in Settings > Tools > T3 Code > Beta, then close KStore's folder for its attention
-  dot. Shapes are the same `:protocol` types the real client decodes, so scenarios double as
+  dot. `project-groups/` is that copy plus default's `connection.json` and `laptop.json`, a
+  third project "KStore (laptop)" at another root with KStore's `canonicalKey` and two
+  archived threads, so the project filter and the Archived tab show one KStore group. Shapes are the same `:protocol` types the real client decodes, so scenarios double as
   test fixtures.
 - Items may carry an `after` delay in milliseconds. The fixture client replays them in order so a
   "running" thread visibly grows, which is the only way to design streaming.

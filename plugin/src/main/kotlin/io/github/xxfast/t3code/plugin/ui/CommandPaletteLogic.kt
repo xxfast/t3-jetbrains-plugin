@@ -707,19 +707,35 @@ fun normalizeSearchText(value: String): String =
     .trim()
 
 /**
- * `buildSidebarProjectPickerEntries`, apps/web/src/sidebarProjectGrouping.ts:173: the preferred
- * project moves to the top, the rest keep their order. The plugin has no logical project groups,
- * so each project is its own entry and its own target.
+ * `buildSidebarProjectPickerEntries`, apps/web/src/sidebarProjectGrouping.ts:219, over
+ * CommandPalette.tsx's `pickableProjectGroups(projectGroups)`: one entry per logical project
+ * group (ProjectGroupingLogic.kt), the group holding [preferredProjectId] first, the rest in
+ * order. Each entry is the group's target project titled with the group's label, upstream's
+ * `{ ...targetProject, displayName: group.displayName }`.
  */
 fun buildSidebarProjectPickerEntries(
   projects: List<Project>,
   preferredProjectId: String?,
 ): List<Project> {
-  val preferredIndex: Int = projects.indexOfFirst { it.id == preferredProjectId }
-  if (preferredIndex <= 0) return projects
-  return listOf(projects[preferredIndex]) +
-    projects.subList(0, preferredIndex) +
-    projects.subList(preferredIndex + 1, projects.size)
+  val entries: List<Pair<Project, Boolean>> =
+    pickableProjectGroups(buildProjectGroups(projects)).mapNotNull { group ->
+      val members: List<Project> = group.members.filter(::isPickableProjectMember)
+      val isPreferred: Boolean = preferredProjectId != null &&
+        preferredProjectId in group.memberProjectIds
+      // Upstream falls back to a member in the preferred environment; there's only one here
+      val preferredProject: Project? =
+        if (preferredProjectId == null) null
+        else members.find { it.id == preferredProjectId } ?: members.firstOrNull()
+      val targetProject: Project = preferredProject
+        ?: members.find { it.id == group.representative.id }
+        ?: members.firstOrNull()
+        ?: return@mapNotNull null
+      targetProject.copy(title = group.label) to isPreferred
+    }
+  // The current project leads, even ahead of pinned projects
+  val preferred: Pair<Project, Boolean> = entries.find { (_, isPreferred) -> isPreferred }
+    ?: return entries.map { (project, _) -> project }
+  return (listOf(preferred) + entries.filter { it !== preferred }).map { (project, _) -> project }
 }
 
 private val TITLE_ORDER: Collator = Collator.getInstance()

@@ -299,9 +299,16 @@ fun resolveSidebarProjectScopeKeys(
  * `toggleProjectScopeKey` (Sidebar.tsx): a Shift-click puts [id] in the scope or takes it out.
  * Taking out the last one is all projects again.
  */
-fun toggleProjectScopeKey(filter: ProjectFilter, id: String): ProjectFilter {
+fun toggleProjectScopeKey(filter: ProjectFilter, id: String): ProjectFilter =
+  toggleProjectScopeKeys(filter, setOf(id))
+
+/**
+ * [toggleProjectScopeKey] for a logical project group (ProjectGroupingLogic.kt): every one of
+ * its [ids] in the scope, or all of them out when they're all in already.
+ */
+fun toggleProjectScopeKeys(filter: ProjectFilter, ids: Set<String>): ProjectFilter {
   val keys: Set<String> = (filter as? ProjectFilter.Only)?.ids.orEmpty()
-  val next: Set<String> = if (id in keys) keys - id else keys + id
+  val next: Set<String> = if (keys.containsAll(ids)) keys - ids else keys + ids
   return if (next.isEmpty()) ProjectFilter.All else ProjectFilter.Only(next)
 }
 
@@ -320,9 +327,11 @@ data class FilterChoice(
 /**
  * The project picker: "All projects", then the projects this window has [open], then the rest,
  * with a [divider] above the rest when both are there (ours: an IDE window is about its own
- * projects). [scoped] is upstream's `scopedProjectGroups`, the projects the filter lists in server
- * order, for the trigger's favicons and [tooltip]. A [query] keeps only the projects it matches,
- * upstream's `filterSidebarProjectScopeItems` (Sidebar.logic.ts): "All projects" goes.
+ * projects). Each entry is a logical project group (`buildProjectGroups`), so one repository
+ * checked out twice is one choice that scopes to both. [scoped] is upstream's
+ * `scopedProjectGroups`, a representative per group the filter lists in server order, for the
+ * trigger's favicons and [tooltip]. A [query] keeps only the groups it matches, upstream's
+ * `filterSidebarProjectScopeItems` (Sidebar.logic.ts): "All projects" goes.
  */
 data class FilterChoices(
   val entries: List<FilterChoice>,
@@ -338,30 +347,37 @@ fun filterChoices(
   query: String = "",
 ): FilterChoices {
   val searching: Boolean = query.isNotBlank()
-  val scoped: List<Project> = filter.scopedProjects(projects)
-  val listed: List<Project> =
-    if (searching) projects.filter { projectScopeMatches(it.title, query) } else projects
-  val (ours: List<Project>, rest: List<Project>) = listed.partition { it.id in open }
+  val groups: List<ProjectGroup> = buildProjectGroups(projects)
+  // Sidebar.tsx's `chosenScopeProjectKeys`: a group is scoped when the filter lists any member
+  val scopedGroups: List<ProjectGroup> =
+    if (filter == ProjectFilter.All) emptyList()
+    else groups.filter { group -> group.memberProjectIds.any(filter::allows) }
+  val scoped: List<Project> = scopedGroups.map { it.representative }
+  val listed: List<ProjectGroup> =
+    if (searching) groups.filter { projectScopeMatches(it.label, query) } else groups
+  val (ours: List<ProjectGroup>, rest: List<ProjectGroup>) =
+    listed.partition { group -> group.memberProjectIds.any { it in open } }
   val entries: List<FilterChoice> = buildList {
     // Upstream's "all" always clears the scope, Shift or not
     if (!searching) {
       add(FilterChoice(ALL_PROJECTS, null, scoped.isEmpty(), ProjectFilter.All, ProjectFilter.All))
     }
-    (ours + rest).forEach { project ->
+    (ours + rest).forEach { group ->
+      val ids: Set<String> = group.memberProjectIds.toSet()
       add(
         FilterChoice(
-          label = project.title,
-          project = project,
-          selected = project in scoped,
-          picks = ProjectFilter.Only(setOf(project.id)),
-          toggles = toggleProjectScopeKey(filter, project.id),
+          label = group.label,
+          project = group.representative,
+          selected = filter is ProjectFilter.Only && filter.ids.containsAll(ids),
+          picks = ProjectFilter.Only(ids),
+          toggles = toggleProjectScopeKeys(filter, ids),
         ),
       )
     }
   }
   val tooltip: String = when {
-    scoped.isEmpty() -> FILTER_BY_PROJECT
-    else -> "$FILTER_BY_PROJECT: ${scoped.joinToString(", ") { it.title }}"
+    scopedGroups.isEmpty() -> FILTER_BY_PROJECT
+    else -> "$FILTER_BY_PROJECT: ${scopedGroups.joinToString(", ") { it.label }}"
   }
   val divider: Int? =
     if (ours.isNotEmpty() && rest.isNotEmpty()) entries.size - rest.size else null

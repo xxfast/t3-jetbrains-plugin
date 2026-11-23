@@ -11,6 +11,8 @@ import io.github.xxfast.t3code.plugin.ui.THREAD_SNOOZE
 import io.github.xxfast.t3code.plugin.ui.THREAD_TITLE_REGENERATION
 import io.github.xxfast.t3code.plugin.ui.instance
 import io.github.xxfast.t3code.plugin.ui.serverKey
+import io.github.xxfast.t3code.protocol.ArchivedShellSnapshot
+import io.github.xxfast.t3code.protocol.archived
 import io.github.xxfast.t3code.protocol.ConnectionState
 import io.github.xxfast.t3code.protocol.ConversationMessage
 import io.github.xxfast.t3code.protocol.DEFAULT_SNOOZE_PRESETS
@@ -335,6 +337,23 @@ class FixtureClient(
     val known: List<PullRequestListEntry> =
       scenario?.pullRequests.orEmpty() + scenario?.olderPullRequests.orEmpty()
     return fixturePullRequestDetail(known, ref)
+  }
+
+  /**
+   * The scenario's archived threads and their projects, after a moment so the Archived tab shows
+   * its loading line. Read from [threads], so an unarchive or delete in this session drops the row
+   * here, and the unarchived row reaches the Sidebar the way `thread.updated` would.
+   */
+  override suspend fun archivedShellSnapshot(): ArchivedShellSnapshot {
+    delay(ARCHIVED_SNAPSHOT_MILLIS)
+    val archived: List<Thread> = threads.value.filter { it.archived }
+    val projectIds: Set<String> = archived.map { it.projectId }.toSet()
+    return ArchivedShellSnapshot(
+      schemaVersion = 2,
+      snapshotSequence = sequence.get(),
+      projects = projects.value.filter { it.id in projectIds },
+      threads = archived,
+    )
   }
 
   /** The scenario's `previewSessions` for [threadId]. */
@@ -1822,6 +1841,9 @@ private const val PROVIDER_SCAN_MILLIS: Long = 400
 
 /** How long the fake `pullRequests.list` and `pullRequests.detail` take. */
 private const val PULL_REQUEST_LOOKUP_MILLIS: Long = 250
+
+/** How long `orchestration.getArchivedShellSnapshot` takes in fixture mode. */
+private const val ARCHIVED_SNAPSHOT_MILLIS: Long = 400
 
 /** How long the fake `preview.stopLocalServer` takes. */
 private const val STOP_SERVER_MILLIS: Long = 800
