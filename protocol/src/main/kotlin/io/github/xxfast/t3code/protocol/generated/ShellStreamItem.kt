@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -26,6 +26,11 @@ public sealed interface ShellStreamItem {
   @Serializable
   public data class Synchronized(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "synchronized",
+  ) : ShellStreamItem
+
+  @Serializable
+  public data class SnapshotRequired(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "snapshot-required",
   ) : ShellStreamItem
 
   @Serializable
@@ -79,6 +84,7 @@ public object ShellStreamItemSerializer : KSerializer<ShellStreamItem> {
   private fun select(element: JsonObject): DeserializationStrategy<ShellStreamItem> =
     when (element["kind"]?.jsonPrimitive?.contentOrNull) {
       "synchronized" -> ShellStreamItem.Synchronized.serializer()
+      "snapshot-required" -> ShellStreamItem.SnapshotRequired.serializer()
       "snapshot" -> ShellStreamItem.Snapshot.serializer()
       "project.updated" -> ShellStreamItem.ProjectUpdated.serializer()
       "project.removed" -> ShellStreamItem.ProjectRemoved.serializer()
@@ -101,6 +107,8 @@ public object ShellStreamItemSerializer : KSerializer<ShellStreamItem> {
     when (value) {
       is ShellStreamItem.Synchronized ->
         ShellStreamItem.Synchronized.serializer().serialize(encoder, value)
+      is ShellStreamItem.SnapshotRequired ->
+        ShellStreamItem.SnapshotRequired.serializer().serialize(encoder, value)
       is ShellStreamItem.Snapshot -> ShellStreamItem.Snapshot.serializer().serialize(encoder, value)
       is ShellStreamItem.ProjectUpdated ->
         ShellStreamItem.ProjectUpdated.serializer().serialize(encoder, value)

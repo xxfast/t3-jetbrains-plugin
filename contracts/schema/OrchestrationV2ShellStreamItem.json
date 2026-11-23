@@ -24,6 +24,21 @@
         "kind": {
           "type": "string",
           "enum": [
+            "snapshot-required"
+          ]
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
             "snapshot"
           ]
         },
@@ -161,6 +176,85 @@
     }
   ],
   "$defs": {
+    "IssueActor": {
+      "type": "object",
+      "properties": {
+        "isBot": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "login": {
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "avatarUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "login",
+        "name",
+        "avatarUrl"
+      ],
+      "additionalProperties": true
+    },
+    "LastThreadTitleRegeneration": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "renamed",
+            "unchanged",
+            "failed"
+          ]
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "requestId": {
+          "type": "string"
+        },
+        "completedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "requestId",
+        "completedAt"
+      ],
+      "additionalProperties": true
+    },
     "ModelSelection": {
       "type": "object",
       "properties": {
@@ -203,6 +297,16 @@
         },
         "title": {
           "type": "string"
+        },
+        "hasCustomTitle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "workspaceRoot": {
           "type": "string"
@@ -405,26 +509,6 @@
       ],
       "additionalProperties": true
     },
-    "OrchestrationV2DelegatedFrom": {
-      "type": "object",
-      "properties": {
-        "environmentId": {
-          "type": "string"
-        },
-        "threadId": {
-          "type": "string"
-        },
-        "title": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "environmentId",
-        "threadId",
-        "title"
-      ],
-      "additionalProperties": true
-    },
     "OrchestrationV2LatestVisibleMessageSummary": {
       "type": "object",
       "properties": {
@@ -527,6 +611,26 @@
       ],
       "additionalProperties": true
     },
+    "OrchestrationV2LinkedSender": {
+      "type": "object",
+      "properties": {
+        "environmentId": {
+          "type": "string"
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "environmentId",
+        "threadId",
+        "title"
+      ],
+      "additionalProperties": true
+    },
     "OrchestrationV2OlderSettledCount": {
       "type": "object",
       "properties": {
@@ -575,6 +679,36 @@
         {
           "type": "object",
           "properties": {
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceThreadId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "taskId": {
               "type": "string"
             },
@@ -589,6 +723,26 @@
               ]
             },
             "parentTaskId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nativeItemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "runId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -647,6 +801,36 @@
         {
           "type": "object",
           "properties": {
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceThreadId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "taskId": {
               "type": "string"
             },
@@ -661,6 +845,26 @@
               ]
             },
             "parentTaskId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nativeItemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "runId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -699,6 +903,36 @@
         {
           "type": "object",
           "properties": {
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceThreadId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "taskId": {
               "type": "string"
             },
@@ -713,6 +947,26 @@
               ]
             },
             "parentTaskId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nativeItemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "runId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -751,6 +1005,36 @@
         {
           "type": "object",
           "properties": {
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceThreadId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "taskId": {
               "type": "string"
             },
@@ -765,6 +1049,26 @@
               ]
             },
             "parentTaskId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nativeItemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "runId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -803,6 +1107,36 @@
         {
           "type": "object",
           "properties": {
+            "command": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sourceThreadId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "taskId": {
               "type": "string"
             },
@@ -817,6 +1151,26 @@
               ]
             },
             "parentTaskId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nativeItemId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "runId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -880,6 +1234,16 @@
           "type": "string"
         },
         "blocking": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "userOnly": {
           "anyOf": [
             {
               "type": "boolean"
@@ -1188,6 +1552,19 @@
             }
           ]
         },
+        "issues": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ThreadIssueLink"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "lineage": {
           "$ref": "#/$defs/OrchestrationV2AppThreadLineage"
         },
@@ -1317,7 +1694,7 @@
         "delegatedFrom": {
           "anyOf": [
             {
-              "$ref": "#/$defs/OrchestrationV2DelegatedFrom"
+              "$ref": "#/$defs/OrchestrationV2LinkedSender"
             },
             {
               "type": "null"
@@ -1386,6 +1763,16 @@
           ]
         },
         "latestRunStopRequested": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "latestRunBackgroundWake": {
           "anyOf": [
             {
               "type": "boolean"
@@ -1916,6 +2303,23 @@
             }
           ]
         },
+        "lastTitleRegeneration": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/LastThreadTitleRegeneration"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "deletedAt": {
           "anyOf": [
             {
@@ -1996,6 +2400,16 @@
             }
           ]
         },
+        "stopOnSettle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "async": {
           "anyOf": [
             {
@@ -2033,50 +2447,6 @@
         "command",
         "icon",
         "runOnWorktreeCreate"
-      ],
-      "additionalProperties": true
-    },
-    "PullRequestActor": {
-      "type": "object",
-      "properties": {
-        "isBot": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "login": {
-          "type": "string"
-        },
-        "name": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "avatarUrl": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "login",
-        "name",
-        "avatarUrl"
       ],
       "additionalProperties": true
     },
@@ -2287,6 +2657,58 @@
         }
       ]
     },
+    "ThreadIssueLink": {
+      "type": "object",
+      "properties": {
+        "tracker": {
+          "type": "string"
+        },
+        "host": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "key": {
+          "type": "string"
+        },
+        "projectId": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "manual",
+            "agent"
+          ]
+        },
+        "linkedAt": {
+          "type": "string"
+        },
+        "displayKey": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tracker",
+        "host",
+        "scope",
+        "key",
+        "projectId",
+        "url",
+        "source",
+        "linkedAt",
+        "displayKey",
+        "title"
+      ],
+      "additionalProperties": true
+    },
     "ThreadLinkedPullRequest": {
       "type": "object",
       "properties": {
@@ -2481,7 +2903,7 @@
             {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/PullRequestActor"
+                  "$ref": "#/$defs/IssueActor"
                 },
                 {
                   "type": "null"
@@ -2582,6 +3004,16 @@
                 "conflicting",
                 "unknown"
               ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rebaseRequired": {
+          "anyOf": [
+            {
+              "type": "boolean"
             },
             {
               "type": "null"
@@ -2718,6 +3150,29 @@
             }
           ]
         },
+        "awaitingApproval": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalAnnounced": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "remarksThrough": {
           "type": "string"
         },
@@ -2730,10 +3185,51 @@
         "conflicting": {
           "type": "boolean"
         },
+        "rebaseRequired": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mergeQueueRemovalId": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "wakes": {
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991
+        },
+        "awaitingBaseline": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "all",
+                "checks"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "checksAwaitedSince": {
           "anyOf": [
@@ -2745,6 +3241,29 @@
                 {
                   "type": "null"
                 }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "checksPending": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "until": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "merged"
               ]
             },
             {

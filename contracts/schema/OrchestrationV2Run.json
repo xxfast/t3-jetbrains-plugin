@@ -98,6 +98,16 @@
         }
       ]
     },
+    "steerWhenReadyRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "requestedAt": {
       "type": "string"
     },
@@ -142,6 +152,26 @@
       ]
     },
     "restartContinuationOfRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manualContinuationOfRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usageLimitContinuationOfRunId": {
       "anyOf": [
         {
           "type": "string"
@@ -221,6 +251,16 @@
       "anyOf": [
         {
           "$ref": "#/$defs/OrchestrationV2ThreadLaunchWorkspaceStrategy"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "freshContext": {
+      "anyOf": [
+        {
+          "type": "boolean"
         },
         {
           "type": "null"

@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 

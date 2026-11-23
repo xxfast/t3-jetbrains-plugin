@@ -244,6 +244,16 @@
             }
           ]
         },
+        "stopOnSettle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "async": {
           "anyOf": [
             {

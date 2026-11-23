@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -35,17 +35,19 @@ public data class ThreadShell(
   val linkedPullRequest: ThreadLinkedPullRequest? = null,
   val pullRequests: List<ThreadPullRequestLink>? = null,
   val branchPullRequest: ThreadLinkedPullRequest? = null,
+  val issues: List<ThreadIssueLink>? = null,
   val lineage: AppThreadLineage,
   val forkedFrom: ThreadShell.ForkedFrom?,
   val activeProviderThreadId: String?,
   val historyOrigin: String? = null,
   val linkOrigin: LinkOrigin? = null,
-  val delegatedFrom: DelegatedFrom? = null,
+  val delegatedFrom: LinkedSender? = null,
   val latestRunId: String?,
   val latestRunRequestedAt: String? = null,
   val latestRunStartedAt: String? = null,
   val latestRunCompletedAt: String? = null,
   val latestRunStopRequested: Boolean? = null,
+  val latestRunBackgroundWake: Boolean? = null,
   val activeRunId: String?,
   val activityRunStartedAt: String? = null,
   val activityRunStatus: String? = null,
@@ -83,6 +85,7 @@ public data class ThreadShell(
   val lastVisitedAt: String? = null,
   val opens: ThreadOpens? = null,
   val titleRegeneration: ThreadTitleRegeneration? = null,
+  val lastTitleRegeneration: LastThreadTitleRegeneration? = null,
   val deletedAt: String?,
 ) {
   @Serializable(with = ForkedFrom.ForkedFromSerializer::class)

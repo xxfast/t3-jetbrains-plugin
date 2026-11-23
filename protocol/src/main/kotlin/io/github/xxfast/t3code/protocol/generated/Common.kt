@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -239,6 +239,36 @@ public data class GuestMessageAttribution(
 )
 
 @Serializable
+public data class IssueActor(
+  val isBot: Boolean? = null,
+  val login: String,
+  val name: String?,
+  val avatarUrl: String?,
+)
+
+@Serializable
+public data class IssueLabel(
+  val name: String,
+  val color: String?,
+  val description: String? = null,
+)
+
+@Serializable
+public data class IssueListProjectError(
+  val projectId: String,
+  val projectTitle: String,
+  val message: String,
+)
+
+@Serializable
+public data class LastThreadTitleRegeneration(
+  val status: String,
+  val message: String? = null,
+  val requestId: String,
+  val completedAt: String,
+)
+
+@Serializable
 public data class ModelCapabilities(
   val optionDescriptors: List<ProviderOptionDescriptor>? = null,
 )
@@ -283,10 +313,11 @@ public data class AppThread(
   val linkedPullRequest: ThreadLinkedPullRequest? = null,
   val pullRequests: List<ThreadPullRequestLink>? = null,
   val branchPullRequest: ThreadLinkedPullRequest? = null,
+  val issues: List<ThreadIssueLink>? = null,
   val activeProviderThreadId: String?,
   val historyOrigin: String? = null,
   val linkOrigin: LinkOrigin? = null,
-  val delegatedFrom: DelegatedFrom? = null,
+  val delegatedFrom: LinkedSender? = null,
   val lineage: AppThreadLineage,
   val forkedFrom: AppThread.ForkedFrom?,
   val createdAt: String,
@@ -308,6 +339,8 @@ public data class AppThread(
   val lastVisitedAt: String? = null,
   val opens: ThreadOpens? = null,
   val titleRegeneration: ThreadTitleRegeneration? = null,
+  val lastTitleRegeneration: LastThreadTitleRegeneration? = null,
+  val titleRenamed: Boolean? = null,
   val rollbackRequestId: String? = null,
   val rollbackFailure: AppThread.RollbackFailure? = null,
   val deletedAt: String?,
@@ -676,7 +709,9 @@ public data class ConversationMessage(
   val createdBy: String,
   val creationSource: String,
   val scheduledTaskId: String? = null,
+  val followsThreadSelection: Boolean? = null,
   val senderThreadId: String? = null,
+  val linkedSender: LinkedSender? = null,
   val idleCompaction: String? = null,
   val workflowScript: Boolean? = null,
   val id: String,
@@ -718,13 +753,6 @@ public data class DelegatedCompletionDelivery(
 public data class DelegatedCompletionTaskDelivery(
   val state: String,
   val observedByRunId: String?,
-)
-
-@Serializable
-public data class DelegatedFrom(
-  val environmentId: String,
-  val threadId: String,
-  val title: String,
 )
 
 @Serializable
@@ -817,6 +845,13 @@ public data class LinkOrigin(
 )
 
 @Serializable
+public data class LinkedSender(
+  val environmentId: String,
+  val threadId: String,
+  val title: String,
+)
+
+@Serializable
 public data class ModelSwitch(
   val from: ModelSelection,
   val to: ModelSelection,
@@ -867,7 +902,45 @@ public sealed interface NotificationSource {
   @Serializable
   public data class Monitor(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "monitor",
-  ) : NotificationSource
+    val pullRequest: NotificationSource.Monitor.PullRequest? = null,
+    val otherPullRequests: List<NotificationSource.Monitor.OtherPullRequest>? = null,
+  ) : NotificationSource {
+    @Serializable
+    public data class PullRequest(
+      val host: String,
+      val repository: String,
+      val number: Long,
+      val watchStartedAt: String,
+      val headSha: String?,
+      val watchEnded: Boolean? = null,
+      val section: NotificationSource.Monitor.PullRequest.Section? = null,
+    ) {
+      @Serializable
+      public data class Section(
+        val text: String,
+        val outcome: String,
+        val summary: String,
+      )
+    }
+
+    @Serializable
+    public data class OtherPullRequest(
+      val host: String,
+      val repository: String,
+      val number: Long,
+      val watchStartedAt: String,
+      val headSha: String?,
+      val watchEnded: Boolean? = null,
+      val section: NotificationSource.Monitor.OtherPullRequest.Section? = null,
+    ) {
+      @Serializable
+      public data class Section(
+        val text: String,
+        val outcome: String,
+        val summary: String,
+      )
+    }
+  }
 
   @Serializable
   public data class System(
@@ -961,17 +1034,27 @@ public data class OlderSettledThreads(
 
 @Serializable(with = PendingBackgroundTaskSerializer::class)
 public sealed interface PendingBackgroundTask {
+  public val command: String?
+  public val itemId: String?
+  public val sourceThreadId: String?
   public val taskId: String
   public val description: String?
   public val parentTaskId: String?
+  public val nativeItemId: String?
+  public val runId: String?
   public val awaited: Boolean?
   public val kind: String
 
   @Serializable
   public data class PendingBackgroundTaskSubagent(
+    override val command: String? = null,
+    override val itemId: String? = null,
+    override val sourceThreadId: String? = null,
     override val taskId: String,
     override val description: String? = null,
     override val parentTaskId: String? = null,
+    override val nativeItemId: String? = null,
+    override val runId: String? = null,
     override val awaited: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "subagent",
     val providerInstanceId: String? = null,
@@ -980,27 +1063,42 @@ public sealed interface PendingBackgroundTask {
 
   @Serializable
   public data class PendingBackgroundTaskCommand(
+    override val command: String? = null,
+    override val itemId: String? = null,
+    override val sourceThreadId: String? = null,
     override val taskId: String,
     override val description: String? = null,
     override val parentTaskId: String? = null,
+    override val nativeItemId: String? = null,
+    override val runId: String? = null,
     override val awaited: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "command",
   ) : PendingBackgroundTask
 
   @Serializable
   public data class Monitor(
+    override val command: String? = null,
+    override val itemId: String? = null,
+    override val sourceThreadId: String? = null,
     override val taskId: String,
     override val description: String? = null,
     override val parentTaskId: String? = null,
+    override val nativeItemId: String? = null,
+    override val runId: String? = null,
     override val awaited: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "monitor",
   ) : PendingBackgroundTask
 
   @Serializable
   public data class BackgroundTask(
+    override val command: String? = null,
+    override val itemId: String? = null,
+    override val sourceThreadId: String? = null,
     override val taskId: String,
     override val description: String? = null,
     override val parentTaskId: String? = null,
+    override val nativeItemId: String? = null,
+    override val runId: String? = null,
     override val awaited: Boolean? = null,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "background_task",
   ) : PendingBackgroundTask
@@ -1008,9 +1106,14 @@ public sealed interface PendingBackgroundTask {
   /** A variant this build doesn't know. [raw] is the whole object as received. */
   @Serializable(with = UnknownPendingBackgroundTaskSerializer::class)
   public data class Unknown(
+    override val command: String?,
+    override val itemId: String?,
+    override val sourceThreadId: String?,
     override val taskId: String,
     override val description: String?,
     override val parentTaskId: String?,
+    override val nativeItemId: String?,
+    override val runId: String?,
     override val awaited: Boolean?,
     override val kind: String,
     val raw: JsonObject,
@@ -1063,9 +1166,14 @@ public object UnknownPendingBackgroundTaskSerializer : KSerializer<PendingBackgr
     fun string(key: String): String? = raw[key]?.jsonPrimitive?.contentOrNull
     fun boolean(key: String): Boolean? = raw[key]?.jsonPrimitive?.booleanOrNull
     return PendingBackgroundTask.Unknown(
+      command = string("command"),
+      itemId = string("itemId"),
+      sourceThreadId = string("sourceThreadId"),
       taskId = string("taskId") ?: "",
       description = string("description"),
       parentTaskId = string("parentTaskId"),
+      nativeItemId = string("nativeItemId"),
+      runId = string("runId"),
       awaited = boolean("awaited"),
       kind = string("kind") ?: "unknown",
       raw = raw,
@@ -1083,6 +1191,7 @@ public data class PendingRuntimeRequestSummary(
   val kind: String,
   val createdAt: String,
   val blocking: Boolean? = null,
+  val userOnly: Boolean? = null,
 )
 
 @Serializable(with = PlanArtifactSerializer::class)
@@ -1267,10 +1376,17 @@ public data class ProviderSession(
   val cwd: String,
   val model: String?,
   val capabilities: ProviderCapabilities,
+  val extensionStatuses: List<ProviderSession.ExtensionStatus>? = null,
   val createdAt: String,
   val updatedAt: String,
   val lastError: String?,
-)
+) {
+  @Serializable
+  public data class ExtensionStatus(
+    val key: String,
+    val text: String,
+  )
+}
 
 @Serializable
 public data class ProviderSessionDetached(
@@ -1311,6 +1427,7 @@ public data class ProviderThread(
 
 @Serializable
 public data class ProviderThreadNativeMetadata(
+  val cursorStoreCwd: String? = null,
   val modelSelection: ModelSelection? = null,
   val title: String? = null,
   val updatedAt: String? = null,
@@ -1332,12 +1449,14 @@ public data class ProviderTurn(
   val nodeId: String,
   val runAttemptId: String?,
   val nativeTurnRef: ProviderRef?,
+  val nativeThreadRef: ProviderRef? = null,
   val ordinal: Long,
   val status: String,
   val startedAt: String?,
   val completedAt: String?,
   val tokenUsage: ProviderTurnTokenUsage? = null,
   val turnTokenUsage: TurnTokenUsage? = null,
+  val model: String? = null,
 )
 
 @Serializable
@@ -1359,6 +1478,7 @@ public data class RemoteTaskChild(
   val environmentId: String,
   val threadId: String,
   val label: String,
+  val title: String? = null,
   val runId: String? = null,
   val stoppedThere: Boolean? = null,
   val stopCount: Long? = null,
@@ -1445,8 +1565,10 @@ public data class Subagent(
   val title: String?,
   val model: String?,
   val modelSelection: ModelSelection? = null,
+  val executedModel: String? = null,
   val completionWake: String? = null,
   val completionDelivery: DelegatedCompletionTaskDelivery? = null,
+  val cancelledRunId: String? = null,
   val status: String,
   val progress: String? = null,
   val workflow: SubagentWorkflow? = null,
@@ -1486,6 +1608,7 @@ public data class ThreadCapabilities(
   val canRollbackThread: Boolean,
   val canForkThread: Boolean,
   val canForkFromTurn: Boolean,
+  val canForkWhileSourceRunning: Boolean? = null,
   val canForkFromSubagentThread: Boolean,
   val exposesNativeThreadId: Boolean,
 )
@@ -1674,6 +1797,12 @@ public data class ThreadOpens(
 }
 
 @Serializable
+public data class ThreadVisit(
+  val lastVisitedAt: String? = null,
+  val opens: ThreadOpens? = null,
+)
+
+@Serializable
 public data class ToolCapabilities(
   val exposesToolItemIds: Boolean,
   val emitsToolStarted: Boolean,
@@ -1685,13 +1814,16 @@ public data class ToolCapabilities(
 
 @Serializable
 public data class TurnCapabilities(
+  val supportsNativeGoals: Boolean? = null,
   val exposesNativeTurnId: Boolean,
   val emitsTurnStarted: Boolean,
   val emitsTurnCompleted: Boolean,
   val supportsInterrupt: Boolean,
+  val supportsNativeResume: Boolean? = null,
   val supportsActiveSteering: Boolean,
   val activeSteeringInterruptsTools: Boolean? = null,
   val activeSteeringAcceptsAttachments: Boolean? = null,
+  val activeSteeringDuringCompaction: Boolean? = null,
   val supportsSteeringByInterruptRestart: Boolean,
   val supportsQueuedMessages: Boolean,
   val terminalStatusQuality: String,
@@ -2077,6 +2209,7 @@ public data class ProjectScript(
   val icon: String,
   val runOnWorktreeCreate: Boolean,
   val runOnSettle: Boolean? = null,
+  val stopOnSettle: Boolean? = null,
   val async: Boolean? = null,
   val previewUrl: String? = null,
   val autoOpenPreview: Boolean? = null,
@@ -2169,14 +2302,6 @@ public object UnknownProviderOptionDescriptorSerializer :
 }
 
 @Serializable
-public data class PullRequestActor(
-  val isBot: Boolean? = null,
-  val login: String,
-  val name: String?,
-  val avatarUrl: String?,
-)
-
-@Serializable
 public data class PullRequestCapabilities(
   val diff: Boolean,
   val comment: Boolean,
@@ -2193,7 +2318,10 @@ public data class PullRequestCapabilities(
   val stacks: Boolean? = null,
   val stackActions: Boolean? = null,
   val labels: Boolean? = null,
+  val mentions: Boolean? = null,
+  val referenceSigils: List<String?>? = null,
   val checksAlwaysReport: Boolean? = null,
+  val withheldFileDiff: Boolean? = null,
 )
 
 @Serializable
@@ -2203,6 +2331,7 @@ public data class PullRequestCheck(
   val description: String?,
   val url: String?,
   val required: Boolean? = null,
+  val placeholder: Boolean? = null,
 )
 
 @Serializable
@@ -2210,12 +2339,6 @@ public data class PullRequestEditCapabilities(
   val changeRequest: Boolean,
   val comment: Boolean,
   val maintainerEdits: Boolean? = null,
-)
-
-@Serializable
-public data class PullRequestLabel(
-  val name: String,
-  val color: String?,
 )
 
 @Serializable
@@ -2229,19 +2352,20 @@ public data class PullRequestListEntry(
   val number: Long,
   val title: String,
   val url: String,
-  val author: PullRequestActor?,
+  val author: IssueActor?,
   val headBranch: String,
   val baseBranch: String,
   val state: String,
   val isDraft: Boolean,
   val mergeability: String,
+  val rebaseRequired: Boolean? = null,
   val additions: Long,
   val deletions: Long,
   val createdAt: String,
   val updatedAt: String,
   val observedAt: Double? = null,
   val viewerReviewRequested: Boolean,
-  val labels: List<PullRequestLabel>,
+  val labels: List<IssueLabel>,
   val reviewDecision: String? = null,
   val checksState: String? = null,
 )
@@ -2257,17 +2381,18 @@ public data class PullRequestListFilters(
 )
 
 @Serializable
-public data class PullRequestListProjectError(
-  val projectId: String,
-  val projectTitle: String,
-  val message: String,
-)
-
-@Serializable
 public data class PullRequestMergeCapabilities(
   val merge: Boolean,
   val squash: Boolean,
   val rebase: Boolean,
+  @SerialName("fast-forward") val fastForward: Boolean? = null,
+)
+
+@Serializable
+public data class PullRequestMergeQueueRemoval(
+  val id: String,
+  val removedAt: String,
+  val reason: String?,
 )
 
 @Serializable
@@ -2277,6 +2402,7 @@ public data class PullRequestProviderSummary(
   val searchesOnHost: Boolean,
   val actions: List<String?>? = null,
   val projectCount: Long,
+  val projectIds: List<String>? = null,
   val configured: Boolean,
   val detail: String?,
 )
@@ -2294,6 +2420,7 @@ public data class PullRequestReviewCapabilities(
 public data class PullRequestReviewerCapabilities(
   val request: Boolean,
   val listCandidates: Boolean,
+  val searchCandidates: Boolean? = null,
 )
 
 @Serializable
@@ -2550,6 +2677,12 @@ public data class ScheduledTaskWebhookSignature(
 )
 
 @Serializable
+public data class SecretReference(
+  val provider: String,
+  val reference: String,
+)
+
+@Serializable
 public data class SelectProviderOptionDescriptor(
   override val id: String,
   override val label: String,
@@ -2581,6 +2714,7 @@ public data class ServerProviderAuth(
   val subscriptionSharing: Boolean? = null,
   val profileId: String? = null,
   val workspaceId: String? = null,
+  val endpoint: String? = null,
 )
 
 @Serializable
@@ -2608,7 +2742,17 @@ public data class ServerProviderModel(
   val isCustom: Boolean,
   val isDefault: Boolean? = null,
   val isLegacy: Boolean? = null,
+  val supportsTextGeneration: Boolean? = null,
   val capabilities: ModelCapabilities?,
+)
+
+@Serializable
+public data class ServerProviderResetCreditOption(
+  val creditId: String,
+  val label: String,
+  val description: String,
+  val availableCount: Long,
+  val expiresAt: String? = null,
 )
 
 @Serializable
@@ -2616,6 +2760,7 @@ public data class ServerProviderResetCredits(
   val availableCount: Long,
   val nextExpiresAt: String? = null,
   val nextCreditId: String? = null,
+  val options: List<ServerProviderResetCreditOption?>? = null,
 )
 
 @Serializable
@@ -2644,6 +2789,12 @@ public data class ServerProviderSlashCommandInput(
 )
 
 @Serializable
+public data class ServerProviderSubProvider(
+  val name: String,
+  val unavailableReason: String? = null,
+)
+
+@Serializable
 public data class ServerProviderUpdateRequiredModel(
   val slug: String,
   val name: String,
@@ -2664,6 +2815,7 @@ public data class ServerProviderUpdateState(
 public data class ServerProviderUsageLimits(
   val checkedAt: String,
   val windows: List<ServerProviderUsageWindow?>,
+  val zeroSpendCap: Boolean? = null,
   val credentialFingerprint: String? = null,
   val resetCredits: ServerProviderResetCredits? = null,
   val externalUsage: ServerProviderUsageLimits.ExternalUsage? = null,
@@ -2687,6 +2839,8 @@ public data class ServerProviderUsageWindow(
   val id: String,
   val kind: String,
   val label: String,
+  val modelIds: List<String>? = null,
+  val providerIds: List<String>? = null,
   val usedPercent: Double,
   val resetsAt: String? = null,
   val windowDurationMins: Long? = null,
@@ -2712,6 +2866,8 @@ public data class ServerProviderWorkspaceSnapshot(
   val slashCommandsPending: Boolean? = null,
   val skills: List<ServerProviderSkill>,
   val optionDescriptors: List<ProviderOptionDescriptor>? = null,
+  val models: List<ServerProviderModel>? = null,
+  val modelsPending: Boolean? = null,
 )
 
 @Serializable(with = SnapShotAccessibilitySerializer::class)
@@ -2972,6 +3128,20 @@ public data class ThreadGuestShare(
 )
 
 @Serializable
+public data class ThreadIssueLink(
+  val tracker: String,
+  val host: String,
+  val scope: String,
+  val key: String,
+  val projectId: String,
+  val url: String,
+  val source: String,
+  val linkedAt: String,
+  val displayKey: String,
+  val title: String,
+)
+
+@Serializable
 public data class ThreadLinkedPullRequest(
   val projectId: String,
   val repository: String,
@@ -3005,13 +3175,14 @@ public data class ThreadPullRequestSnapshot(
   val syncedAt: String,
   val closedAt: String? = null,
   val mergedAt: String? = null,
-  val author: PullRequestActor? = null,
+  val author: IssueActor? = null,
   val additions: Long? = null,
   val deletions: Long? = null,
   val changedFiles: Long? = null,
   val reviewDecision: String? = null,
   val checksState: String? = null,
   val mergeability: String? = null,
+  val rebaseRequired: Boolean? = null,
 )
 
 @Serializable
@@ -3039,17 +3210,30 @@ public data class ThreadPullRequestWatch(
   val passed: Boolean,
   val passedChecks: List<String>? = null,
   val owedChecks: List<String>? = null,
+  val awaitingApproval: List<String>? = null,
+  val approvalAnnounced: Boolean? = null,
   val remarksThrough: String,
   val remarkIds: List<String>,
   val conflicting: Boolean,
+  val rebaseRequired: Boolean? = null,
+  val mergeQueueRemovalId: String? = null,
   val wakes: Long,
+  val awaitingBaseline: String? = null,
   val checksAwaitedSince: String? = null,
+  val checksPending: Boolean? = null,
+  val until: String? = null,
 )
 
 @Serializable
 public data class ThreadTitleRegeneration(
   val requestId: String,
   val startedAt: String,
+)
+
+@Serializable
+public data class ThreadTitleRegenerationOutcome(
+  val status: String,
+  val message: String? = null,
 )
 
 @Serializable

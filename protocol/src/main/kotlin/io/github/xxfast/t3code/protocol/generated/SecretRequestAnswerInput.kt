@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -40,6 +40,12 @@ public data class SecretRequestAnswerInput(
       @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "decline",
     ) : SecretRequestAnswerInput.Answer
 
+    @Serializable
+    public data class Reference(
+      @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "reference",
+      val reference: SecretReference,
+    ) : SecretRequestAnswerInput.Answer
+
     /** A variant this build doesn't know. [raw] is the whole object as received. */
     @Serializable(with = Answer.UnknownAnswerSerializer::class)
     public data class Unknown(
@@ -54,6 +60,7 @@ public data class SecretRequestAnswerInput(
         when (element["type"]?.jsonPrimitive?.contentOrNull) {
           "save" -> Answer.Save.serializer()
           "decline" -> Answer.Decline.serializer()
+          "reference" -> Answer.Reference.serializer()
           else -> Answer.Unknown.serializer()
         }
 
@@ -71,6 +78,7 @@ public data class SecretRequestAnswerInput(
         when (value) {
           is Answer.Save -> Answer.Save.serializer().serialize(encoder, value)
           is Answer.Decline -> Answer.Decline.serializer().serialize(encoder, value)
+          is Answer.Reference -> Answer.Reference.serializer().serialize(encoder, value)
           is Answer.Unknown -> Answer.Unknown.serializer().serialize(encoder, value)
         }
       }

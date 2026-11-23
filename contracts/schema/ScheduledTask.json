@@ -32,6 +32,21 @@
         }
       ]
     },
+    "threadMode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "new_thread",
+            "continue",
+            "fresh_session"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "workspaceStrategy": {
       "$ref": "#/$defs/OrchestrationV2ThreadLaunchWorkspaceStrategy"
     },

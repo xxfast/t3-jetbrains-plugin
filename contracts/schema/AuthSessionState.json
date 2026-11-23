@@ -31,7 +31,8 @@
           "access:read",
           "access:write",
           "relay:read",
-          "relay:write"
+          "relay:write",
+          "relay:configure"
         ]
       }
     },
@@ -58,7 +59,8 @@
               "access:read",
               "access:write",
               "relay:read",
-              "relay:write"
+              "relay:write",
+              "relay:configure"
             ]
           },
           {

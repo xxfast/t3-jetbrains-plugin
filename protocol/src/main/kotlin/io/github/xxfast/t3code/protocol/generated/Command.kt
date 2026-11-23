@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -49,8 +49,9 @@ public sealed interface Command {
     val branch: String?,
     val worktreePath: String?,
     val linkOrigin: LinkOrigin? = null,
-    val delegatedFrom: DelegatedFrom? = null,
+    val delegatedFrom: LinkedSender? = null,
     val importedNativeThread: Command.ThreadCreate.ImportedNativeThread? = null,
+    val initialMessage: Command.ThreadCreate.InitialMessage? = null,
   ) : Command {
     @Serializable
     public data class ImportedNativeThread(
@@ -64,6 +65,18 @@ public sealed interface Command {
         val strength: String,
       )
     }
+
+    @Serializable
+    public data class InitialMessage(
+      val messageId: String,
+      val text: String,
+      val attachments: List<ChatAttachment>,
+      val context: MessageContext? = null,
+      val titleSeed: String? = null,
+      val scheduledTaskId: String? = null,
+      val senderThreadId: String? = null,
+      val workspaceStrategy: ThreadLaunchWorkspaceStrategy? = null,
+    )
   }
 
   @Serializable
@@ -110,6 +123,7 @@ public sealed interface Command {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.settle",
     override val commandId: String,
     val threadId: String,
+    val expectedLatestRunId: String? = null,
     val settledAt: String? = null,
   ) : Command
 
@@ -128,6 +142,7 @@ public sealed interface Command {
     override val commandId: String,
     val threadId: String,
     val reason: String,
+    val restoreUnsettledAt: String? = null,
   ) : Command
 
   @Serializable
@@ -195,7 +210,7 @@ public sealed interface Command {
   ) : Command
 
   @Serializable
-  public data class ThreadVisit(
+  public data class CommandThreadVisit(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.visit",
     override val commandId: String,
     val threadId: String,
@@ -222,10 +237,17 @@ public sealed interface Command {
     val worktreePath: String? = null,
     val expectedWorktreePath: String? = null,
     val expectedBranch: String? = null,
+    val continuation: Command.ThreadMetadataUpdate.Continuation? = null,
     val expectedEmpty: Boolean? = null,
     val limitRecovery: LimitRecoveryUpdate? = null,
     val linkedPullRequest: ThreadLinkedPullRequest? = null,
-  ) : Command
+  ) : Command {
+    @Serializable
+    public data class Continuation(
+      val messageId: String,
+      val text: String,
+    )
+  }
 
   @Serializable
   public data class CommandThreadPullRequestLink(
@@ -266,6 +288,33 @@ public sealed interface Command {
   ) : Command
 
   @Serializable
+  public data class CommandThreadIssueLink(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.issue.link",
+    override val commandId: String,
+    val threadId: String,
+    val tracker: String,
+    val host: String,
+    val scope: String,
+    val key: String,
+    val projectId: String,
+    val url: String,
+    val displayKey: String,
+    val title: String,
+    val source: String,
+  ) : Command
+
+  @Serializable
+  public data class ThreadIssueUnlink(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.issue.unlink",
+    override val commandId: String,
+    val threadId: String,
+    val tracker: String,
+    val host: String,
+    val scope: String,
+    val key: String,
+  ) : Command
+
+  @Serializable
   public data class CommandThreadPullRequestWatch(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "thread.pull-request.watch",
@@ -275,6 +324,8 @@ public sealed interface Command {
     val repository: String,
     val number: Long,
     val watching: Boolean,
+    val until: String? = null,
+    val checksPending: Boolean? = null,
     val link: Command.CommandThreadPullRequestWatch.Link? = null,
   ) : Command {
     @Serializable
@@ -315,6 +366,7 @@ public sealed interface Command {
     val threadId: String,
     val requestId: String,
     val title: String? = null,
+    val outcome: ThreadTitleRegenerationOutcome? = null,
   ) : Command
 
   @Serializable
@@ -361,7 +413,9 @@ public sealed interface Command {
     val creationSource: String,
     val scheduledTaskId: String? = null,
     val senderThreadId: String? = null,
+    val linkedSender: LinkedSender? = null,
     val idleCompaction: String? = null,
+    val freshContext: Boolean? = null,
     override val commandId: String,
     val threadId: String,
     val messageId: String,
@@ -374,6 +428,8 @@ public sealed interface Command {
     val restartContinuationOfRunId: String? = null,
     val usageLimitContinuationOfRunId: String? = null,
     val manualContinuationOfRunId: String? = null,
+    val steerFollowUpOfRunId: String? = null,
+    val steerFollowUpAfterRunOrdinal: Long? = null,
     val usageLimitRecoveryRequestId: String? = null,
     val deliveryIntent: String? = null,
     val delegatedCompletion: Command.MessageDispatch.DelegatedCompletion? = null,
@@ -844,12 +900,14 @@ public object CommandSerializer : KSerializer<Command> {
       "thread.tag.set" -> Command.ThreadTagSet.serializer()
       "thread.pin.reorder" -> Command.ThreadPinReorder.serializer()
       "thread.active.reorder" -> Command.ThreadActiveReorder.serializer()
-      "thread.visit" -> Command.ThreadVisit.serializer()
+      "thread.visit" -> Command.CommandThreadVisit.serializer()
       "thread.mark-unread" -> Command.ThreadMarkUnread.serializer()
       "thread.metadata.update" -> Command.ThreadMetadataUpdate.serializer()
       "thread.pull-request.link" -> Command.CommandThreadPullRequestLink.serializer()
       "thread.pull-request.unlink" -> Command.ThreadPullRequestUnlink.serializer()
       "thread.pull-request-link.sync" -> Command.ThreadPullRequestLinkSync.serializer()
+      "thread.issue.link" -> Command.CommandThreadIssueLink.serializer()
+      "thread.issue.unlink" -> Command.ThreadIssueUnlink.serializer()
       "thread.pull-request.watch" -> Command.CommandThreadPullRequestWatch.serializer()
       "thread.pull-request.sync" -> Command.ThreadPullRequestSync.serializer()
       "thread.title.regeneration.complete" -> Command.ThreadTitleRegenerationComplete.serializer()
@@ -921,7 +979,8 @@ public object CommandSerializer : KSerializer<Command> {
       is Command.ThreadPinReorder -> Command.ThreadPinReorder.serializer().serialize(encoder, value)
       is Command.ThreadActiveReorder ->
         Command.ThreadActiveReorder.serializer().serialize(encoder, value)
-      is Command.ThreadVisit -> Command.ThreadVisit.serializer().serialize(encoder, value)
+      is Command.CommandThreadVisit ->
+        Command.CommandThreadVisit.serializer().serialize(encoder, value)
       is Command.ThreadMarkUnread -> Command.ThreadMarkUnread.serializer().serialize(encoder, value)
       is Command.ThreadMetadataUpdate ->
         Command.ThreadMetadataUpdate.serializer().serialize(encoder, value)
@@ -931,6 +990,10 @@ public object CommandSerializer : KSerializer<Command> {
         Command.ThreadPullRequestUnlink.serializer().serialize(encoder, value)
       is Command.ThreadPullRequestLinkSync ->
         Command.ThreadPullRequestLinkSync.serializer().serialize(encoder, value)
+      is Command.CommandThreadIssueLink ->
+        Command.CommandThreadIssueLink.serializer().serialize(encoder, value)
+      is Command.ThreadIssueUnlink ->
+        Command.ThreadIssueUnlink.serializer().serialize(encoder, value)
       is Command.CommandThreadPullRequestWatch ->
         Command.CommandThreadPullRequestWatch.serializer().serialize(encoder, value)
       is Command.ThreadPullRequestSync ->

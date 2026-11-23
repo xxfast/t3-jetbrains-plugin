@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -72,6 +72,20 @@ public sealed interface DomainEvent {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "thread.pull-request-link-updated",
     val payload: ThreadPullRequestLink,
+  ) : DomainEvent
+
+  @Serializable
+  public data class ThreadVisitRecorded(
+    override val id: String,
+    override val threadId: String,
+    override val runId: String? = null,
+    override val nodeId: String? = null,
+    override val driver: String? = null,
+    override val providerInstanceId: String? = null,
+    override val rawEventId: String? = null,
+    override val occurredAt: String,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.visit-recorded",
+    val payload: ThreadVisit,
   ) : DomainEvent
 
   @Serializable
@@ -413,6 +427,7 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       "thread.marked-unread",
       "thread.metadata-updated",
       "thread.pull-request-synced",
+      "thread.issue-synced",
       "thread.runtime-mode-updated",
       "thread.interaction-mode-updated",
       "thread.model-selection-updated",
@@ -420,6 +435,7 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       "thread.guest-share-updated" ->
         DomainEvent.Thread.serializer()
       "thread.pull-request-link-updated" -> DomainEvent.ThreadPullRequestLinkUpdated.serializer()
+      "thread.visit-recorded" -> DomainEvent.ThreadVisitRecorded.serializer()
       "run.created" -> DomainEvent.RunCreated.serializer()
       "run.updated" -> DomainEvent.RunUpdated.serializer()
       "run.background-work-cancelled" ->
@@ -464,6 +480,8 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       is DomainEvent.Thread -> DomainEvent.Thread.serializer().serialize(encoder, value)
       is DomainEvent.ThreadPullRequestLinkUpdated ->
         DomainEvent.ThreadPullRequestLinkUpdated.serializer().serialize(encoder, value)
+      is DomainEvent.ThreadVisitRecorded ->
+        DomainEvent.ThreadVisitRecorded.serializer().serialize(encoder, value)
       is DomainEvent.RunCreated -> DomainEvent.RunCreated.serializer().serialize(encoder, value)
       is DomainEvent.RunUpdated -> DomainEvent.RunUpdated.serializer().serialize(encoder, value)
       is DomainEvent.DomainEventRunBackgroundWorkCancelled ->

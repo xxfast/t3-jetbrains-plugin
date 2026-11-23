@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -16,6 +16,8 @@ public data class TerminalAttachInput(
   // TODO(contracts): object with no declared properties
   val env: JsonObject? = null,
   val providerInstanceId: String? = null,
+  val stopOnSettle: Boolean? = null,
   val restartIfNotRunning: Boolean? = null,
   val resume: Boolean? = null,
+  val maxHistoryBytes: Long? = null,
 )

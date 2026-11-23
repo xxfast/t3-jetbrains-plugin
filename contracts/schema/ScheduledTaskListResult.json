@@ -16,6 +16,16 @@
           }
         ]
       }
+    },
+    "timeZone": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -179,6 +189,21 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "threadMode": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "new_thread",
+                "continue",
+                "fresh_session"
+              ]
             },
             {
               "type": "null"

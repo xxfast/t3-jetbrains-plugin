@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -27,6 +27,7 @@ public sealed interface TerminalMetadataStreamEvent {
   public data class Snapshot(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "snapshot",
     val terminals: List<TerminalSummary>,
+    val managerId: String? = null,
   ) : TerminalMetadataStreamEvent
 
   @Serializable

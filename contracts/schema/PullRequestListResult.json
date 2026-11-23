@@ -25,7 +25,7 @@
     "errors": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/PullRequestListProjectError"
+        "$ref": "#/$defs/IssueListProjectError"
       }
     },
     "truncated": {
@@ -48,7 +48,7 @@
   ],
   "additionalProperties": true,
   "$defs": {
-    "PullRequestActor": {
+    "IssueActor": {
       "type": "object",
       "properties": {
         "isBot": {
@@ -92,7 +92,7 @@
       ],
       "additionalProperties": true
     },
-    "PullRequestLabel": {
+    "IssueLabel": {
       "type": "object",
       "properties": {
         "name": {
@@ -107,11 +107,48 @@
               "type": "null"
             }
           ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "name",
         "color"
+      ],
+      "additionalProperties": true
+    },
+    "IssueListProjectError": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "projectTitle": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "projectId",
+        "projectTitle",
+        "message"
       ],
       "additionalProperties": true
     },
@@ -157,7 +194,7 @@
         "author": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PullRequestActor"
+              "$ref": "#/$defs/IssueActor"
             },
             {
               "type": "null"
@@ -187,6 +224,16 @@
             "mergeable",
             "conflicting",
             "unknown"
+          ]
+        },
+        "rebaseRequired": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "additions": {
@@ -221,7 +268,7 @@
         "labels": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PullRequestLabel"
+            "$ref": "#/$defs/IssueLabel"
           }
         },
         "reviewDecision": {
@@ -279,26 +326,6 @@
       ],
       "additionalProperties": true
     },
-    "PullRequestListProjectError": {
-      "type": "object",
-      "properties": {
-        "projectId": {
-          "type": "string"
-        },
-        "projectTitle": {
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "projectId",
-        "projectTitle",
-        "message"
-      ],
-      "additionalProperties": true
-    },
     "PullRequestProviderSummary": {
       "type": "object",
       "properties": {
@@ -348,6 +375,19 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        "projectIds": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "configured": {
           "type": "boolean"

@@ -10,6 +10,16 @@
     "title": {
       "type": "string"
     },
+    "hasCustomTitle": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "workspaceRoot": {
       "type": "string"
     },
@@ -224,6 +234,16 @@
           "type": "boolean"
         },
         "runOnSettle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stopOnSettle": {
           "anyOf": [
             {
               "type": "boolean"

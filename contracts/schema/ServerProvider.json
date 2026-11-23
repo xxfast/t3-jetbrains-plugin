@@ -303,6 +303,22 @@
         "$ref": "#/$defs/ServerProviderModel"
       }
     },
+    "subProviders": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServerProviderSubProvider"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "modelsRetained": {
+      "type": "boolean"
+    },
     "updateRequiredModels": {
       "type": "array",
       "items": {
@@ -341,6 +357,9 @@
         "$ref": "#/$defs/ServerProviderWorkspaceSnapshot"
       }
     },
+    "workspaceRescannedAt": {
+      "type": "string"
+    },
     "usageLimits": {
       "anyOf": [
         {
@@ -359,6 +378,12 @@
     },
     "updateState": {
       "$ref": "#/$defs/ServerProviderUpdateState"
+    },
+    "catalogDigest": {
+      "type": "string"
+    },
+    "loadedCatalogDigest": {
+      "type": "string"
     }
   },
   "required": [
@@ -678,6 +703,16 @@
               "type": "null"
             }
           ]
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -837,6 +872,16 @@
             }
           ]
         },
+        "supportsTextGeneration": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "capabilities": {
           "anyOf": [
             {
@@ -853,6 +898,42 @@
         "name",
         "isCustom",
         "capabilities"
+      ],
+      "additionalProperties": true
+    },
+    "ServerProviderResetCreditOption": {
+      "type": "object",
+      "properties": {
+        "creditId": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "availableCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expiresAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "creditId",
+        "label",
+        "description",
+        "availableCount"
       ],
       "additionalProperties": true
     },
@@ -878,6 +959,26 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "options": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/ServerProviderResetCreditOption"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
             },
             {
               "type": "null"
@@ -1014,6 +1115,28 @@
       ],
       "additionalProperties": true
     },
+    "ServerProviderSubProvider": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "unavailableReason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": true
+    },
     "ServerProviderUpdateRequiredModel": {
       "type": "object",
       "properties": {
@@ -1131,6 +1254,16 @@
             ]
           }
         },
+        "zeroSpendCap": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "credentialFingerprint": {
           "anyOf": [
             {
@@ -1231,6 +1364,32 @@
         },
         "label": {
           "type": "string"
+        },
+        "modelIds": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "providerIds": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "usedPercent": {
           "anyOf": [
@@ -1401,6 +1560,29 @@
               "items": {
                 "$ref": "#/$defs/ProviderOptionDescriptor"
               }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "models": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ServerProviderModel"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelsPending": {
+          "anyOf": [
+            {
+              "type": "boolean"
             },
             {
               "type": "null"

@@ -86,7 +86,7 @@ class ThreadVisits(private val project: Project, private val scope: CoroutineSco
   private suspend fun visit(threadId: String, visitedAt: String) {
     try {
       client.dispatch(
-        Command.ThreadVisit(
+        Command.CommandThreadVisit(
           commandId = UUID.randomUUID().toString(),
           threadId = threadId,
           visitedAt = visitedAt,

@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.11 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -102,8 +102,10 @@ public sealed interface TurnItem {
     val messageId: String,
     val scheduledTaskId: String? = null,
     val senderThreadId: String? = null,
+    val linkedSender: LinkedSender? = null,
     val idleCompaction: String? = null,
     val workflowScript: Boolean? = null,
+    val freshContext: Boolean? = null,
     val inputIntent: String,
     val text: String,
     val textOmitted: Boolean? = null,
@@ -141,6 +143,7 @@ public sealed interface TurnItem {
     override val completedAt: String?,
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "assistant_message",
+    val phase: String? = null,
     val messageId: String,
     val text: String,
     val textOmitted: Boolean? = null,
@@ -357,6 +360,7 @@ public sealed interface TurnItem {
     val outputIndicatesFailure: Boolean? = null,
     val exitCode: Long? = null,
     val monitor: Boolean? = null,
+    val completionWake: String? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(
@@ -594,6 +598,7 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "system_notice",
     val message: String,
+    val level: String? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(
@@ -884,6 +889,7 @@ public sealed interface TurnItem {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "secret_request",
     val label: String,
     val reason: String,
+    val url: String? = null,
     val placeholder: String? = null,
     val delivery: String? = null,
     val secretStatus: String,

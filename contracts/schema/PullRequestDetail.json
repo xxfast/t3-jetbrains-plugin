@@ -42,7 +42,7 @@
     "author": {
       "anyOf": [
         {
-          "$ref": "#/$defs/PullRequestActor"
+          "$ref": "#/$defs/IssueActor"
         },
         {
           "type": "null"
@@ -66,6 +66,16 @@
         "mergeable",
         "conflicting",
         "unknown"
+      ]
+    },
+    "rebaseRequired": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
       ]
     },
     "additions": {
@@ -142,6 +152,26 @@
         }
       ]
     },
+    "mergeCommitSha": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mergedBy": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/IssueActor"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "closedAt": {
       "anyOf": [
         {
@@ -155,13 +185,13 @@
     "reviewers": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/PullRequestActor"
+        "$ref": "#/$defs/IssueActor"
       }
     },
     "labels": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/PullRequestLabel"
+        "$ref": "#/$defs/IssueLabel"
       }
     },
     "checks": {
@@ -227,7 +257,8 @@
           "enum": [
             "merge",
             "squash",
-            "rebase"
+            "rebase",
+            "fast-forward"
           ]
         },
         {
@@ -241,6 +272,16 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "mergeQueueRemoval": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PullRequestMergeQueueRemoval"
         },
         {
           "type": "null"
@@ -290,7 +331,7 @@
   ],
   "additionalProperties": true,
   "$defs": {
-    "PullRequestActor": {
+    "IssueActor": {
       "type": "object",
       "properties": {
         "isBot": {
@@ -331,6 +372,46 @@
         "login",
         "name",
         "avatarUrl"
+      ],
+      "additionalProperties": true
+    },
+    "IssueLabel": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "color"
       ],
       "additionalProperties": true
     },
@@ -378,7 +459,8 @@
                 "enum": [
                   "merge",
                   "squash",
-                  "rebase"
+                  "rebase",
+                  "fast-forward"
                 ]
               },
               {
@@ -494,7 +576,51 @@
             }
           ]
         },
+        "mentions": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referenceSigils": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "#",
+                      "!"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "checksAlwaysReport": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "withheldFileDiff": {
           "anyOf": [
             {
               "type": "boolean"
@@ -563,6 +689,16 @@
               "type": "null"
             }
           ]
+        },
+        "placeholder": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -599,29 +735,6 @@
       ],
       "additionalProperties": true
     },
-    "PullRequestLabel": {
-      "type": "object",
-      "properties": {
-        "name": {
-          "type": "string"
-        },
-        "color": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        }
-      },
-      "required": [
-        "name",
-        "color"
-      ],
-      "additionalProperties": true
-    },
     "PullRequestMergeCapabilities": {
       "type": "object",
       "properties": {
@@ -633,12 +746,49 @@
         },
         "rebase": {
           "type": "boolean"
+        },
+        "fast-forward": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
         "merge",
         "squash",
         "rebase"
+      ],
+      "additionalProperties": true
+    },
+    "PullRequestMergeQueueRemoval": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "removedAt": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "removedAt",
+        "reason"
       ],
       "additionalProperties": true
     },
@@ -699,6 +849,16 @@
         },
         "listCandidates": {
           "type": "boolean"
+        },
+        "searchCandidates": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

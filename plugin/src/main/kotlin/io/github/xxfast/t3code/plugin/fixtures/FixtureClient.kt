@@ -626,7 +626,7 @@ class FixtureClient(
       }
 
       // Orchestrator.ts:2321, dispatchThreadVisit: a visit only ever moves forward
-      is Command.ThreadVisit -> updateRow(command.threadId) { row ->
+      is Command.CommandThreadVisit -> updateRow(command.threadId) { row ->
         val last: String? = row.lastVisitedAt
         val movesForward: Boolean =
           last == null || Instant.parse(command.visitedAt).isAfter(Instant.parse(last))
