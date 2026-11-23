@@ -13,6 +13,10 @@ import io.github.xxfast.t3code.protocol.generated.PendingBackgroundTask.Monitor
 import io.github.xxfast.t3code.protocol.generated.PendingBackgroundTask.PendingBackgroundTaskCommand
 import io.github.xxfast.t3code.protocol.generated.PendingBackgroundTask.PendingBackgroundTaskSubagent as Subagent
 import io.github.xxfast.t3code.protocol.generated.ProviderRef
+import io.github.xxfast.t3code.protocol.generated.ProviderThread
+import io.github.xxfast.t3code.protocol.generated.Run
+import io.github.xxfast.t3code.protocol.generated.ThreadPullRequestLink
+import io.github.xxfast.t3code.protocol.generated.ThreadPullRequestWatch
 import io.github.xxfast.t3code.protocol.generated.TurnItem
 import java.nio.file.Path
 import java.time.Instant
@@ -44,6 +48,7 @@ class BackgroundWorkLogicTest {
     // Each item as it stands once the replay is over
     items = scenario.items.getValue(id).map { it.item }.associateBy { it.id }.values.toList(),
     providerSessions = scenario.providerSessions[id].orEmpty(),
+    providerThreads = scenario.providerThreads[id].orEmpty(),
   )
 
   @Test
@@ -89,12 +94,34 @@ class BackgroundWorkLogicTest {
   }
 
   @Test
-  fun `one named monitor is its description alone`() {
+  fun `one named awaited monitor is its description alone`() {
     assertEquals(
       "Watching pull request #142",
+      presentPendingBackgroundWork(listOf(monitor("Watching pull request #142", true)))?.title,
+    )
+    assertEquals(
+      "Waiting on a monitor",
+      presentPendingBackgroundWork(listOf(monitor(null, true)))?.title,
+    )
+    // Not awaited, a monitor runs on its own
+    assertEquals(
+      "Running: Watching pull request #142",
       presentPendingBackgroundWork(listOf(monitor("Watching pull request #142")))?.title,
     )
-    assertEquals("Waiting on a monitor", presentPendingBackgroundWork(listOf(monitor(null)))?.title)
+  }
+
+  @Test
+  fun `awaited tasks, subagents and background tasks hold, commands and monitors don't`() {
+    assertFalse(backgroundWorkHoldsCompletion(listOf(command("a"), monitor("m"))))
+    assertTrue(backgroundWorkHoldsCompletion(listOf(subagent("s"))))
+    assertTrue(backgroundWorkHoldsCompletion(listOf(task("t"))))
+    assertTrue(backgroundWorkHoldsCompletion(listOf(monitor("m", awaited = true))))
+    assertTrue(
+      backgroundWorkHoldsCompletion(
+        listOf(PendingBackgroundTaskCommand(taskId = "c", awaited = true)),
+      ),
+    )
+    assertFalse(backgroundWorkHoldsCompletion(emptyList()))
   }
 
   @Test
@@ -131,27 +158,178 @@ class BackgroundWorkLogicTest {
   }
 
   @Test
-  fun `the banner's tasks are the shell's, and none while a run is going`() {
-    assertEquals(3, activeBackgroundTasks(view, working = false).size)
-    assertTrue(activeBackgroundTasks(view, working = true).isEmpty())
-    assertTrue(activeBackgroundTasks(null, working = false).isEmpty())
+  fun `the banner's tasks come from the live projection, not the shell row`() {
+    val live: ThreadView = view.copy(thread = view.thread.copy(pendingBackgroundTasks = null))
+    val tasks: List<PendingBackgroundTask> = activeBackgroundTasks(live)
+    assertEquals(
+      listOf("task_01JC6B1K2CI1", "task_01JC6B1K3CI2", "task_01JC6B1K4REVIEW"),
+      tasks.map { it.taskId },
+    )
+    // The provider thread's subagent takes its provider instance
+    assertEquals("claude", (tasks.last() as Subagent).providerInstanceId)
+    assertTrue(activeBackgroundTasks(null).isEmpty())
   }
 
   @Test
-  fun `the timeline has a footer while the settled thread waits, none while a run is going`() {
-    fun footer(working: Boolean): ThreadNowItem? = work(activeBackgroundTasks(view, working))
-    val line: ThreadNowItem = assertNotNull(footer(working = false))
+  fun `provider thread tasks count once the latest run settled`() {
+    val tasks: List<PendingBackgroundTask> =
+      deriveThreadPendingBackgroundTasks(view.copy(items = emptyList()))
+    assertEquals(listOf("command", "command", "subagent"), tasks.map { it.kind })
+    assertEquals("Wait for CI on the pushed commit to finish", tasks.first().description)
+    // Only the active provider thread's
+    val other: ThreadView = view.copy(
+      items = emptyList(),
+      thread = view.thread.copy(activeProviderThreadId = "pth_other"),
+    )
+    assertTrue(deriveThreadPendingBackgroundTasks(other).isEmpty())
+  }
+
+  @Test
+  fun `nothing while the only run is live, and a live run's own items are foreground`() {
+    val done: Run = view.runs.single()
+    val running: ThreadView = view.copy(runs = listOf(done.copy(status = "running")))
+    assertTrue(deriveThreadPendingBackgroundTasks(running).isEmpty())
+
+    // A later live run keeps the earlier run's work listed, without the live run's items
+    val live: Run = done.copy(
+      id = "run_live",
+      ordinal = 2,
+      status = "running",
+      completedAt = null,
+    )
+    val liveItem: TurnItem = commandItem().copy(
+      id = "bw-live",
+      runId = live.id,
+      nativeItemRef = ProviderRef(driver = "claude", nativeId = "task_live", strength = "stable"),
+    )
+    val provider: ProviderThread = view.providerThreads.single()
+    val later: ThreadView = view.copy(
+      runs = listOf(done, live),
+      items = view.items + liveItem,
+      providerThreads = listOf(
+        provider.copy(
+          pendingBackgroundTasks = provider.pendingBackgroundTasks.orEmpty() +
+            PendingBackgroundTaskCommand(taskId = "task_live", description = "live"),
+        ),
+      ),
+    )
+    val tasks: List<PendingBackgroundTask> = deriveThreadPendingBackgroundTasks(later)
+    assertEquals(
+      listOf("task_01JC6B1K2CI1", "task_01JC6B1K3CI2", "task_01JC6B1K4REVIEW"),
+      tasks.map { it.taskId },
+    )
+  }
+
+  @Test
+  fun `a pending command item without a provider task is a command, or a monitor`() {
+    val items: List<TurnItem> = listOf(commandItem(), commandItem(monitor = true, id = "bw-m"))
+    val bare: ThreadView = view.copy(providerThreads = emptyList(), items = items)
+    val tasks: List<PendingBackgroundTask> = deriveThreadPendingBackgroundTasks(bare)
+    assertEquals(2, tasks.size)
+    val command: PendingBackgroundTaskCommand = assertIs(tasks[0])
+    assertEquals("task_01JC6B1K2CI1", command.taskId)
+    assertEquals("Wait for CI on the pushed commit to finish", command.description)
+    val monitor: Monitor = assertIs(tasks[1])
+    assertEquals("bw-m", monitor.taskId)
+    // Without a title, the command itself describes it
+    val untitled: ThreadView = bare.copy(items = listOf(commandItem(title = " ")))
+    assertEquals(
+      "./gradlew check",
+      deriveThreadPendingBackgroundTasks(untitled).single().description,
+    )
+    // Settled items aren't pending
+    val settled: ThreadView = bare.copy(items = listOf(commandItem(status = "completed")))
+    assertTrue(deriveThreadPendingBackgroundTasks(settled).isEmpty())
+  }
+
+  @Test
+  fun `a watched pull request is a monitor, awaited while its checks may be pending`() {
+    val watched: ThreadView = view.copy(
+      providerThreads = emptyList(),
+      items = emptyList(),
+      thread = view.thread.copy(
+        pullRequests = listOf(pullRequest(), pullRequest(number = 7, watch = null)),
+      ),
+    )
+    val task: Monitor = assertIs(deriveThreadPendingBackgroundTasks(watched).single())
+    assertEquals("pull-request-watch:github.com/xxfast/kstore#42", task.taskId)
+    assertEquals("Watching pull request #42", task.description)
+    assertEquals(true, task.awaited)
+    assertTrue(isPullRequestWatchTask(task))
+    // Without a run there's only the watch
+    assertEquals(
+      listOf(task.taskId),
+      deriveThreadPendingBackgroundTasks(watched.copy(runs = emptyList())).map { it.taskId },
+    )
+    // Checks done, it holds nothing unless it waits for the merge
+    assertFalse(pullRequestWatchAwaited(checksPending = false, until = null, state = "open"))
+    assertTrue(pullRequestWatchAwaited(checksPending = true, until = null, state = "open"))
+    assertTrue(pullRequestWatchAwaited(checksPending = false, until = "merged", state = "open"))
+    assertTrue(pullRequestWatchAwaited(checksPending = false, until = null, state = "merged"))
+  }
+
+  @Test
+  fun `a pull request a stack dismissed isn't watched`() {
+    val dismissed: ThreadView = view.copy(
+      providerThreads = emptyList(),
+      items = emptyList(),
+      thread = view.thread.copy(pullRequests = listOf(pullRequest(source = "stack-dismissed"))),
+    )
+    assertTrue(deriveThreadPendingBackgroundTasks(dismissed).isEmpty())
+  }
+
+  @Test
+  fun `subagent tasks sharing a child thread count once`() {
+    val provider: ProviderThread = view.providerThreads.single()
+    val followUp: ThreadView = view.copy(
+      items = emptyList(),
+      providerThreads = listOf(
+        provider.copy(
+          pendingBackgroundTasks = listOf(
+            Subagent(taskId = "a", description = "Review", childThreadId = "thr_child"),
+            Subagent(taskId = "b", description = "Review again", childThreadId = "thr_child"),
+            Subagent(taskId = "c", description = "Other"),
+          ),
+        ),
+      ),
+    )
+    assertEquals(listOf("a", "c"), deriveThreadPendingBackgroundTasks(followUp).map { it.taskId })
+  }
+
+  @Test
+  fun `the latest unheld run skips held queued runs and an outlived cancellation`() {
+    val done: Run = view.runs.single()
+    val held: Run = done.copy(id = "held", ordinal = 2, status = "queued", queueHeld = true)
+    assertEquals(done, latestUnheldRun(listOf(done, held)))
+    val queued: Run = held.copy(queueHeld = false)
+    assertEquals(queued, latestUnheldRun(listOf(done, queued)))
+    // Steered: cancelled before it started, while the earlier run went on past it
+    val steered: Run = done.copy(
+      id = "steered",
+      ordinal = 2,
+      status = "cancelled",
+      startedAt = null,
+      completedAt = "2026-10-24T08:45:00.000Z",
+    )
+    assertEquals(done, latestUnheldRun(listOf(done, steered)))
+    // Cancelled after the earlier run finished, it's the latest
+    val late: Run = steered.copy(completedAt = "2026-10-24T09:00:00.000Z")
+    assertEquals(late, latestUnheldRun(listOf(done, late)))
+  }
+
+  @Test
+  fun `the timeline has a footer while the settled thread waits, none without work`() {
+    val line: ThreadNowItem = assertNotNull(work(activeBackgroundTasks(view)))
     assertTrue(hasTimelineFooter(work = line))
     assertEquals("background-work:$THREAD", line.id)
     assertEquals("Waiting on 1 subagent and 2 commands", line.title.text)
-    assertNull(footer(working = true))
-    assertFalse(hasTimelineFooter(work = footer(working = true)))
+    assertNull(work(emptyList()))
     assertFalse(hasTimelineFooter())
   }
 
   @Test
   fun `several take the title and the newest subagent's activity`() {
-    val tasks: List<PendingBackgroundTask> = activeBackgroundTasks(view, working = false)
+    val tasks: List<PendingBackgroundTask> = activeBackgroundTasks(view)
     val line: ThreadNowItem = assertNotNull(work(tasks, view.items))
     assertEquals("Waiting on 1 subagent and 2 commands", line.title.text)
     assertEquals(
@@ -216,7 +394,7 @@ class BackgroundWorkLogicTest {
   @Test
   fun `one subagent waits on its label with its progress and its item's child thread`() {
     val single: ThreadView = view(SUBAGENT_THREAD)
-    val tasks: List<PendingBackgroundTask> = activeBackgroundTasks(single, working = false)
+    val tasks: List<PendingBackgroundTask> = activeBackgroundTasks(single)
     val line: ThreadNowItem = assertNotNull(work(tasks, single.items))
     assertEquals("Waiting on Write the migration guide", line.title.text)
     assertTrue(line.title.spanStyles.isEmpty())
@@ -232,7 +410,7 @@ class BackgroundWorkLogicTest {
   @Test
   fun `the replay's progress collapses its whitespace`() {
     val tasks: List<PendingBackgroundTask> =
-      activeBackgroundTasks(view(SUBAGENT_THREAD), working = false)
+      activeBackgroundTasks(view(SUBAGENT_THREAD))
     val replayed: List<TurnItem> = scenario.items.getValue(SUBAGENT_THREAD).map { it.item }
       .filter { it.id == "bs-s1" }
     val activities: List<String?> =
@@ -295,7 +473,10 @@ class BackgroundWorkLogicTest {
 
   @Test
   fun `stop has nothing to send once the work is gone`() {
-    val settled: ThreadView = view.copy(thread = view.thread.copy(pendingBackgroundTasks = null))
+    val settled: ThreadView = view.copy(
+      providerThreads = emptyList(),
+      items = view.items.filter { !isOrchestrationV2WorkActive(it.status) },
+    )
     assertNull(stopBackgroundWorkCommand(settled, server(), "cmd"))
   }
 
@@ -363,8 +544,52 @@ class BackgroundWorkLogicTest {
   private fun subagent(description: String?): PendingBackgroundTask =
     Subagent(taskId = "s-${description.hashCode()}", description = description)
 
-  private fun monitor(description: String?): PendingBackgroundTask =
-    Monitor(taskId = "m-${description.hashCode()}", description = description)
+  private fun monitor(description: String?, awaited: Boolean? = null): PendingBackgroundTask =
+    Monitor(taskId = "m-${description.hashCode()}", description = description, awaited = awaited)
+
+  /** The scenario's first CI watch, a running command item of the settled run. */
+  private fun commandItem(
+    monitor: Boolean? = null,
+    id: String = "bw-c2",
+    title: String? = "Wait for CI on the pushed commit to finish",
+    status: String = "running",
+  ): TurnItem.CommandExecution {
+    val item: TurnItem.CommandExecution =
+      assertIs(view.items.single { it.id == "bw-c2" })
+    return item.copy(
+      id = id,
+      monitor = monitor,
+      title = title,
+      status = status,
+      input = "./gradlew check",
+      nativeItemRef = item.nativeItemRef?.takeIf { id == "bw-c2" },
+    )
+  }
+
+  private fun pullRequest(
+    number: Long = 42,
+    source: String = "agent",
+    watch: ThreadPullRequestWatch? = ThreadPullRequestWatch(
+      startedAt = "2026-10-24T08:41:00.000Z",
+      headSha = null,
+      failedChecks = emptyList(),
+      passed = false,
+      remarksThrough = "2026-10-24T08:41:00.000Z",
+      remarkIds = emptyList(),
+      conflicting = false,
+      wakes = 0,
+    ),
+  ): ThreadPullRequestLink = ThreadPullRequestLink(
+    host = "GitHub.com",
+    repository = "xxfast/KStore",
+    number = number,
+    url = "https://github.com/xxfast/KStore/pull/$number",
+    source = source,
+    linkedAt = "2026-10-24T08:41:00.000Z",
+    snapshot = null,
+    stack = null,
+    watch = watch,
+  )
 
   private fun task(description: String?): PendingBackgroundTask =
     BackgroundTask(taskId = "b-${description.hashCode()}", description = description)

@@ -5,6 +5,7 @@ import io.github.xxfast.t3code.protocol.ServerInfo
 import io.github.xxfast.t3code.protocol.ThreadView
 import io.github.xxfast.t3code.protocol.generated.Command
 import io.github.xxfast.t3code.protocol.generated.PendingBackgroundTask
+import io.github.xxfast.t3code.protocol.generated.Run
 import io.github.xxfast.t3code.protocol.generated.TurnItem
 import java.time.Instant
 import kotlinx.serialization.json.JsonObject
@@ -46,11 +47,22 @@ private fun kindOf(kind: String): BackgroundWorkKind =
   BACKGROUND_WORK_KINDS[kind] ?: BACKGROUND_WORK_KINDS.getValue("background_task")
 
 /**
- * `backgroundWorkHoldsCompletion`, orchestrationV2PendingBackgroundWork.ts:95: a command runs
- * on its own, everything else keeps the thread from settling.
+ * `backgroundWorkHoldsCompletion`, packages/shared/src/orchestrationV2PendingBackgroundWork.ts:
+ * a task the agent marked awaited holds the thread's completion, and so does any subagent or
+ * background task.
  */
 fun backgroundWorkHoldsCompletion(tasks: List<PendingBackgroundTask>): Boolean =
-  tasks.any { it.kind != "command" }
+  tasks.any { task -> task.awaited == true || backgroundWorkKindHoldsCompletion(task.kind) }
+
+/**
+ * `backgroundWorkKindHoldsCompletion`: commands and monitors are as often a dev server or its
+ * watchdog as a wait, so they hold only when the agent marks them awaited. A kind the generated
+ * union doesn't know holds, as a background task does.
+ */
+private fun backgroundWorkKindHoldsCompletion(kind: String): Boolean = when (kind) {
+  "command", "monitor" -> false
+  else -> true
+}
 
 /** `joinWithAnd`: "a", "a and b", "a, b and c". */
 private fun joinWithAnd(parts: List<String>): String =
@@ -160,7 +172,7 @@ private fun epochMillisOrNull(iso: String): Long? =
  * The item's `nativeItemRef?.nativeId`. Every variant has the field but the generated union
  * doesn't, and one this build doesn't know keeps it in its raw object.
  */
-private fun nativeItemId(item: TurnItem): String? = when (item) {
+internal fun nativeItemId(item: TurnItem): String? = when (item) {
   is TurnItem.TurnItemNotification -> item.nativeItemRef?.nativeId
   is TurnItem.UserMessage -> item.nativeItemRef?.nativeId
   is TurnItem.AssistantMessage -> item.nativeItemRef?.nativeId
@@ -191,13 +203,52 @@ private fun nativeItemId(item: TurnItem): String? = when (item) {
 }
 
 /**
- * The tasks the banner lists, `activeBackgroundTasks` (useThreadLifecycle.tsx:388): the shell's
- * `pendingBackgroundTasks`, which the server derives with the same `derivePendingBackgroundWork`
- * the web client reruns on the projection, and nothing while a run is going, since the
- * interrupt path covers that.
+ * The tasks the banner lists, `activeBackgroundTasks` (useThreadLifecycle.tsx): what
+ * [deriveThreadPendingBackgroundTasks] derives from the live projection. A run going is no gate;
+ * the derivation leaves out that run's own items.
  */
-fun activeBackgroundTasks(view: ThreadView?, working: Boolean): List<PendingBackgroundTask> =
-  if (working || view == null) emptyList() else view.thread.pendingBackgroundTasks.orEmpty()
+fun activeBackgroundTasks(view: ThreadView?): List<PendingBackgroundTask> =
+  deriveThreadPendingBackgroundTasks(view)
+
+/** `LIVE_RUN_STATUSES`, ChatView.logic.ts: not `waiting`, the post-terminal checkpoint drain. */
+private val LIVE_RUN_STATUSES: Set<String> = setOf("queued", "preparing", "starting", "running")
+
+/**
+ * `deriveThreadPendingBackgroundTasks`, apps/web/src/components/ChatView.logic.ts: background
+ * work the provider still runs after an earlier run ended. It stays listed while a later run is
+ * live; that run's own items are its foreground work, so they never count, and the provider
+ * roster, which isn't run-tied, drops entries naming one of them by native id.
+ */
+fun deriveThreadPendingBackgroundTasks(view: ThreadView?): List<PendingBackgroundTask> {
+  if (view == null) return emptyList()
+  val sessionError: String? = view.providerSessions
+    .lastOrNull { session -> session.providerInstanceId == view.thread.providerInstanceId }
+    ?.lastError
+  val liveRunIds: Set<String> =
+    view.runs.filter { run -> run.status in LIVE_RUN_STATUSES }.map { run -> run.id }.toSet()
+  // The projection's visibleTurnItems stand in for its turnItems: the plugin never decodes those
+  val turnItems: List<TurnItem> = view.items
+  val foregroundTaskIds: Set<String> = turnItems
+    .filter { item -> item.runId != null && item.runId in liveRunIds }
+    .mapNotNull { item -> nativeItemId(item)?.takeIf { it.isNotEmpty() } }
+    .toSet()
+  val latestRun: Run? = usageLimitRunPresentedAsLatest(view.runs, turnItems, sessionError)
+    ?: latestUnheldRun(view.runs.filter { run -> run.id !in liveRunIds })
+  return derivePendingBackgroundWork(
+    latestRun = latestRun,
+    providerThreads = view.providerThreads.map { thread ->
+      thread.copy(
+        pendingBackgroundTasks = thread.pendingBackgroundTasks
+          ?.filter { task -> task.taskId !in foregroundTaskIds },
+      )
+    },
+    turnItems = turnItems.filter { item -> item.runId == null || item.runId !in liveRunIds },
+    activeProviderThreadId = view.thread.activeProviderThreadId,
+    hasActiveRun = false,
+    runs = view.runs,
+    pullRequests = view.thread.pullRequests,
+  )
+}
 
 /**
  * `interruptThreadTurn` without a run id, commands.ts:805 to 833, what the banner's Stop sends:
@@ -213,7 +264,7 @@ fun stopBackgroundWorkCommand(
   if (server.supports(THREAD_STOP)) {
     return Command.ThreadStop(commandId = commandId, threadId = view.thread.id)
   }
-  val pending: Boolean = view.thread.pendingBackgroundTasks.orEmpty().isNotEmpty()
+  val pending: Boolean = deriveThreadPendingBackgroundTasks(view).isNotEmpty()
   val runId: String = activeRun(view)?.id
     ?: view.runs.lastOrNull()?.id?.takeIf { pending }
     ?: return null

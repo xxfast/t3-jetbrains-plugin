@@ -439,14 +439,15 @@ fun ChatContent(
             .takeIf { it.isNotEmpty() },
         )
       },
-      // The background work banner, after the composer knows whether a run is going
-      backgroundWork = activeBackgroundTasks(view, working = composer.running || composer.sending)
+      // The background work banner, derived from the live projection. It stays up while a
+      // later run goes, with Stop off, upstream's `stopDisabled = runIsLive || ...`
+      backgroundWork = activeBackgroundTasks(view)
         .takeIf { it.isNotEmpty() }
         ?.let { tasks ->
           BackgroundWorkState(
             tasks = tasks,
             stopping = threadId in stoppingWork,
-            enabled = operable,
+            enabled = operable && !(composer.running || composer.sending),
           )
         },
       backgroundWorkActions = BackgroundWorkActions(
