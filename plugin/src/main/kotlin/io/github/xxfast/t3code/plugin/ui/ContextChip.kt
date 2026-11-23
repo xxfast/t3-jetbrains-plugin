@@ -90,6 +90,7 @@ fun contextChipGlyph(icon: ContextChipIcon): String? = when (icon) {
   ContextChipIcon.PULL_REQUEST_MERGED -> "git-merge"
   ContextChipIcon.PULL_REQUEST_CLOSED -> "git-pull-request-closed"
   ContextChipIcon.REVIEW_COMMENT -> "message-circle"
+  ContextChipIcon.CITATION -> "quote" // `AssistantCitationChip`
   ContextChipIcon.UNAVAILABLE -> "circle-dashed"
   ContextChipIcon.FILE, ContextChipIcon.FOLDER, ContextChipIcon.IMAGE -> null
 }

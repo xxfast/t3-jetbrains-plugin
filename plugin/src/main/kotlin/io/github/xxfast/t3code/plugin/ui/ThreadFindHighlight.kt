@@ -273,14 +273,14 @@ fun ThreadFindSegmentText(
   )
 }
 
-private class FindReveal(val modifier: Modifier, val onTextLayout: (TextLayoutResult) -> Unit)
+internal class FindReveal(val modifier: Modifier, val onTextLayout: (TextLayoutResult) -> Unit)
 
 /**
  * Report the selected glyphs in window coordinates, including text inside a tall lazy row. With
  * [wholeNode], for renderers that keep their text layout, report the composable's bounds instead.
  */
 @Composable
-private fun rememberFindReveal(
+internal fun rememberFindReveal(
   match: ThreadFindMatch?,
   navigation: Int,
   onReveal: suspend (Rect) -> Unit,

@@ -103,6 +103,8 @@ enum class ContextChipIcon {
   PULL_REQUEST_MERGED,
   PULL_REQUEST_CLOSED,
   REVIEW_COMMENT,
+  /** `QuoteIcon`, an assistant citation's. */
+  CITATION,
   UNAVAILABLE,
 }
 
@@ -114,6 +116,9 @@ sealed interface MessageChipAction {
   data class OpenUrl(val url: String) : MessageChipAction
 
   data class OpenThread(val threadId: String) : MessageChipAction
+
+  /** Reveal the response a citation quotes, `AssistantCitationChip`'s link. */
+  data class RevealCitation(val citation: AssistantCitation) : MessageChipAction
 }
 
 /**

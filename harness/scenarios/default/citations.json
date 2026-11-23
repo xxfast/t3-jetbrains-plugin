@@ -1,0 +1,223 @@
+{
+  "threads": [
+    {
+      "id": "thr_01JC7C1T0CITATION",
+      "projectId": "prj_01JB2K7Q9V3XKSTORE",
+      "title": "Demo: citations",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JC7C1T0CITATION"
+      },
+      "status": "completed",
+      "branch": "corrupt-file-default",
+      "latestRunId": "run_01JC7C1T4CITE4",
+      "itemCount": 8,
+      "visibleItemCount": 8,
+      "hasActionableProposedPlan": false,
+      "createdAt": "2026-10-28T09:00:00.000Z",
+      "updatedAt": "2026-10-28T09:07:00.000Z",
+      "settledOverride": "settled",
+      "settledAt": "2026-10-28T09:07:00.000Z"
+    }
+  ],
+  "runs": {
+    "thr_01JC7C1T0CITATION": [
+      {
+        "id": "run_01JC7C1T1CITE1",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "ordinal": 1,
+        "status": "completed",
+        "providerInstanceId": "codex",
+        "modelSelection": {
+          "instanceId": "codex",
+          "model": "gpt-5"
+        },
+        "userMessageId": "msg_ct_u1",
+        "requestedAt": "2026-10-28T09:00:00.000Z",
+        "startedAt": "2026-10-28T09:00:00.000Z",
+        "completedAt": "2026-10-28T09:01:00.000Z"
+      },
+      {
+        "id": "run_01JC7C1T2CITE2",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "ordinal": 2,
+        "status": "completed",
+        "providerInstanceId": "codex",
+        "modelSelection": {
+          "instanceId": "codex",
+          "model": "gpt-5"
+        },
+        "userMessageId": "msg_ct_u2",
+        "requestedAt": "2026-10-28T09:02:00.000Z",
+        "startedAt": "2026-10-28T09:02:00.000Z",
+        "completedAt": "2026-10-28T09:03:00.000Z"
+      },
+      {
+        "id": "run_01JC7C1T3CITE3",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "ordinal": 3,
+        "status": "completed",
+        "providerInstanceId": "codex",
+        "modelSelection": {
+          "instanceId": "codex",
+          "model": "gpt-5"
+        },
+        "userMessageId": "msg_ct_u3",
+        "requestedAt": "2026-10-28T09:04:00.000Z",
+        "startedAt": "2026-10-28T09:04:00.000Z",
+        "completedAt": "2026-10-28T09:05:00.000Z"
+      },
+      {
+        "id": "run_01JC7C1T4CITE4",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "ordinal": 4,
+        "status": "completed",
+        "providerInstanceId": "codex",
+        "modelSelection": {
+          "instanceId": "codex",
+          "model": "gpt-5"
+        },
+        "userMessageId": "msg_ct_u4",
+        "requestedAt": "2026-10-28T09:06:00.000Z",
+        "startedAt": "2026-10-28T09:06:00.000Z",
+        "completedAt": "2026-10-28T09:07:00.000Z"
+      }
+    ]
+  },
+  "items": {
+    "thr_01JC7C1T0CITATION": [
+      {
+        "type": "user_message",
+        "id": "ct-u1",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T1CITE1",
+        "ordinal": 1,
+        "status": "completed",
+        "messageId": "msg_ct_u1",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "How should KStore handle a corrupt file on read?",
+        "startedAt": "2026-10-28T09:00:00.000Z",
+        "completedAt": "2026-10-28T09:00:00.000Z",
+        "updatedAt": "2026-10-28T09:00:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "ct-a1",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T1CITE1",
+        "ordinal": 2,
+        "status": "completed",
+        "messageId": "msg_ct_a1",
+        "streaming": false,
+        "text": "When the file is corrupt, `KStore` should not throw from `get()`. The safest default is to treat an undecodable file like a missing one: return the default value and let the next `set()` overwrite it.\n\nA codec failure is still worth surfacing, so log it through the `logger` hook rather than swallowing it silently.\n\nIf you want strictness, add an `onCorruption` strategy with two modes: `Reset` (the default above) and `Throw`.",
+        "startedAt": "2026-10-28T09:00:05.000Z",
+        "completedAt": "2026-10-28T09:01:00.000Z",
+        "updatedAt": "2026-10-28T09:01:00.000Z"
+      },
+      {
+        "type": "user_message",
+        "id": "ct-u2",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T2CITE2",
+        "ordinal": 3,
+        "status": "completed",
+        "messageId": "msg_ct_u2",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "Let's [Assistant quote](t3-citation://v1/env_fixture/thr_01JC7C1T0CITATION/msg_ct_a1?text=treat+an+undecodable+file+like+a+missing+one&start=87&end=131&prefix=get%28%29.+The+safest+default+is+to+&suffix=%3A+return+the+default+value+and+l&comment=Make+this+the+default%2C+not+an+option) and document it in the README.",
+        "startedAt": "2026-10-28T09:02:00.000Z",
+        "completedAt": "2026-10-28T09:02:00.000Z",
+        "updatedAt": "2026-10-28T09:02:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "ct-a2",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T2CITE2",
+        "ordinal": 4,
+        "status": "completed",
+        "messageId": "msg_ct_a2",
+        "streaming": false,
+        "text": "Done: `get()` now returns the default on a codec failure, and the README's \"Corruption\" section says so.",
+        "startedAt": "2026-10-28T09:02:05.000Z",
+        "completedAt": "2026-10-28T09:03:00.000Z",
+        "updatedAt": "2026-10-28T09:03:00.000Z"
+      },
+      {
+        "type": "user_message",
+        "id": "ct-u3",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T3CITE3",
+        "ordinal": 5,
+        "status": "completed",
+        "messageId": "msg_ct_u3",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "Also [Assistant quote](t3-citation://v1/env_fixture/thr_01JC7C1T0CITATION/msg_ct_a1?text=log+it+through+the+logger+hook&start=280&end=310&prefix=re+is+still+worth+surfacing%2C+so+&suffix=+rather+than+swallowing+it+silen) should use the store's own logger, not println.",
+        "startedAt": "2026-10-28T09:04:00.000Z",
+        "completedAt": "2026-10-28T09:04:00.000Z",
+        "updatedAt": "2026-10-28T09:04:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "ct-a3",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T3CITE3",
+        "ordinal": 6,
+        "status": "completed",
+        "messageId": "msg_ct_a3",
+        "streaming": false,
+        "text": "Switched the corruption log line to the `logger` hook.",
+        "startedAt": "2026-10-28T09:04:05.000Z",
+        "completedAt": "2026-10-28T09:05:00.000Z",
+        "updatedAt": "2026-10-28T09:05:00.000Z"
+      },
+      {
+        "type": "user_message",
+        "id": "ct-u4",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T4CITE4",
+        "ordinal": 7,
+        "status": "completed",
+        "messageId": "msg_ct_u4",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "You said [Assistant quote](t3-citation://v1/env_fixture/thr_01JC7C1T0CITATION/msg_ct_a1?text=return+null+from+get%28%29&start=70&end=92&prefix=The+safest+default+is+to+&suffix=+and+let+the+next+set%28%29+overwrite&comment=Where+did+this+go%3F) earlier.",
+        "startedAt": "2026-10-28T09:06:00.000Z",
+        "completedAt": "2026-10-28T09:06:00.000Z",
+        "updatedAt": "2026-10-28T09:06:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "ct-a4",
+        "threadId": "thr_01JC7C1T0CITATION",
+        "runId": "run_01JC7C1T4CITE4",
+        "ordinal": 8,
+        "status": "completed",
+        "messageId": "msg_ct_a4",
+        "streaming": false,
+        "text": "I didn't suggest returning null; the recommendation was the default value. The quote may be from an edited draft.",
+        "startedAt": "2026-10-28T09:06:05.000Z",
+        "completedAt": "2026-10-28T09:07:00.000Z",
+        "updatedAt": "2026-10-28T09:07:00.000Z"
+      }
+    ]
+  }
+}

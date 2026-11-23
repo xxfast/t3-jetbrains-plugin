@@ -924,6 +924,9 @@ enum class ComposerPromptStyleKind {
   /** A chip's closing space. */
   CHIP_CLOSING,
 
+  /** A citation chip's pencil slot, the room for the icon that opens its comment. */
+  CHIP_ACTION,
+
   /** The slot a quote's bar is drawn in. */
   QUOTE_SLOT,
 
@@ -1050,6 +1053,7 @@ fun composerPromptPresentation(
       display.detail?.let {
         ComposerPromptStyle(ComposerPromptStyleKind.CHIP_DETAIL, it.first, it.last + 1)
       },
+      display.action?.let { ComposerPromptStyle(ComposerPromptStyleKind.CHIP_ACTION, it, it + 1) },
       ComposerPromptStyle(
         ComposerPromptStyleKind.CHIP_CLOSING,
         display.text.length - 1,

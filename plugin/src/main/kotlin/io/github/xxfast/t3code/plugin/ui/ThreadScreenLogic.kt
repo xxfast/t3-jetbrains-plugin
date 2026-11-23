@@ -1,6 +1,7 @@
 package io.github.xxfast.t3code.plugin.ui
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.xxfast.t3code.protocol.T3Json
@@ -83,10 +84,15 @@ class TimelineFollow(followEnd: Boolean = true) {
   private var atEnd: Boolean by mutableStateOf(followEnd)
   private var positioned: String? = null // `positionedTimelineAnchorRef`
 
+  /** How many times the user has navigated, for whatever waits on the next one. */
+  var userNavigations: Int by mutableIntStateOf(0)
+    private set
+
   /** `cancelTimelineLiveFollowForUserNavigation`: a wheel step or scrollbar drag up. */
   fun cancelForUserNavigation() {
     mode = TimelineScrollMode.FreeScrolling
     positioned = null
+    userNavigations += 1
   }
 
   /** `anchorNewTurn`: a message the user just sent, before its run exists. */

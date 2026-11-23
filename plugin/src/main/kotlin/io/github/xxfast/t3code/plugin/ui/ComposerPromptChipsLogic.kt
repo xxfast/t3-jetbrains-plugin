@@ -292,6 +292,8 @@ data class ComposerPromptChip(
     ContextChipIcon.UNAVAILABLE -> ContextChipState.UNRESOLVED
     else -> ContextChipState.NORMAL
   },
+  /** The quote an `AssistantCitationChip` stands for, with its pencil for the comment. */
+  val citation: AssistantCitation? = null,
 ) : ComposerPromptDecoration
 
 /** The `ContextChipKind` the node view for a chip of [kind] gives it; unresolved is neutral. */
@@ -305,6 +307,7 @@ fun composerPromptChipAccent(kind: String, icon: ContextChipIcon): ContextChipKi
     "thread" -> ContextChipKind.THREAD
     "terminal" -> ContextChipKind.TERMINAL
     "review-comment" -> ContextChipKind.REVIEW_COMMENT
+    "citation" -> ContextChipKind.CITATION
     else -> ContextChipKind.NEUTRAL
   }
 }
@@ -321,12 +324,24 @@ fun composerPromptChips(
 ): List<ComposerPromptChip> {
   val editorTokens: List<ComposerEditorToken> =
     composerContextEditorTokens(text, tokens) { name -> composerSkillMeta(skills, name) != null }
-  return editorTokens.mapNotNull { token ->
+  // `AssistantCitationChip`: a citation link is one node too, and nothing chips inside it
+  val citations: List<ComposerPromptChip> = collectAssistantCitations(text).map { match ->
+    ComposerPromptChip(
+      start = match.start,
+      end = match.end,
+      kind = "citation",
+      label = assistantCitationLabel(match.citation),
+      icon = ContextChipIcon.CITATION,
+      citation = match.citation,
+    )
+  }
+  val chips: List<ComposerPromptChip> = editorTokens.mapNotNull { token ->
     when (token) {
       is ComposerEditorToken.Inline -> inlineChip(token.token, skills)
       is ComposerEditorToken.Context -> contextReferenceChip(token.reference, records)
     }
-  }
+  }.filter { chip -> citations.none { chip.start < it.end && chip.end > it.start } }
+  return (chips + citations).sortedBy { it.start }
 }
 
 // `ComposerSkillNodeView` and `ComposerMentionNodeView`
@@ -448,10 +463,11 @@ private const val NBSP: Char = ' '
 
 /**
  * What a chip shows in place of its source: a no-break space the icon sits in, the label, the
- * [detail] range (offsets into [text]) and a closing no-break space. [text] is what the field
- * lays out, so the caret steps over a chip as one wedge.
+ * [detail] range (offsets into [text]), for a citation the space its pencil sits in at
+ * [action], and a closing no-break space. [text] is what the field lays out, so the caret steps
+ * over a chip as one wedge.
  */
-data class ComposerChipDisplay(val text: String, val detail: IntRange?)
+data class ComposerChipDisplay(val text: String, val detail: IntRange?, val action: Int? = null)
 
 fun composerChipDisplay(chip: ComposerPromptChip): ComposerChipDisplay {
   val max: Int = COMPOSER_CHIP_LABEL_MAX_CHARS
@@ -459,15 +475,21 @@ fun composerChipDisplay(chip: ComposerPromptChip): ComposerChipDisplay {
     .let { if (it.length > max) it.take(max - 1) + "…" else it }
     .replace(' ', NBSP)
   val detail: String? = chip.detail?.replace(' ', NBSP)
+  var action: Int? = null
   val text: String = buildString {
     append(NBSP)
     append(label)
     if (detail != null) append(NBSP).append(detail)
+    // `AssistantCitationChip`'s pencil, `ContextChipAction`, after the label
+    if (chip.citation != null) {
+      action = length
+      append(NBSP)
+    }
     append(NBSP)
   }
   val detailStart: Int = label.length + 2
   val detailRange: IntRange? = detail?.let { detailStart until detailStart + it.length }
-  return ComposerChipDisplay(text, detailRange)
+  return ComposerChipDisplay(text, detailRange, action)
 }
 
 /** Where each chip lands in the laid out text: [start] to [end], the icon's slot at [start]. */

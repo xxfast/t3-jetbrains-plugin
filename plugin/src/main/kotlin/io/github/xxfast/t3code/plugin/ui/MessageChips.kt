@@ -1,6 +1,12 @@
 package io.github.xxfast.t3code.plugin.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -11,14 +17,20 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.PointerIcon
+import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
 import io.github.xxfast.t3code.protocol.generated.ServerProviderSkill
 import java.net.URLDecoder
 import java.net.URLEncoder
@@ -26,17 +38,28 @@ import kotlin.math.ceil
 import kotlinx.serialization.json.JsonElement
 import org.commonmark.node.AbstractVisitor
 import org.commonmark.node.Code
+import org.commonmark.node.CustomBlock
+import org.commonmark.node.HardLineBreak
 import org.commonmark.node.Image as CommonmarkImage
 import org.commonmark.node.Link
 import org.commonmark.node.Node
+import org.commonmark.node.Paragraph
+import org.commonmark.node.SoftLineBreak
 import org.commonmark.node.Text as CommonmarkText
 import org.commonmark.parser.Parser
 import org.commonmark.parser.PostProcessor
 import org.jetbrains.jewel.foundation.theme.JewelTheme
 import org.jetbrains.jewel.markdown.InlineMarkdown
+import org.jetbrains.jewel.markdown.MarkdownBlock
 import org.jetbrains.jewel.markdown.extensions.ImageRendererExtension
+import org.jetbrains.jewel.markdown.extensions.MarkdownBlockProcessorExtension
+import org.jetbrains.jewel.markdown.extensions.MarkdownBlockRendererExtension
 import org.jetbrains.jewel.markdown.extensions.MarkdownProcessorExtension
 import org.jetbrains.jewel.markdown.extensions.MarkdownRendererExtension
+import org.jetbrains.jewel.markdown.processing.MarkdownProcessor
+import org.jetbrains.jewel.markdown.rendering.InlineMarkdownRenderer
+import org.jetbrains.jewel.markdown.rendering.MarkdownBlockRenderer
+import org.jetbrains.jewel.ui.component.Text
 
 // Chips in a message's markdown, upstream's `ContextChip` (`ContextChip.tsx`) where
 // `ChatMarkdown.tsx` draws one: a context link (`renderContextReference`), a `$skill`
@@ -55,7 +78,21 @@ sealed interface MessageChipSource {
   data class Skill(val name: String, val label: String) : MessageChipSource
 
   data class File(val file: FilePathPosition) : MessageChipSource
+
+  /** A citation that isn't on its own in a paragraph, so it draws inline, not as a card. */
+  data class Citation(val citation: AssistantCitation) : MessageChipSource
 }
+
+/**
+ * A citation link in the CommonMark tree, lifted out of its paragraph so it renders as a block:
+ * upstream's `AssistantCitationEmbed`, a `block` span inside the paragraph.
+ */
+class AssistantCitationBlock(val citation: AssistantCitation) : CustomBlock()
+
+/** [AssistantCitationBlock] as Jewel's block, what [MessageChipsRendererExtension] draws. */
+data class AssistantCitationMarkdownBlock(
+  val citation: AssistantCitation,
+) : MarkdownBlock.CustomBlock
 
 private fun encode(value: String): String = URLEncoder.encode(value, Charsets.UTF_8)
 
@@ -94,6 +131,9 @@ fun messageChipSource(source: String): MessageChipSource? {
       ),
     )
 
+    "citation" -> fields["href"]?.let(::parseAssistantCitationHref)
+      ?.let(MessageChipSource::Citation)
+
     else -> null
   }
 }
@@ -126,12 +166,29 @@ class MessageChipsProcessorExtension(
     builder.postProcessor(ChipPostProcessor())
   }
 
+  // The citation blocks the post-processor lifts out, as Jewel blocks
+  override val blockProcessorExtension: MarkdownBlockProcessorExtension =
+    object : MarkdownBlockProcessorExtension {
+      override fun canProcess(block: CustomBlock): Boolean = block is AssistantCitationBlock
+
+      override fun processMarkdownBlock(
+        block: CustomBlock,
+        processor: MarkdownProcessor,
+      ): MarkdownBlock.CustomBlock? =
+        (block as? AssistantCitationBlock)?.let { AssistantCitationMarkdownBlock(it.citation) }
+    }
+
   private inner class ChipPostProcessor : PostProcessor {
     override fun process(node: Node): Node {
       node.accept(
         object : AbstractVisitor() {
           override fun visit(link: Link) {
             val destination: String = link.destination.orEmpty()
+            val citation: AssistantCitation? = parseAssistantCitationHref(destination)
+            if (citation != null) {
+              liftCitation(link, citation)
+              return
+            }
             val context: Pair<String, String>? = parseComposerContextHref(destination)
             if (context != null) {
               val (kind: String, contextId: String) = context
@@ -205,6 +262,39 @@ class MessageChipsProcessorExtension(
       "line" to file.line?.toString(),
       "column" to file.column?.toString(),
     )
+
+    /**
+     * `AssistantCitationEmbed` is a block inside its paragraph: the paragraph splits around
+     * the link, which becomes an [AssistantCitationBlock] between the halves. Deeper in the
+     * tree (inside emphasis, a list's tight text) it draws as an inline chip instead.
+     */
+    private fun liftCitation(link: Link, citation: AssistantCitation) {
+      val paragraph: Paragraph? = link.parent as? Paragraph
+      if (paragraph == null) {
+        val source: String =
+          chipSource("citation", "href" to formatAssistantCitationHref(citation))
+        link.insertBefore(chipImage(source, assistantCitationLabel(citation)))
+        link.unlink()
+        return
+      }
+      val before = Paragraph()
+      while (paragraph.firstChild !== link) before.appendChild(paragraph.firstChild)
+      if (hasContent(before)) paragraph.insertBefore(before)
+      paragraph.insertBefore(AssistantCitationBlock(citation))
+      link.unlink()
+      if (!hasContent(paragraph)) paragraph.unlink()
+    }
+
+    private fun hasContent(node: Node): Boolean {
+      var child: Node? = node.firstChild
+      while (child != null) {
+        val blank: Boolean = child is SoftLineBreak || child is HardLineBreak ||
+          (child is CommonmarkText && child.literal.isBlank())
+        if (!blank) return true
+        child = child.next
+      }
+      return false
+    }
   }
 }
 
@@ -213,6 +303,8 @@ class MessageChipActions(
   val onOpenFile: (path: String, line: Int?) -> Unit = { _, _ -> },
   val onOpenUrl: (url: String) -> Unit = {},
   val onOpenThread: (threadId: String) -> Unit = {},
+  /** Reveal the response a citation quotes, `assistantCitationNavigation`. */
+  val onRevealCitation: (citation: AssistantCitation) -> Unit = {},
 )
 
 private fun MessageChipActions.perform(action: MessageChipAction) {
@@ -220,6 +312,7 @@ private fun MessageChipActions.perform(action: MessageChipAction) {
     is MessageChipAction.OpenFile -> onOpenFile(action.path, action.line)
     is MessageChipAction.OpenUrl -> onOpenUrl(action.url)
     is MessageChipAction.OpenThread -> onOpenThread(action.threadId)
+    is MessageChipAction.RevealCitation -> onRevealCitation(action.citation)
   }
 }
 
@@ -357,9 +450,82 @@ class MessageChipsRendererExtension(
           )
 
           is MessageChipSource.File -> fileLinkChip(source.file)
+
+          is MessageChipSource.Citation -> MessageChip(
+            kind = ContextChipKind.CITATION,
+            label = assistantCitationLabel(source.citation),
+            icon = ContextChipIcon.CITATION,
+            tooltip = "Go to quoted response: ${assistantCitationLabel(source.citation)}",
+            action = MessageChipAction.RevealCitation(source.citation),
+          )
         }
       }
       return messageChipContent(chip)
+    }
+  }
+
+  override val blockRenderer: MarkdownBlockRendererExtension =
+    object : MarkdownBlockRendererExtension {
+    override fun canRender(block: MarkdownBlock.CustomBlock): Boolean =
+      block is AssistantCitationMarkdownBlock
+
+    @Composable
+    override fun RenderCustomBlock(
+      block: MarkdownBlock.CustomBlock,
+      blockRenderer: MarkdownBlockRenderer,
+      inlineRenderer: InlineMarkdownRenderer,
+      enabled: Boolean,
+      modifier: Modifier,
+      onUrlClick: (String) -> Unit,
+    ) {
+      val citation: AssistantCitation = (block as AssistantCitationMarkdownBlock).citation
+      AssistantCitationEmbed(citation, modifier)
+    }
+  }
+}
+
+/**
+ * `AssistantCitationEmbed` (AssistantCitationChip.tsx:117): the passage quoted from a
+ * response with its context either side, clamped to two lines, the comment as text under it.
+ * Clicking the card goes to the source. A whole-response quote (no context) is the text alone.
+ */
+@Composable
+private fun AssistantCitationEmbed(citation: AssistantCitation, modifier: Modifier = Modifier) {
+  val actions: MessageChipActions = LocalMessageChipActions.current
+  val foreground: Color = JewelTheme.globalColors.text.normal
+  val wholeResponse: Boolean = citation.prefix.isEmpty() && citation.suffix.isEmpty()
+  val preview: AnnotatedString = remember(citation, foreground) {
+    AnnotatedString.Builder().apply {
+      if (wholeResponse) {
+        append(normalizeWhitespace(citation.text))
+      } else {
+        if (citation.prefix.isNotEmpty()) append("…" + normalizeWhitespace(citation.prefix))
+        // `bg-foreground/12 text-foreground`
+        pushStyle(SpanStyle(color = foreground, background = foreground.copy(alpha = 0.12f)))
+        append(normalizeWhitespace(citation.text))
+        pop()
+        if (citation.suffix.isNotEmpty()) append(normalizeWhitespace(citation.suffix) + "…")
+      }
+    }.toAnnotatedString()
+  }
+  val dark: Boolean = JewelTheme.isDark
+  Column(modifier.fillMaxWidth()) {
+    // `bg-black/10 dark:bg-black/35`, `rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground`
+    Text(
+      text = preview,
+      style = small(),
+      color = muted(),
+      maxLines = 2,
+      overflow = TextOverflow.Ellipsis,
+      modifier = Modifier
+        .fillMaxWidth()
+        .background(Color.Black.copy(alpha = if (dark) 0.35f else 0.10f), RoundedCornerShape(8.dp))
+        .pointerHoverIcon(PointerIcon.Hand)
+        .clickable { actions.onRevealCitation(citation) }
+        .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
+    citation.comment?.let { comment ->
+      Text(text = comment, modifier = Modifier.padding(top = 6.dp))
     }
   }
 }

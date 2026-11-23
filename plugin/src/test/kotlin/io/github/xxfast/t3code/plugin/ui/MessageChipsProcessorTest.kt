@@ -35,6 +35,34 @@ class MessageChipsProcessorTest {
   }
 
   @Test
+  fun `a citation link lifts out of its paragraph as a block, the text around it staying`() {
+    val citation = AssistantCitation(
+      environmentId = "env_fixture",
+      threadId = "thr_1",
+      messageId = "msg_a1",
+      text = "treat it like a missing file",
+      start = 10,
+      end = 38,
+      prefix = "default is to ",
+      suffix = " and move on",
+      comment = "Make this the default",
+    )
+    val processor = MarkdownProcessor(
+      listOf(MessageChipsProcessorExtension(skills), ExternalLinkFaviconProcessorExtension),
+    )
+    val blocks: List<MarkdownBlock> = processor.processMarkdownDocument(
+      "Let's ${serializeAssistantCitation(citation)} and document it.",
+    )
+    assertEquals(3, blocks.size)
+    assertEquals(AssistantCitationMarkdownBlock(citation), blocks[1])
+    assertTrue(blocks[0] is MarkdownBlock.Paragraph && blocks[2] is MarkdownBlock.Paragraph)
+    // Deeper in the tree it draws inline, as a chip
+    val image: InlineMarkdown.Image =
+      images("*see ${serializeAssistantCitation(citation)}*").single()
+    assertEquals(MessageChipSource.Citation(citation), messageChipSource(image.source))
+  }
+
+  @Test
   fun `an inline code path becomes a chip image`() {
     val image: InlineMarkdown.Image = images("see `src/Foo.kt:12` here").single()
     assertEquals(

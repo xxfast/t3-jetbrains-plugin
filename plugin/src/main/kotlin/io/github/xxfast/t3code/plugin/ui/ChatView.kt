@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.LocalTextContextMenu
+import androidx.compose.foundation.text.TextContextMenu
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.input.TextFieldState
@@ -63,8 +65,10 @@ import androidx.compose.ui.awt.awtEventOrNull
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.Offset
@@ -121,6 +125,7 @@ import org.jetbrains.jewel.intui.markdown.bridge.ProvideMarkdownStyling
 import org.jetbrains.jewel.intui.markdown.bridge.create
 import org.jetbrains.jewel.intui.markdown.bridge.styling.create
 import org.jetbrains.jewel.intui.markdown.bridge.styling.extensions.github.tables.create
+import org.jetbrains.jewel.markdown.InlineMarkdown
 import org.jetbrains.jewel.markdown.Markdown
 import org.jetbrains.jewel.markdown.MarkdownBlock
 import org.jetbrains.jewel.markdown.extensions.autolink.AutolinkProcessorExtension
@@ -205,6 +210,9 @@ fun ChatView(
   onRespondToApproval: ((requestId: String, decision: String) -> Unit)? = null,
   codeHighlighter: CodeHighlighter = NoOpCodeHighlighter, // the IDE's, for code blocks
   subagentLookup: SubagentLookup = SubagentLookup(), // what the subagent rows look up
+  citation: AssistantCitationRequest? = null, // a quote to reveal in this thread
+  citationActions: AssistantCitationActions = AssistantCitationActions(), // cite, done, toasts
+  composerCitations: ComposerCitations = ComposerCitations(), // the composer's citation chips
 ) {
   val threadId: String? = view?.thread?.id
   val timeline: LazyListState = remember(threadId) { LazyListState(memory.index, memory.offset) }
@@ -226,10 +234,19 @@ fun ChatView(
       .background(editorBackground())
       .ignoresThreadContextDrag()
       .onKeyEvent { event ->
-        if (memory.find.isOpen && event.type == KeyEventType.KeyDown && event.key == Key.Escape) {
-          memory.find.close()
-          true
-        } else false
+        val escape: Boolean = event.type == KeyEventType.KeyDown && event.key == Key.Escape
+        when {
+          // Escape dismisses a citation reveal outright, `useAssistantCitationTarget`
+          escape && citation != null -> {
+            citationActions.onDone()
+            true
+          }
+          escape && memory.find.isOpen -> {
+            memory.find.close()
+            true
+          }
+          else -> false
+        }
       },
   ) {
     ChatHeader(view, project, favicon, vcs, header)
@@ -309,6 +326,20 @@ fun ChatView(
               responding = responding,
               subagentLookup = subagentLookup,
               worktreeSetup = worktreeSetup,
+              citation = citation,
+              citationActions = AssistantCitationActions(
+                environmentId = citationActions.environmentId,
+                // `citeAssistantText` (ChatView.tsx:659): the composer has to be able to take it
+                onCite = { cited ->
+                  if (composer.enabled && pending == null) citationActions.onCite(cited)
+                  else citationActions.onNotice(
+                    "The composer is not ready",
+                    "Try citing the selection after the connection or pending input is resolved.",
+                  )
+                },
+                onDone = citationActions.onDone,
+                onNotice = citationActions.onNotice,
+              ),
               working = composer.running || composer.sending,
               // `timelineFooter` (ChatView.tsx:3014): what it's doing now, then your queued turns
               footer = if (hasTimelineFooter(work = work, queuedTurns = hasQueuedTurns(queue))) {
@@ -352,6 +383,7 @@ fun ChatView(
         ChatComposer(
           state = composer,
           draft = draft,
+          citations = composerCitations,
           pending = pending,
           pendingActions = pendingActions,
           footer = footer,
@@ -751,6 +783,7 @@ private fun Modifier.threadMenuGestures(
 }
 
 /** Upstream's `MessagesTimeline`: rows from `deriveMessagesTimelineRows`, in the content lane. */
+@OptIn(ExperimentalFoundationApi::class) // `LocalTextContextMenu`, for Cite on the selection
 @Composable
 private fun MessagesTimeline(
   view: ThreadView,
@@ -764,6 +797,8 @@ private fun MessagesTimeline(
   responding: Set<String>,
   subagentLookup: SubagentLookup,
   worktreeSetup: WorktreeSetupSnapshot?,
+  citation: AssistantCitationRequest?, // the quote to reveal, `useAssistantCitationTarget`
+  citationActions: AssistantCitationActions,
   working: Boolean, // the composer's `isWorking`: a run going or a send on its way
   footer: (@Composable () -> Unit)?, // the thread's present, after the last row
   bottomInset: Dp,
@@ -778,16 +813,24 @@ private fun MessagesTimeline(
   val entries: List<TimelineEntry> = remember(view.items) { deriveTimelineEntries(view.items) }
   val find: ThreadFindState = memory.find
   val baseRenderer: MarkdownBlockRenderer = JewelTheme.markdownBlockRenderer
-  val documents: List<ThreadFindDocument> = remember(find.isOpen, view.items, processor) {
-    if (find.isOpen) threadFindDocuments(view.items, processor, { content ->
+  // A segment's text as rendered, what find indexes and what a citation quotes
+  val renderInlines: (List<InlineMarkdown>) -> String = remember(baseRenderer) {
+    { content ->
       baseRenderer.inlineRenderer.renderAsAnnotatedString(content,
         baseRenderer.rootStyling.paragraph.inlinesStyling, true, {}).text
-    }, find.documents) else emptyList()
+    }
+  }
+  val documents: List<ThreadFindDocument> = remember(find.isOpen, view.items, processor) {
+    if (find.isOpen) threadFindDocuments(view.items, processor, renderInlines, find.documents)
+    else emptyList()
   }
   SideEffect { if (find.isOpen) find.updateDocuments(documents) }
   val selected: ThreadFindMatch? = find.activeMatch
-  val findExpansion: TimelineExpansion = if (selected?.runId != null) {
-    expansion.copy(runIds = expansion.runIds + selected.runId)
+  // A citation's run unfolds like a find match's, upstream's `expanding` phase
+  val citedRunId: String? =
+    citation?.let { citedTurnItem(view.items, it.citation.messageId)?.runId }
+  val findExpansion: TimelineExpansion = if (selected?.runId != null || citedRunId != null) {
+    expansion.copy(runIds = expansion.runIds + listOfNotNull(selected?.runId, citedRunId))
   } else expansion
   val approvalsById: Map<String, PendingApproval> =
     remember(approvals) { approvals.associateBy { it.requestId } }
@@ -827,6 +870,26 @@ private fun MessagesTimeline(
     follow.cancelForUserNavigation()
     scrolled = index
     state.scrollToItem(index)
+  }
+  var viewport: Rect by remember { mutableStateOf(Rect.Zero) }
+  val citationTarget: AssistantCitationTarget? = rememberAssistantCitationTarget(
+    request = citation,
+    view = view,
+    rows = rows,
+    state = state,
+    follow = follow,
+    processor = processor,
+    renderInlines = renderInlines,
+    viewport = { viewport },
+    actions = citationActions,
+  )
+  // `AssistantSelectionToolbar`: Cite on the selection, in the timeline's context menu
+  val parentMenu: TextContextMenu = LocalTextContextMenu.current
+  val currentCite: (String) -> Unit by rememberUpdatedState { selected ->
+    citeSelection(selected, view, processor, renderInlines, citationActions)
+  }
+  val citeMenu: TextContextMenu = remember(parentMenu) {
+    CiteTextContextMenu(parentMenu) { selected -> currentCite(selected) }
   }
   val requests: Map<String, RuntimeRequest> =
     remember(view.runtimeRequests) { view.runtimeRequests.associateBy { it.id } }
@@ -884,9 +947,10 @@ private fun MessagesTimeline(
   val minimapViewOffset: Int = with(LocalDensity.current) { 8.dp.roundToPx() }
   val scope: CoroutineScope = rememberCoroutineScope()
 
-  var viewport: Rect by remember { mutableStateOf(Rect.Zero) }
   val bottomCovered: Float = with(LocalDensity.current) { bottomInset.toPx() + 16.dp.toPx() }
-  BoxWithConstraints(modifier.fillMaxSize().onGloballyPositioned { viewport = it.boundsInWindow() }) {
+  BoxWithConstraints(
+    modifier.fillMaxSize().onGloballyPositioned { viewport = it.boundsInWindow() },
+  ) {
     // `.messages-timeline-scroll`: 12px a side when narrow, 48px from 640px up
     val side: Dp = if (maxWidth >= 640.dp) 48.dp else 12.dp
     TimelineScrollContainer(
@@ -899,7 +963,8 @@ private fun MessagesTimeline(
       // The timeline is browser text upstream: drag selects it, Cmd/Ctrl+C and the right-click
       // menu copy it. `SelectionContainer` is that here; its menu is Jewel's `TextContextMenu`
       // (Copy, Select All), which `DefaultComponentStyling` provides. Rows upstream marks
-      // `select-none` opt out with `DisableSelection`.
+      // `select-none` opt out with `DisableSelection`. The menu gets Cite on top (#84).
+      CompositionLocalProvider(LocalTextContextMenu provides citeMenu) {
       SelectionContainer(Modifier.fillMaxSize()) {
         LazyColumn(
           state = state,
@@ -932,7 +997,12 @@ private fun MessagesTimeline(
                     revealed = find.navigation
                   },
                 ) }
-              CompositionLocalProvider(LocalThreadFindHighlight provides highlight) {
+              val cited: AssistantCitationHighlight? =
+                citationTarget?.takeIf { it.rowId == row.id }?.highlight
+              CompositionLocalProvider(
+                LocalThreadFindHighlight provides highlight,
+                LocalAssistantCitationHighlight provides cited,
+              ) {
                 TimelineRowContent(row, context)
               }
             }
@@ -947,6 +1017,7 @@ private fun MessagesTimeline(
             }
           }
         }
+      }
       }
     }
     // The lane the rows lay out, upstream's `[data-timeline-root]` width
@@ -1405,7 +1476,17 @@ private fun AssistantMessageRow(row: TimelineRow.Message, context: RowContext) {
   val text: String = message.text.ifEmpty { if (message.streaming) "" else "(empty response)" }
   val source: MutableInteractionSource = remember { MutableInteractionSource() }
   val hovered: Boolean by source.collectIsHoveredAsState()
-  Column(Modifier.fillMaxWidth().hoverable(source).padding(horizontal = 4.dp, vertical = 2.dp)) {
+  // `AssistantCitationSource`: a cited quote pulses over the text it was taken from
+  val cited: AssistantCitationHighlight? = LocalAssistantCitationHighlight.current
+  var rowCoordinates: LayoutCoordinates? by remember { mutableStateOf(null) }
+  val highlightColor: Color = citationHighlightColor()
+  val citationPulse: Modifier = if (cited == null) Modifier else Modifier
+    .onGloballyPositioned { rowCoordinates = it }
+    .drawWithContent { drawCitationHighlight(cited, rowCoordinates, highlightColor) }
+  Column(
+    Modifier.fillMaxWidth().hoverable(source).then(citationPulse)
+      .padding(horizontal = 4.dp, vertical = 2.dp),
+  ) {
     if (text.isNotEmpty()) MarkdownText(text, context.processor)
     row.changedFiles?.let { files -> ChangedFilesCard(files, context.actions) }
     if (row.showMeta) {
@@ -2120,11 +2201,16 @@ private fun MarkdownText(text: String, processor: MarkdownProcessor, fill: Boole
   // Find binds segments to the document's own blocks, so other markdown in the row stays plain
   val find: ThreadFindHighlight? =
     LocalThreadFindHighlight.current?.takeIf { it.document.source == text }
-  val blocks: List<MarkdownBlock> = find?.document?.blocks
+  // A cited quote binds the same way, to the document the row's highlight was built from
+  val cited: AssistantCitationHighlight? = LocalAssistantCitationHighlight.current
+    ?.takeIf { find == null && it.document.source == text }
+  val blocks: List<MarkdownBlock> = find?.document?.blocks ?: cited?.document?.blocks
     ?: remember(text) { processor.processMarkdownDocument(text) }
-  val renderer: MarkdownBlockRenderer = if (find != null) {
-    threadFindRenderer(JewelTheme.markdownBlockRenderer, find)
-  } else JewelTheme.markdownBlockRenderer
+  val renderer: MarkdownBlockRenderer = when {
+    find != null -> threadFindRenderer(JewelTheme.markdownBlockRenderer, find)
+    cited != null -> assistantCitationRenderer(JewelTheme.markdownBlockRenderer, cited)
+    else -> JewelTheme.markdownBlockRenderer
+  }
   val modifier: Modifier = if (fill) Modifier.fillMaxWidth() else Modifier
   // Jewel's default `onUrlClick` is a no-op, so a link does nothing until it's told where to go.
   // Upstream's markdown anchors open in the system browser; the IDE's `BrowserUtil` is that here.
@@ -2134,7 +2220,7 @@ private fun MarkdownText(text: String, processor: MarkdownProcessor, fill: Boole
   // reads `JewelTheme.markdownBlockRenderer` for the default, which hid it under `runHarness`.
   // Jewel caches rendered inline spans by block, without including the inline renderer.
   // Recreate that composition for a new query/selection so old highlights can't survive it.
-  key(find?.query, find?.match, find?.navigation) {
+  key(find?.query, find?.match, find?.navigation, cited) {
     Markdown(
       markdownBlocks = blocks,
       markdown = text,

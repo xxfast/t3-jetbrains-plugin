@@ -80,6 +80,9 @@ How it fits together:
   subagent whose `progress` moves on over `after` delays, `tasks.json` with `todo_list` updates
   that land as Tasks rows over `after` delays, `subagent-approval.json` with a running parent
   whose subagent waits on an approval (it stays in the inbox, out of the Working shelf),
+  `citations.json` with an answer three later prompts quote through `t3-citation://` links: one
+  with a comment, one whose offsets drifted (the context finds it), one whose text is gone
+  (the "quoted text has changed" balloon), for the sent-message embed and the reveal,
   `code-blocks.json` with Kotlin, TypeScript, JSON, shell, bare and unknown fences and a Kotlin
   block that streams in, `tables.json` with a `PR | State | Next step` table whose PR column
   keeps its word width next to long prose, a `# | Issue` table with one title that wraps and a

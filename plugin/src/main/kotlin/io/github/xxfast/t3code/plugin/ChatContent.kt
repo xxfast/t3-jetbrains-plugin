@@ -31,7 +31,11 @@ import io.github.xxfast.t3code.plugin.actions.performThreadAction
 import io.github.xxfast.t3code.plugin.actions.showThreadMenu
 import io.github.xxfast.t3code.plugin.ui.BackgroundWorkActions
 import io.github.xxfast.t3code.plugin.ui.BackgroundWorkState
+import io.github.xxfast.t3code.plugin.ui.AssistantCitation
+import io.github.xxfast.t3code.plugin.ui.AssistantCitationActions
+import io.github.xxfast.t3code.plugin.ui.AssistantCitationRequest
 import io.github.xxfast.t3code.plugin.ui.ChatHeaderActions
+import io.github.xxfast.t3code.plugin.ui.ComposerCitations
 import io.github.xxfast.t3code.plugin.ide.EditorSelections
 import io.github.xxfast.t3code.plugin.ide.T3Opener
 import io.github.xxfast.t3code.plugin.ide.VcsStatuses
@@ -288,6 +292,15 @@ fun ChatContent(
   // Who sent a folded message, by its sender thread's id
   val threadTitles: Map<String, String> =
     remember(threads) { threads.associate { it.id to it.title } }
+  // Citations: the request this thread reveals, and the chip whose comment editor opens
+  val citationRequests: Map<String, AssistantCitationRequest> by
+    controller.citationRequests.collectAsState()
+  val citationEdits: Map<String, Int> by controller.citationEdits.collectAsState()
+  val revealCitation: (AssistantCitation) -> Unit = { cited ->
+    controller.revealCitation(cited)
+    // Side chats aside, the quote opens on its own thread, `assistantCitationRoute`
+    if (cited.threadId != threadId) opener.openThread(cited.threadId)
+  }
   // Jewel's lexer-based highlighter for the code blocks, behind the fence's IDE language
   val codeHighlighter: CodeHighlighter = remember(project) {
     ChatCodeHighlighter(CodeHighlighterFactory.getInstance(project).createHighlighter())
@@ -312,6 +325,23 @@ fun ChatContent(
         onOpenFile = { path, line -> view?.let { opener.openFile(it, path, line) } },
         onOpenUrl = { url -> BrowserUtil.browse(url) },
         onOpenThread = opener::openThread,
+        onRevealCitation = revealCitation,
+      ),
+      citation = citationRequests[threadId],
+      citationActions = AssistantCitationActions(
+        environmentId = serverInfo?.environmentId,
+        onCite = { cited -> controller.cite(threadId, cited) },
+        onDone = {
+          citationRequests[threadId]?.let { controller.citationDone(threadId, it.key) }
+        },
+        onNotice = { title, description ->
+          notify(project, description, NotificationType.WARNING, title = title)
+        },
+      ),
+      composerCitations = ComposerCitations(
+        onReveal = revealCitation,
+        editRequest = citationEdits[threadId],
+        onEditRequestHandled = { controller.citationEditHandled(threadId) },
       ),
       threadTitles = threadTitles,
       onOpenThread = opener::openThread,

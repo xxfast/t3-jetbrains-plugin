@@ -156,6 +156,10 @@ class ComposerPromptDecorations {
     ComposerPromptStyleKind.CHIP_CLOSING -> closingRoom.takeIf { it.isSpecified }
       ?.let { SpanStyle(letterSpacing = it) }
 
+    // The pencil takes the icon's room, `size-[1em]` and a gap like the leading one
+    ComposerPromptStyleKind.CHIP_ACTION -> iconRoom.takeIf { it.isSpecified }
+      ?.let { SpanStyle(letterSpacing = it) }
+
     // `text-3xs`, the size after the name
     ComposerPromptStyleKind.CHIP_DETAIL -> SpanStyle(fontSize = CONTEXT_CHIP_DETAIL_SCALE.em)
 
@@ -327,6 +331,7 @@ fun Modifier.composerPromptDecorationBackgrounds(
   contentPadding: PaddingValues,
   painters: (icon: ContextChipIcon, iconPath: String?) -> Painter?,
   blockStyle: ComposerPromptBlockStyle,
+  actionPainter: Painter? = null, // the pencil on a citation chip
 ): Modifier = drawBehind {
   val text: String = draft.text.toString()
   val presentation: ComposerPromptPresentation =
@@ -352,7 +357,7 @@ fun Modifier.composerPromptDecorationBackgrounds(
           else -> Unit
         }
       }
-      drawChipIcons(presentation, result, painters, decorations.chipInks)
+      drawChipIcons(presentation, result, painters, decorations.chipInks, actionPainter)
       for (decoration in presentation.decorations) {
         when (decoration) {
           is ComposerQuoteDecoration -> drawQuoteBar(decoration, presentation, result, blockStyle)
@@ -373,6 +378,7 @@ private fun DrawScope.drawChipIcons(
   result: TextLayoutResult,
   painters: (icon: ContextChipIcon, iconPath: String?) -> Painter?,
   inks: ContextChipInks,
+  actionPainter: Painter?,
 ) {
   val fontSize: TextUnit = result.layoutInput.style.fontSize
   val icon: Float =
@@ -388,6 +394,13 @@ private fun DrawScope.drawChipIcons(
     val tint: ColorFilter? = ColorFilter.tint(ink).takeIf { ink != Color.Unspecified && tinted }
     translate(slot.left, centreY - icon / 2) {
       with(painter) { draw(Size(icon, icon), colorFilter = tint) }
+    }
+    // `AssistantCitationChip`'s pencil, in the ink, after the label
+    val action: Int = composerChipDisplay(chip).action ?: continue
+    val pencil: Painter = actionPainter ?: continue
+    val actionSlot: Rect = result.getBoundingBox(start + action)
+    translate(actionSlot.left + (actionSlot.width - icon) / 2, centreY - icon / 2) {
+      with(pencil) { draw(Size(icon, icon), colorFilter = tint) }
     }
   }
 }

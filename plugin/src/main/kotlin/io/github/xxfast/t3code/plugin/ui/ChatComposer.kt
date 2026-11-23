@@ -102,6 +102,7 @@ fun ChatComposer(
   onEditQueued: (() -> Boolean)? = null,
   mentions: ComposerMentions = ComposerMentions(),
   dropActive: Boolean = false, // a file drag is over the chat, the box lights up as its landing
+  citations: ComposerCitations = ComposerCitations(), // the citation chips' link and pencil
 ) {
   // [alternate] is Ctrl/Cmd+Enter or Ctrl/Cmd-click while running: the other follow-up behaviour
   fun send(alternate: Boolean) {
@@ -231,6 +232,7 @@ fun ChatComposer(
               attachmentActions = attachmentActions,
               shortcuts = shortcuts,
               onSend = ::send,
+              citations = citations,
               skills = footer?.provider
                 ?.let { resolveProviderSkillsForCwd(it, footer?.cwd) }
                 .orEmpty(),
@@ -338,6 +340,7 @@ private fun ComposerPromptEditor(
   onMenuKey: (KeyEvent) -> Boolean,
   onModeKey: (KeyEvent) -> Boolean,
   onHistoryKey: (KeyEvent, caretLine: Int?, lineCount: Int?) -> Boolean,
+  citations: ComposerCitations,
   modifier: Modifier = Modifier,
 ) {
   // The prompt's lines as laid out, for `isCaretOnVisualEdge` and the decorations. State, so
@@ -384,6 +387,7 @@ private fun ComposerPromptEditor(
     decorations.highlighter = highlighter
   }
   val painters: (ContextChipIcon, String?) -> Painter? = rememberContextChipPainters()
+  val pencil: Painter = rememberContextChipActionPainter()
   val scroll: ScrollState = rememberScrollState()
   val contentPadding: PaddingValues = JewelTheme.textAreaStyle.metrics.contentPadding
   Box(
@@ -423,6 +427,7 @@ private fun ComposerPromptEditor(
           contentPadding = contentPadding,
           painters = painters,
           blockStyle = blockStyle,
+          actionPainter = pencil,
         ),
       enabled = state.enabled,
       inputTransformation = decorations.input,
@@ -443,6 +448,17 @@ private fun ComposerPromptEditor(
       contentPadding = contentPadding,
       enabled = state.enabled,
       checkboxSize = blockStyle.checkboxSize,
+      modifier = Modifier.matchParentSize(),
+    )
+    ComposerCitationControls(
+      decorations = decorations,
+      draft = draft,
+      layout = layout,
+      scroll = scroll,
+      contentPadding = contentPadding,
+      enabled = state.enabled,
+      citations = citations,
+      onSend = { onSend(false) },
       modifier = Modifier.matchParentSize(),
     )
   }

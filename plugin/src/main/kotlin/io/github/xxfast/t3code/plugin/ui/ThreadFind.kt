@@ -177,6 +177,8 @@ fun threadFindDocuments(
           segments.add(block.content)
         }
         is WithChildBlocks -> block.children.forEach(::visit)
+        // A citation card is `data-thread-find-ignore` upstream; only tables are left
+        is AssistantCitationMarkdownBlock -> Unit
         is MarkdownBlock.CustomBlock -> {
           tables[block] = tableCells.getOrNull(tableIndex++).orEmpty().map { cell ->
             segments.add(cell)

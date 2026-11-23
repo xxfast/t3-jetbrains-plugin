@@ -160,7 +160,7 @@ class FixtureClientTest {
     val scenario: Scenario = Scenario.merge(parts)
     val connected: ConnectionState.Connected = assertIs(scenario.connection)
     assertTrue(connected.session.has("orchestration:operate"), "Thread actions work in default")
-    assertEquals(58, scenario.threads.size)
+    assertEquals(59, scenario.threads.size)
     val demos: Set<String> = scenario.threads
       .filter { it.title.startsWith("Demo: ") }
       .map { it.id }
@@ -186,6 +186,7 @@ class FixtureClientTest {
         "thr_01JC7C0M0COMPACT1",
         "thr_01JC6P0RMSNOTRAITS",
         "thr_01JC7A1P0SUBWAIT01",
+        "thr_01JC7C1T0CITATION",
       ),
       demos,
     )

@@ -13,6 +13,7 @@ import io.github.xxfast.t3code.plugin.ui.STASH_EVICTED
 import io.github.xxfast.t3code.plugin.ui.StashKey
 import io.github.xxfast.t3code.plugin.ui.Stashed
 import io.github.xxfast.t3code.plugin.ui.composerDraftKey
+import io.github.xxfast.t3code.plugin.ui.formatAssistantCitationForComposer
 import io.github.xxfast.t3code.plugin.ui.hydratedExtras
 import io.github.xxfast.t3code.plugin.ui.persistedDraft
 import io.github.xxfast.t3code.plugin.ui.restoredExtras
@@ -21,6 +22,7 @@ import io.github.xxfast.t3code.plugin.ui.stashEntry
 import io.github.xxfast.t3code.plugin.ui.stashKey
 import io.github.xxfast.t3code.plugin.ui.stashRestoreBlock
 import io.github.xxfast.t3code.plugin.ui.stashed
+import io.github.xxfast.t3code.plugin.ui.textForCaretInsertion
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import com.intellij.openapi.application.EDT
@@ -29,6 +31,8 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.project.Project
 import io.github.xxfast.t3code.plugin.ide.launchReporting
+import io.github.xxfast.t3code.plugin.ui.AssistantCitation
+import io.github.xxfast.t3code.plugin.ui.AssistantCitationRequest
 import io.github.xxfast.t3code.plugin.ui.AttachmentClass
 import io.github.xxfast.t3code.plugin.ui.AttachmentKind
 import io.github.xxfast.t3code.plugin.ui.COMPACT_COMMAND
@@ -190,6 +194,57 @@ class ChatController(private val project: Project, private val scope: CoroutineS
 
   /** Threads whose usage limit recovery change is still on its way. */
   val savingLimitRecovery: StateFlow<Set<String>> = _savingLimitRecovery
+
+  private val _citationRequests: MutableStateFlow<Map<String, AssistantCitationRequest>> =
+    MutableStateFlow(emptyMap())
+
+  /**
+   * The citation each thread is asked to reveal, by the cited thread's id: upstream's route
+   * hash and `assistantCitationActivation`. A tab clears its own once shown or dismissed.
+   */
+  val citationRequests: StateFlow<Map<String, AssistantCitationRequest>> = _citationRequests
+
+  private val _citationEdits: MutableStateFlow<Map<String, Int>> = MutableStateFlow(emptyMap())
+
+  /** Per thread, the draft offset of a chip just cited, whose comment editor should open. */
+  val citationEdits: StateFlow<Map<String, Int>> = _citationEdits
+
+  /**
+   * `assistantCitationNavigation`: ask the cited thread to reveal [citation], with a fresh
+   * activation so the same link reveals again after a dismissal. The caller opens the thread.
+   */
+  fun revealCitation(citation: AssistantCitation) {
+    val request = AssistantCitationRequest(citation, UUID.randomUUID().toString())
+    _citationRequests.update { it + (citation.threadId to request) }
+  }
+
+  /** The activation [key] of [threadId] ended, by whichever tab showed it. */
+  fun citationDone(threadId: String, key: String) {
+    _citationRequests.update { if (it[threadId]?.key == key) it - threadId else it }
+  }
+
+  /**
+   * `citeAssistantText` (ChatComposer.tsx:3133): the citation's link and a space at the caret,
+   * a space before it when the character there isn't whitespace, over any selection. The chip
+   * then opens its comment editor, upstream's `citationCommentAnchor`.
+   */
+  fun cite(threadId: String, citation: AssistantCitation) {
+    val link: String = formatAssistantCitationForComposer(citation, citation.comment.orEmpty())
+    var chipStart = 0
+    draft(threadId).edit {
+      val start: Int = selection.min
+      val inserted: String = textForCaretInsertion(toString(), start, link)
+      replace(start, selection.max, inserted)
+      placeCursorBeforeCharAt(start + inserted.length)
+      chipStart = start + inserted.length - link.length
+    }
+    _citationEdits.update { it + (threadId to chipStart) }
+  }
+
+  /** The composer opened the editor for [threadId]'s cited chip. */
+  fun citationEditHandled(threadId: String) {
+    _citationEdits.update { it - threadId }
+  }
 
   private val _catalog: MutableStateFlow<ServerInfo?> = MutableStateFlow(null)
 

@@ -24,6 +24,32 @@ class ComposerPromptChipsLogicTest {
     userInvocable = userInvocable,
   )
 
+  @Test
+  fun `a citation link is a chip with the citation, its label and a pencil slot`() {
+    val citation = AssistantCitation(
+      environmentId = "env_fixture",
+      threadId = "thr_1",
+      messageId = "msg_a1",
+      text = "treat   it like\na missing file",
+      start = 10,
+      end = 38,
+      prefix = "default is to ",
+      suffix = " and move on",
+    )
+    val link: String = serializeAssistantCitation(citation)
+    val chips: List<ComposerPromptChip> =
+      composerPromptChips("see $link now", emptyList(), emptyList(), emptyMap())
+    val chip: ComposerPromptChip = chips.single()
+    assertEquals(4, chip.start)
+    assertEquals(4 + link.length, chip.end)
+    assertEquals("citation", chip.kind)
+    assertEquals(ContextChipKind.CITATION, chip.accent)
+    assertEquals("treat it like a missing file", chip.label)
+    assertEquals(citation, chip.citation)
+    val display: ComposerChipDisplay = composerChipDisplay(chip)
+    assertEquals(display.text.length - 2, display.action)
+  }
+
   private fun chips(
     text: String,
     skills: List<ServerProviderSkill> = emptyList(),
