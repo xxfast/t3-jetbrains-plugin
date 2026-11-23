@@ -6,6 +6,7 @@ import com.intellij.ui.ScrollPaneFactory
 import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBTextArea
+import com.intellij.ui.components.TextComponentEmptyText
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import io.github.xxfast.t3code.plugin.ui.ASSISTANT_CITATION_MAX_COMMENT_LENGTH
@@ -18,6 +19,7 @@ import java.awt.event.ActionEvent
 import java.awt.event.InputEvent
 import java.awt.event.KeyEvent
 import java.text.NumberFormat
+import java.util.function.Predicate
 import javax.swing.AbstractAction
 import javax.swing.Box
 import javax.swing.BoxLayout
@@ -52,6 +54,11 @@ fun showAssistantCitationCommentEditor(
   field.lineWrap = true
   field.wrapStyleWord = true
   field.emptyText.text = "Add an optional comment..."
+  // The hint hides while the field has focus unless told otherwise, and the editor opens focused
+  field.putClientProperty(
+    TextComponentEmptyText.STATUS_VISIBLE_FUNCTION,
+    Predicate<JBTextArea> { it.text.isEmpty() },
+  )
   field.margin = JBUI.insets(4)
   val scroll: JComponent = ScrollPaneFactory.createScrollPane(field, true)
   scroll.preferredSize = JBUI.size(EDITOR_WIDTH, field.preferredSize.height + 12)
