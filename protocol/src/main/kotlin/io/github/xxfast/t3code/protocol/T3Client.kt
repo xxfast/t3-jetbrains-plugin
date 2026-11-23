@@ -14,7 +14,12 @@ import io.github.xxfast.t3code.protocol.generated.PreviewStopLocalServerInput
 import io.github.xxfast.t3code.protocol.generated.ProjectMutation
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesInput
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestChecks
 import io.github.xxfast.t3code.protocol.generated.PullRequestDetail
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestListInput
 import io.github.xxfast.t3code.protocol.generated.PullRequestListResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestRef
@@ -104,6 +109,26 @@ public interface T3Client {
    * list archives from before this session.
    */
   public suspend fun archivedShellSnapshot(): ArchivedShellSnapshot
+
+  /**
+   * `pullRequests.checks` (`orchestration:read`): the pull request's checks as the host reports
+   * them now. Null when the host has none for it, upstream's `NullOr(PullRequestChecks)`.
+   */
+  public suspend fun pullRequestChecks(ref: PullRequestRef): PullRequestChecks?
+
+  /**
+   * `POST /api/pull-requests/diff` (packages/contracts/src/environmentHttp.ts:825), HTTP only:
+   * one slice of the pull request's unified patch, `nextCursor` for the next one.
+   */
+  public suspend fun pullRequestDiff(input: PullRequestDiffInput): PullRequestDiffResult
+
+  /**
+   * `pullRequests.diffFileContents` (`orchestration:read`): one changed file's whole old and new
+   * text, for a side by side diff.
+   */
+  public suspend fun pullRequestDiffFileContents(
+    input: PullRequestDiffFileContentsInput,
+  ): PullRequestDiffFileContentsResult
 
   /**
    * The project's favicon as encoded image bytes, or null when the server has none for it.

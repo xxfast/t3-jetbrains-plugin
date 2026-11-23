@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PullRequestDiffResult",
+  "title": "PullRequestDiffResult",
+  "type": "object",
+  "properties": {
+    "patch": {
+      "type": "string"
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "nextCursor": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "omittedFileStats": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PullRequestOmittedFileStat"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "withheldFilesReadable": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "patch",
+    "truncated",
+    "nextCursor"
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "PullRequestOmittedFileStat": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "additions": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "Infinity",
+                "-Infinity",
+                "NaN"
+              ]
+            }
+          ]
+        },
+        "deletions": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string",
+              "enum": [
+                "Infinity",
+                "-Infinity",
+                "NaN"
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "additions",
+        "deletions"
+      ],
+      "additionalProperties": true
+    }
+  }
+}

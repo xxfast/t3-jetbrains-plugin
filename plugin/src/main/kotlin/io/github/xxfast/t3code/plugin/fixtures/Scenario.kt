@@ -22,6 +22,7 @@ import io.github.xxfast.t3code.protocol.generated.DeviceServiceState
 import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServer
 import io.github.xxfast.t3code.protocol.generated.PreviewSessionSnapshot
 import io.github.xxfast.t3code.protocol.generated.ProjectEntry
+import io.github.xxfast.t3code.protocol.generated.PullRequestChecks
 import io.github.xxfast.t3code.protocol.generated.PullRequestListEntry
 import io.github.xxfast.t3code.protocol.generated.ScheduledTask
 import io.github.xxfast.t3code.protocol.generated.ServerAuthDescriptor
@@ -77,6 +78,8 @@ class ScenarioFile(
   val pullRequests: List<PullRequestListEntry> = emptyList(),
   /** Pull requests only `pullRequests.detail` finds, past what the list shows. */
   val olderPullRequests: List<PullRequestListEntry> = emptyList(),
+  /** What `pullRequests.checks` answers, keyed `<repository>#<number>`. */
+  val pullRequestChecks: Map<String, PullRequestChecks> = emptyMap(),
   /** Web servers `subscribeDiscoveredLocalServers` lists, across every thread. */
   val discoveredServers: List<DiscoveredLocalServer> = emptyList(),
   /**
@@ -139,6 +142,7 @@ class Scenario(
   val projectEntries: List<ProjectEntry> = emptyList(),
   val pullRequests: List<PullRequestListEntry> = emptyList(),
   val olderPullRequests: List<PullRequestListEntry> = emptyList(),
+  val pullRequestChecks: Map<String, PullRequestChecks> = emptyMap(),
   val discoveredServers: List<DiscoveredLocalServer> = emptyList(),
   /** The connection's extra `environment.capabilities`, from every file that sets some. */
   val capabilities: Set<String> = emptySet(),
@@ -175,6 +179,7 @@ class Scenario(
         projectEntries = file.projectEntries,
         pullRequests = file.pullRequests,
         olderPullRequests = file.olderPullRequests,
+        pullRequestChecks = file.pullRequestChecks,
         discoveredServers = file.discoveredServers,
         capabilities = file.connection?.capabilities.orEmpty(),
         transitions = file.transitions.mapValues { (_, entries) -> entries.map(::transition) },
@@ -220,6 +225,9 @@ class Scenario(
       projectEntries = parts.flatMap { it.projectEntries }.distinctBy { it.path },
       pullRequests = parts.flatMap { it.pullRequests }.distinctBy { it.url },
       olderPullRequests = parts.flatMap { it.olderPullRequests }.distinctBy { it.url },
+      pullRequestChecks = parts.map { it.pullRequestChecks }.fold(emptyMap()) { into, from ->
+        from + into
+      },
       discoveredServers = parts.flatMap { it.discoveredServers }.distinctBy { it.pid to it.port },
       capabilities = parts.flatMap { it.capabilities }.toSet(),
       transitions = parts.map { it.transitions }.fold(emptyMap(), ::append),

@@ -2396,6 +2396,13 @@ public data class PullRequestMergeQueueRemoval(
 )
 
 @Serializable
+public data class PullRequestOmittedFileStat(
+  val path: String,
+  val additions: Double,
+  val deletions: Double,
+)
+
+@Serializable
 public data class PullRequestProviderSummary(
   val host: String,
   val kind: String,

@@ -411,6 +411,9 @@ fun ChatContent(
         },
         parentThreadLink = parentThreadLink(view?.thread, threads),
         onOpenThread = { parentId -> opener.openThread(parentId) },
+        onOpenPullRequest = { url -> BrowserUtil.browse(url) },
+        // Upstream opens the linked items panel; here they're in T3 Thread Details
+        onOpenPullRequestList = { showThreadDetails(project, threadId) },
       ),
       // A queued message's edit is text only: the thread's draft attachments stay out of it
       extras = if (editing != null) {

@@ -64,7 +64,9 @@ How it fits together:
   it's what makes screenshot tests possible later.
 - A scenario is a folder in `harness/scenarios/`; the fixture client merges every `*.json` in it.
   `default/` is the thread list plus one demo thread per thread-level state (`running.json`, whose
-  provider thread has a context usage with a cost, so the meter's card shows a Cost line,
+  provider thread has a context usage with a cost, so the meter's card shows a Cost line, and
+  which links KStore #571 and #570, for the ChatView header's `+2` badge and Thread Details'
+  pull request rows,
   `waiting-approval.json`, `waiting-question.json`, `unknown-items.json`, `many-items.json`
   (five runs for the timeline minimap; its file changes 2 to 6 are the diff shapes
   `getTurnItem` answers: a raw add, a raw delete, a patch that omits one of three files, a
@@ -95,7 +97,8 @@ How it fits together:
   `lineage.json` with a fork that has a parent, a fork of its own, running, finished and failed
   subagents and context transfers for T3 Thread Details (its fork merges back),
   `pull-requests.json` with KStore's pull requests for `#`, listed and older ones only
-  `pullRequests.detail` finds; KStore has a repository identity, Decompose-Router doesn't, so
+  `pullRequests.detail` finds, and `pullRequestChecks` keyed `<repository>#<number>` for
+  `pullRequests.checks` (#571 has one still running); KStore has a repository identity, Decompose-Router doesn't, so
   its `#` says pull requests aren't available; KStore has three scripts in `list.json`, one a
   worktree hook, so T3 Thread Details shows "Run tests", while Decompose-Router inherits the
   fixture server's `defaultProjectScripts` ("Lint") the way `resolveProjectScripts` has it),

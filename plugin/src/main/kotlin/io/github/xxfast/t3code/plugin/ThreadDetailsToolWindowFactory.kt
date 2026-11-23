@@ -14,10 +14,12 @@ import com.intellij.notification.NotificationType
 import com.intellij.openapi.application.ApplicationNamesInfo
 import com.intellij.openapi.application.ReadAction
 import com.intellij.openapi.diagnostic.Logger
+import com.intellij.openapi.ide.CopyPasteManager
 import com.intellij.openapi.project.DumbAware
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
+import com.intellij.openapi.wm.ToolWindowManager
 import com.intellij.ui.content.Content
 import com.intellij.ui.content.ContentFactory
 import io.github.xxfast.t3code.plugin.actions.OPEN_IN_IDE_ACTION
@@ -50,7 +52,9 @@ import io.github.xxfast.t3code.plugin.ui.LineageBusyAction
 import io.github.xxfast.t3code.plugin.ui.LineageSubagent
 import io.github.xxfast.t3code.plugin.ui.OpenInState
 import io.github.xxfast.t3code.plugin.ui.IdeRunConfiguration
+import io.github.xxfast.t3code.plugin.ui.PullRequestListLine
 import io.github.xxfast.t3code.plugin.ui.RefPickerActions
+import io.github.xxfast.t3code.plugin.ui.ResolvedPullRequestLink
 import io.github.xxfast.t3code.plugin.ui.RunItem
 import io.github.xxfast.t3code.plugin.ui.ScheduledTaskActions
 import io.github.xxfast.t3code.plugin.ui.ScheduledTasksLoad
@@ -62,6 +66,9 @@ import io.github.xxfast.t3code.plugin.ui.ThreadDetailsPanelState
 import io.github.xxfast.t3code.plugin.ui.ThreadDetailsVisibility
 import io.github.xxfast.t3code.plugin.ui.ThreadLineage
 import io.github.xxfast.t3code.plugin.ui.ThreadLineageActions
+import io.github.xxfast.t3code.plugin.ui.ThreadPullRequestActions
+import io.github.xxfast.t3code.plugin.ui.ThreadPullRequestKey
+import io.github.xxfast.t3code.plugin.ui.ThreadPullRequestsState
 import io.github.xxfast.t3code.plugin.ui.ThreadServersActions
 import io.github.xxfast.t3code.plugin.ui.ThreadServersState
 import io.github.xxfast.t3code.plugin.ui.VcsStatus
@@ -72,15 +79,22 @@ import io.github.xxfast.t3code.plugin.ui.canChangeThreadBranch
 import io.github.xxfast.t3code.plugin.ui.changesTotals
 import io.github.xxfast.t3code.plugin.ui.deriveThreadLineage
 import io.github.xxfast.t3code.plugin.ui.ideActionForGitAction
+import io.github.xxfast.t3code.plugin.ui.pullRequestKey
+import io.github.xxfast.t3code.plugin.ui.linkPullRequestCommand
 import io.github.xxfast.t3code.plugin.ui.mergeBackCommand
 import io.github.xxfast.t3code.plugin.ui.operateBlockReason
+import io.github.xxfast.t3code.plugin.ui.pullRequestLinkProject
+import io.github.xxfast.t3code.plugin.ui.pullRequestListLines
 import io.github.xxfast.t3code.plugin.ui.resolveBranchSelectionTarget
 import io.github.xxfast.t3code.plugin.ui.resolvePrimaryRunItem
 import io.github.xxfast.t3code.plugin.ui.resolveQuickAction
 import io.github.xxfast.t3code.plugin.ui.resolveThreadDetailsVisibility
+import io.github.xxfast.t3code.plugin.ui.resolveThreadPullRequestChains
 import io.github.xxfast.t3code.plugin.ui.serverKey
 import io.github.xxfast.t3code.plugin.ui.subagentStopCommand
+import io.github.xxfast.t3code.plugin.ui.summarizePullRequestChecks
 import io.github.xxfast.t3code.plugin.ui.supports
+import io.github.xxfast.t3code.plugin.ui.unlinkPullRequestCommand
 import io.github.xxfast.t3code.plugin.ui.useThreadDiscoveredPorts
 import io.github.xxfast.t3code.plugin.ui.workspaceControlState
 import io.github.xxfast.t3code.protocol.ConnectionState
@@ -96,10 +110,13 @@ import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServer
 import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServerList
 import io.github.xxfast.t3code.protocol.generated.PreviewStopLocalServerInput
 import io.github.xxfast.t3code.protocol.generated.ProjectScript
+import io.github.xxfast.t3code.protocol.generated.PullRequestRef
 import io.github.xxfast.t3code.protocol.generated.ScheduledTask
+import io.github.xxfast.t3code.protocol.generated.ThreadPullRequestLink
 import io.github.xxfast.t3code.protocol.generated.VcsRef
 import io.github.xxfast.t3code.protocol.has
 import io.github.xxfast.t3code.protocol.resolveProjectScripts
+import java.awt.datatransfer.StringSelection
 import java.nio.file.Path
 import java.util.UUID
 import kotlin.io.path.isDirectory
@@ -139,6 +156,14 @@ class ThreadDetailsToolWindowFactory : ToolWindowFactory, DumbAware {
     toolWindow.setAdditionalGearActions(ThreadDetailsItemsMenuItems())
   }
 }
+
+/** Selects [threadId] and brings T3 Thread Details up, where its linked pull requests are. */
+fun showThreadDetails(project: Project, threadId: String) {
+  ThreadSelection.getInstance(project).select(threadId)
+  ToolWindowManager.getInstance(project).getToolWindow(THREAD_DETAILS_TOOL_WINDOW)?.activate(null)
+}
+
+private const val THREAD_DETAILS_TOOL_WINDOW: String = "T3 Thread Details"
 
 /**
  * [ThreadDetails] wired to the IDE: the Workspace and Version Control sections from the shell
@@ -392,6 +417,15 @@ private fun rememberThreadDetailsPanel(
   }
   val serverIsLocal: Boolean = remember { T3.serverIsLocal() }
   val ideName: String = remember { ApplicationNamesInfo.getInstance().fullProductName }
+  val scope: CoroutineScope = rememberCoroutineScope()
+  // `pullRequests.checks` per linked pull request, asked once when its row is first hovered
+  var checks: Map<ThreadPullRequestKey, String> by remember(threadId) {
+    mutableStateOf(emptyMap())
+  }
+  val checksAsked: MutableSet<ThreadPullRequestKey> = remember(threadId) { mutableSetOf() }
+  val links: List<ThreadPullRequestLink>? = row?.pullRequests
+  val lines: List<PullRequestListLine> =
+    remember(links) { pullRequestListLines(resolveThreadPullRequestChains(links.orEmpty())) }
 
   val state: ThreadDetailsPanelState? = if (row == null || t3Project == null) {
     null
@@ -453,6 +487,11 @@ private fun rememberThreadDetailsPanel(
       gitActionsReason = gitActionsReason,
       changes = changesTotals(vcs),
       pullRequest = vcs?.remote?.pr,
+      pullRequests = ThreadPullRequestsState(
+        lines = lines,
+        checks = checks,
+        linkReason = operateBlockReason(connection),
+      ),
     )
   }
 
@@ -500,6 +539,62 @@ private fun rememberThreadDetailsPanel(
       }
     },
     onOpenUrl = BrowserUtil::browse,
+    pullRequests = ThreadPullRequestActions(
+      onOpen = { link -> BrowserUtil.browse(link.url) },
+      onOpenDiff = { link ->
+        view?.let { current -> T3Opener.getInstance(project).showPullRequestDiff(current, link) }
+      },
+      onCopyLink = { link ->
+        CopyPasteManager.getInstance().setContents(StringSelection(link.url))
+      },
+      onUnlink = { link ->
+        scope.launch {
+          reporting(project, "Could not unlink the pull request") {
+            client.dispatch(unlinkPullRequestCommand(threadId, link, commandId()))
+          }
+        }
+      },
+      onLoadChecks = onLoadChecks@{ link ->
+        val key: ThreadPullRequestKey = link.pullRequestKey()
+        val projectId: String = row?.projectId ?: return@onLoadChecks
+        if (!checksAsked.add(key)) return@onLoadChecks
+        scope.launch {
+          val ref = PullRequestRef(
+            projectId = projectId,
+            host = link.host,
+            repository = link.repository,
+            number = link.number,
+          )
+          val summary: String = try {
+            client.pullRequestChecks(ref)?.checks?.let(::summarizePullRequestChecks)
+              ?: "No checks reported"
+          } catch (e: CancellationException) {
+            checksAsked.remove(key)
+            throw e
+          } catch (e: Exception) {
+            LOG.info("pullRequests.checks failed for #${link.number}", e)
+            checksAsked.remove(key)
+            return@launch
+          }
+          checks = checks + (key to summary)
+        }
+      },
+      // `LinkPullRequestDialog`, then `planThreadPullRequestMutation`'s link
+      onLink = {
+        val dialog = LinkPullRequestDialog(
+          project,
+          pullRequestLinkProject(t3Project?.repositoryIdentity),
+        )
+        val link: ResolvedPullRequestLink? = if (dialog.showAndGet()) dialog.link else null
+        if (link != null) {
+          scope.launch {
+            reporting(project, "Could not link the pull request") {
+              client.dispatch(linkPullRequestCommand(threadId, link, commandId()))
+            }
+          }
+        }
+      },
+    ),
   )
   return state to actions
 }

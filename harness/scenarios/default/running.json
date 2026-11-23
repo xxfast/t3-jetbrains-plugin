@@ -29,7 +29,56 @@
       "visibleItemCount": 14,
       "hasActionableProposedPlan": false,
       "createdAt": "2026-10-19T08:30:12.000Z",
-      "updatedAt": "2026-10-19T08:43:30.000Z"
+      "updatedAt": "2026-10-19T08:43:30.000Z",
+      "pullRequests": [
+        {
+          "host": "github.com",
+          "repository": "xxfast/KStore",
+          "number": 571,
+          "url": "https://github.com/xxfast/KStore/pull/571",
+          "source": "agent",
+          "linkedAt": "2026-10-19T08:40:00.000Z",
+          "snapshot": {
+            "state": "open",
+            "title": "Versioned migration sample for the docs",
+            "headBranch": "docs/migration-sample",
+            "baseBranch": "main",
+            "isDraft": false,
+            "updatedAt": "2026-10-21T09:12:00.000Z",
+            "syncedAt": "2026-10-21T09:12:00.000Z",
+            "author": {
+              "login": "xxfast",
+              "name": null,
+              "avatarUrl": null
+            },
+            "additions": 42,
+            "deletions": 3,
+            "checksState": "pending",
+            "reviewDecision": "changes-requested"
+          },
+          "stack": null
+        },
+        {
+          "host": "github.com",
+          "repository": "xxfast/KStore",
+          "number": 570,
+          "url": "https://github.com/xxfast/KStore/pull/570",
+          "source": "manual",
+          "linkedAt": "2026-10-19T08:42:00.000Z",
+          "snapshot": {
+            "state": "open",
+            "title": "IndexedDB codec benchmark harness",
+            "headBranch": "bench/indexeddb",
+            "baseBranch": "main",
+            "isDraft": true,
+            "updatedAt": "2026-10-20T17:40:00.000Z",
+            "syncedAt": "2026-10-20T17:40:00.000Z",
+            "additions": 180,
+            "deletions": 12
+          },
+          "stack": null
+        }
+      ]
     }
   ],
   "terminals": [

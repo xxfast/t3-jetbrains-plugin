@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PullRequestDiffFileContentsInput",
+  "title": "PullRequestDiffFileContentsInput",
+  "type": "object",
+  "properties": {
+    "projectId": {
+      "type": "string"
+    },
+    "host": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "expectedAccountId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "allowStale": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "repository": {
+      "type": "string"
+    },
+    "number": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "commit": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changeType": {
+      "type": "string",
+      "enum": [
+        "change",
+        "rename-pure",
+        "rename-changed",
+        "new",
+        "deleted"
+      ]
+    },
+    "oldPath": {
+      "type": "string",
+      "minLength": 1
+    },
+    "newPath": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "required": [
+    "projectId",
+    "repository",
+    "number",
+    "changeType",
+    "oldPath",
+    "newPath"
+  ],
+  "additionalProperties": true
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "PullRequestDiffFileContentsResult",
+  "title": "PullRequestDiffFileContentsResult",
+  "type": "object",
+  "properties": {
+    "oldContents": {
+      "type": "string"
+    },
+    "newContents": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "oldContents",
+    "newContents"
+  ],
+  "additionalProperties": true
+}

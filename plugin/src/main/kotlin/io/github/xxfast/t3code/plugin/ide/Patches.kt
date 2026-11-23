@@ -255,3 +255,27 @@ private fun replay(base: String, hunks: List<Hunk>): String? {
   val joined: String = lines.joinToString("\n")
   return if (trailingNewline || base.isEmpty()) "$joined\n" else joined
 }
+
+/**
+ * `PullRequestDiffFileContentsInput.changeType` for one file of a pull request's patch: `new`
+ * without an old side, `deleted` without a new one, a rename `rename-pure` with no hunks and
+ * `rename-changed` with some, else `change`.
+ */
+fun pullRequestChangeType(patch: FilePatch): String = when {
+  patch.added -> "new"
+  patch.deleted -> "deleted"
+  patch.oldPath != patch.newPath -> if (patch.hunks.isEmpty()) "rename-pure" else "rename-changed"
+  else -> "change"
+}
+
+/**
+ * What `pullRequests.diffFileContents` asks for one file: its [changeType] and both paths, the
+ * one side a new or deleted file has standing in for the other (upstream requires both).
+ */
+data class PullRequestFileChange(val changeType: String, val oldPath: String, val newPath: String)
+
+fun pullRequestFileChange(patch: FilePatch): PullRequestFileChange = PullRequestFileChange(
+  changeType = pullRequestChangeType(patch),
+  oldPath = patch.oldPath ?: patch.path,
+  newPath = patch.newPath ?: patch.path,
+)

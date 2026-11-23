@@ -99,6 +99,8 @@ class ThreadDetailsPanelState(
   val changes: ChangesTotals,
   /** The branch's pull request, for the row under the branch (`ThreadDetailsPrRows`). */
   val pullRequest: VcsStatusRemoteResult.Pr?,
+  /** The thread's linked pull requests, which take the branch's one's place. */
+  val pullRequests: ThreadPullRequestsState = ThreadPullRequestsState(),
 ) {
   val hasPrimaryRemote: Boolean
     get() = vcs?.local?.hasPrimaryRemote ?: false
@@ -114,6 +116,7 @@ class ThreadDetailsPanelActions(
   val onGitAction: (action: String) -> Unit = {},
   val onOpenChanges: () -> Unit = {},
   val onOpenUrl: (url: String) -> Unit = {},
+  val pullRequests: ThreadPullRequestActions = ThreadPullRequestActions(),
 )
 
 /**
@@ -171,7 +174,7 @@ fun WorkspaceSection(
 }
 
 /**
- * The Version Control section: the branch and its pull request, then `GitActionsControl`'s git
+ * The Version Control section: the branch and its pull requests, then `GitActionsControl`'s git
  * quick action with its menu and Changes, each hidden on its own as upstream's `showActions` and
  * `showChanges` do. A rule on top when [separated].
  */
@@ -186,7 +189,7 @@ fun VersionControlSection(
   ThreadDetailsSection(separated = separated) {
     if (show.branch) {
       BranchRow(state, actions)
-      state.pullRequest?.let { pr -> PullRequestRow(pr, actions.onOpenUrl) }
+      ThreadPullRequestRows(state.pullRequests, state.pullRequest, actions.pullRequests)
     }
     if (!show.git) return@ThreadDetailsSection
     if (visible[ThreadDetailsItem.GitActions]) {
@@ -415,23 +418,6 @@ private fun BranchRow(state: ThreadDetailsPanelState, actions: ThreadDetailsPane
   }
 }
 
-/** `ThreadDetailsPrRows`' first row: the branch's pull request, opening it in the browser. */
-@Composable
-private fun PullRequestRow(pr: VcsStatusRemoteResult.Pr, onOpenUrl: (String) -> Unit) {
-  val glyph: String = when {
-    pr.isDraft == true -> "git-pull-request-draft"
-    pr.state == "open" -> "git-pull-request-arrow"
-    else -> "git-pull-request-closed"
-  }
-  PanelRow(
-    leading = { PanelIcon(glyph) },
-    label = "#${pr.number} ${pr.title}",
-    enabled = true,
-    tooltip = pr.url,
-    onClick = { onOpenUrl(pr.url) },
-  )
-}
-
 /**
  * `GitActionsControl` in panel mode: the quick action (`resolveQuickAction`) as a split group
  * whose chevron lists `buildMenuItems`. Each runs the IDE's own VCS action for the step, see
@@ -513,8 +499,8 @@ private fun ChangesRow(state: ThreadDetailsPanelState, onOpenChanges: () -> Unit
 }
 
 /** Upstream's `--diff-addition` and `--diff-deletion`. */
-private val DIFF_ADDITION: Color = Color(0xFF22C55E)
-private val DIFF_DELETION: Color = Color(0xFFEF4444)
+internal val DIFF_ADDITION: Color = Color(0xFF22C55E)
+internal val DIFF_DELETION: Color = Color(0xFFEF4444)
 
 /** `THREAD_DETAILS_PANEL_ICON_CLASS`: 16dp, muted, with an optional tooltip. */
 @OptIn(ExperimentalFoundationApi::class) // Jewel's Tooltip sits on Compose's TooltipArea
@@ -547,7 +533,7 @@ internal fun hoverFill(): Color =
 
 /** `text-foreground/80`, the rows' text. */
 @Composable
-private fun rowText(): Color = JewelTheme.globalColors.text.normal.copy(alpha = 0.8f)
+internal fun rowText(): Color = JewelTheme.globalColors.text.normal.copy(alpha = 0.8f)
 
 internal val ROW_SHAPE: Shape = RoundedCornerShape(8.dp)
 private val ROW_START_SHAPE: Shape = RoundedCornerShape(topStart = 8.dp, bottomStart = 8.dp)

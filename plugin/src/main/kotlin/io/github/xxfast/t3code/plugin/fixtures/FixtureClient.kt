@@ -18,6 +18,7 @@ import io.github.xxfast.t3code.protocol.ConversationMessage
 import io.github.xxfast.t3code.protocol.DEFAULT_SNOOZE_PRESETS
 import io.github.xxfast.t3code.protocol.PlanArtifact
 import io.github.xxfast.t3code.protocol.generated.PlanArtifact as GenPlanArtifact
+import io.github.xxfast.t3code.protocol.generated.ThreadPullRequestLink
 import io.github.xxfast.t3code.protocol.generated.TurnItem as GenTurnItem
 import io.github.xxfast.t3code.protocol.FileContents
 import io.github.xxfast.t3code.protocol.OrchestrationV2Command
@@ -61,7 +62,12 @@ import io.github.xxfast.t3code.protocol.generated.PreviewListResult
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesInput
 import io.github.xxfast.t3code.protocol.generated.ProjectScript
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestChecks
 import io.github.xxfast.t3code.protocol.generated.PullRequestDetail
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestListEntry
 import io.github.xxfast.t3code.protocol.generated.PullRequestListInput
 import io.github.xxfast.t3code.protocol.generated.PullRequestListResult
@@ -354,6 +360,28 @@ class FixtureClient(
       projects = projects.value.filter { it.id in projectIds },
       threads = archived,
     )
+  }
+
+  /** The scenario's `pullRequestChecks` for [ref], null when it has none, as a host can. */
+  override suspend fun pullRequestChecks(ref: PullRequestRef): PullRequestChecks? {
+    delay(PULL_REQUEST_LOOKUP_MILLIS)
+    val checks: Map<String, PullRequestChecks> = loaded.value?.pullRequestChecks.orEmpty()
+    return checks.entries
+      .find { (key, _) -> key.equals("${ref.repository}#${ref.number}", ignoreCase = true) }
+      ?.value
+  }
+
+  /** The same canned two files for every pull request, [fixturePullRequestDiff]. */
+  override suspend fun pullRequestDiff(input: PullRequestDiffInput): PullRequestDiffResult {
+    delay(PULL_REQUEST_LOOKUP_MILLIS)
+    return fixturePullRequestDiff()
+  }
+
+  override suspend fun pullRequestDiffFileContents(
+    input: PullRequestDiffFileContentsInput,
+  ): PullRequestDiffFileContentsResult {
+    delay(PULL_REQUEST_LOOKUP_MILLIS)
+    return fixturePullRequestDiffFileContents(input)
   }
 
   /** The scenario's `previewSessions` for [threadId]. */
@@ -688,6 +716,22 @@ class FixtureClient(
           message = "Rolled back to checkpoint ${command.checkpointId}",
         )
         overlay.upsertItem(command.threadId, notice)
+      }
+
+      is Command.CommandThreadPullRequestLink -> updateRow(command.threadId) { row ->
+        val scenario: Scenario? = loaded.value
+        val known: List<PullRequestListEntry> =
+          scenario?.pullRequests.orEmpty() + scenario?.olderPullRequests.orEmpty()
+        val links: List<ThreadPullRequestLink> =
+          fixtureLinkPullRequest(row.pullRequests.orEmpty(), command, known, now)
+        row.copy(pullRequests = links, updatedAt = now)
+      }
+
+      is Command.ThreadPullRequestUnlink -> updateRow(command.threadId) { row ->
+        row.copy(
+          pullRequests = fixtureUnlinkPullRequest(row.pullRequests.orEmpty(), command),
+          updatedAt = now,
+        )
       }
 
       else -> log.info("Fixture ignores ${command.type}")

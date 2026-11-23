@@ -827,8 +827,7 @@ fun Thread.pullRequestBadge(): PullRequestBadge? {
     val state: String = if (allDraft) "draft" else "stack"
     return PullRequestBadge(state, open.size.toString(), open.first().url)
   }
-  val link: ThreadPullRequestLink = open.singleOrNull()
-    ?: visible.maxBy { link -> link.lastTouched() }
+  val link: ThreadPullRequestLink = currentPullRequestLink(visible) ?: return null
   val snapshot: ThreadPullRequestSnapshot? = link.snapshot
   val state: String = when {
     snapshot == null -> "pending"
@@ -836,6 +835,18 @@ fun Thread.pullRequestBadge(): PullRequestBadge? {
     else -> snapshot.state
   }
   return PullRequestBadge(state, link.number.toString(), link.url)
+}
+
+/**
+ * The link a thread's pull request badge is about, `resolveThreadCurrentPullRequestLink` minus
+ * stack chains: the one open link, the first of several open ones, else the latest touched.
+ */
+fun currentPullRequestLink(links: List<ThreadPullRequestLink>?): ThreadPullRequestLink? {
+  val visible: List<ThreadPullRequestLink> = visibleThreadPullRequests(links.orEmpty())
+  if (visible.isEmpty()) return null
+  val open: List<ThreadPullRequestLink> =
+    visible.filter { it.snapshot == null || it.snapshot?.state == "open" }
+  return open.firstOrNull() ?: visible.maxBy { link -> link.lastTouched() }
 }
 
 private fun ThreadPullRequestLink.lastTouched(): Instant =

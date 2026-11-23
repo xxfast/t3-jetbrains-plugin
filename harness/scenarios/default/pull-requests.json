@@ -418,5 +418,53 @@
       "viewerReviewRequested": false,
       "labels": []
     }
-  ]
+  ],
+  "pullRequestChecks": {
+    "xxfast/KStore#571": {
+      "state": "open",
+      "checks": [
+        {
+          "name": "build / jvm",
+          "status": "success",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/101/job/1"
+        },
+        {
+          "name": "build / js",
+          "status": "success",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/101/job/2"
+        },
+        {
+          "name": "build / wasmJs",
+          "status": "pending",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/101/job/3"
+        }
+      ]
+    },
+    "xxfast/KStore#564": {
+      "state": "merged",
+      "checks": [
+        {
+          "name": "build / jvm",
+          "status": "success",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/88/job/1"
+        },
+        {
+          "name": "build / js",
+          "status": "success",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/88/job/2"
+        },
+        {
+          "name": "build / wasmJs",
+          "status": "success",
+          "description": null,
+          "url": "https://github.com/xxfast/KStore/actions/runs/88/job/3"
+        }
+      ]
+    }
+  }
 }

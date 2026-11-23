@@ -110,28 +110,45 @@ fun Glyph(name: String, tint: Color, size: Dp = 14.dp, modifier: Modifier = Modi
 /** The pull request badge on a row: the state's glyph and the PR number, in the state's tone. */
 @Composable
 fun PullRequestBadgeView(badge: PullRequestBadge) {
+  PullRequestBadgeView(badge.state, badge.text, stack = badge.state == "stack")
+}
+
+/**
+ * A pull request badge: [state]'s glyph, or the stack's when [stack], and [text], in the
+ * state's tone (`PULL_REQUEST_STATE_PRESENTATION` in pullRequestIcons.tsx).
+ */
+@Composable
+fun PullRequestBadgeView(state: String, text: String, stack: Boolean = false) {
+  val tone: Color = pullRequestStateTone(state)
+  Row(
+    horizontalArrangement = Arrangement.spacedBy(3.dp),
+    verticalAlignment = Alignment.CenterVertically,
+  ) {
+    Glyph(if (stack) "layers" else pullRequestStateGlyph(state), tone, 13.dp)
+    Text(text, color = tone, style = JewelTheme.typography.small, maxLines = 1)
+  }
+}
+
+/** A pull request state's tone, `PULL_REQUEST_STATE_PRESENTATION[key].toneClassName`. */
+@Composable
+fun pullRequestStateTone(state: String): Color {
   val dark: Boolean = JewelTheme.isDark
-  val tone: Color = when (badge.state) {
+  return when (state) {
     "open" -> if (dark) Color(0xFF6EE7B7) else Color(0xFF059669)
     "draft" -> if (dark) Color(0xFFA1A1AA) else Color(0xFF71717A)
     "closed" -> if (dark) Color(0xFFFCA5A5) else Color(0xFFDC2626)
     "merged" -> if (dark) Color(0xFFC4B5FD) else Color(0xFF7C3AED)
     else -> JewelTheme.globalColors.text.info
   }
-  val glyph: String = when (badge.state) {
-    "draft" -> "git-pull-request-draft"
-    "closed" -> "git-pull-request-closed"
-    "merged" -> "git-merge"
-    "stack" -> "layers"
-    else -> "git-pull-request-arrow"
-  }
-  Row(
-    horizontalArrangement = Arrangement.spacedBy(3.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Glyph(glyph, tone, 13.dp)
-    Text(badge.text, color = tone, style = JewelTheme.typography.small, maxLines = 1)
-  }
+}
+
+/** A pull request state's glyph, `PULL_REQUEST_STATE_PRESENTATION[key].Icon`. */
+fun pullRequestStateGlyph(state: String): String = when (state) {
+  "draft" -> "git-pull-request-draft"
+  "closed" -> "git-pull-request-closed"
+  "merged" -> "git-merge"
+  "stack" -> "layers"
+  else -> "git-pull-request-arrow"
 }
 
 private val GREYSCALE: ColorFilter =

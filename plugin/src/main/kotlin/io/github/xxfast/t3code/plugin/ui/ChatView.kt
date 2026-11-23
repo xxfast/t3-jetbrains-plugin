@@ -97,6 +97,7 @@ import io.github.xxfast.t3code.plugin.review.rollbackTooltip
 import io.github.xxfast.t3code.protocol.Project
 import io.github.xxfast.t3code.protocol.Run
 import io.github.xxfast.t3code.protocol.RuntimeRequest
+import io.github.xxfast.t3code.protocol.Thread
 import io.github.xxfast.t3code.protocol.ThreadView
 import io.github.xxfast.t3code.protocol.generated.ChatAttachment
 import io.github.xxfast.t3code.protocol.generated.SecretRequestAnswerInput
@@ -466,6 +467,10 @@ class ChatHeaderActions(
   val parentThreadLink: ParentThreadLink? = null,
   /** A click on the parent crumb, upstream's `onOpenThread`. */
   val onOpenThread: ((threadId: String) -> Unit)? = null,
+  /** A click on the pull request badge with one link, upstream's `onOpenPullRequest`. */
+  val onOpenPullRequest: ((url: String) -> Unit)? = null,
+  /** A click on the badge with several links, upstream's `onOpenList`: the linked items. */
+  val onOpenPullRequestList: (() -> Unit)? = null,
 )
 
 /**
@@ -543,6 +548,7 @@ private fun ChatHeader(
       } else {
         ThreadTitleCrumb(view, menu, actions)
       }
+      view?.thread?.let { thread -> ThreadPullRequestBadgeControl(thread, actions) }
       Spacer(Modifier.weight(1f))
     }
     if (vcs != null) {
@@ -553,6 +559,29 @@ private fun ChatHeader(
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
       )
+    }
+  }
+}
+
+/**
+ * Upstream's `ThreadPullRequestBadgeControl` (ThreadStatusIndicators.tsx:397) at the end of the
+ * crumbs: one link opens in the browser, several open the linked items.
+ */
+@OptIn(ExperimentalFoundationApi::class) // Jewel's Tooltip
+@Composable
+private fun ThreadPullRequestBadgeControl(thread: Thread, actions: ChatHeaderActions) {
+  val presentation: PullRequestBadgePresentation = pullRequestBadgePresentation(
+    thread.pullRequests,
+    currentPullRequestLink(thread.pullRequests),
+  ) ?: return
+  val onClick: (() -> Unit)? = if (presentation.opensList) {
+    actions.onOpenPullRequestList
+  } else {
+    actions.onOpenPullRequest?.let { open -> { open(presentation.url) } }
+  }
+  Tooltip({ Text(presentation.label) }) {
+    Box(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier) {
+      PullRequestBadgeView(presentation.state, presentation.text, presentation.stack)
     }
   }
 }

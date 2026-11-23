@@ -165,7 +165,7 @@
           "repository": "xxfast/Decompose-Router",
           "number": 212,
           "url": "https://github.com/xxfast/Decompose-Router/pull/212",
-          "source": "branch",
+          "source": "created",
           "linkedAt": "2026-10-19T08:05:43.000Z",
           "snapshot": {
             "state": "open",
@@ -174,7 +174,9 @@
             "baseBranch": "main",
             "isDraft": true,
             "updatedAt": "2026-10-19T08:05:43.000Z",
-            "syncedAt": "2026-10-19T08:05:43.000Z"
+            "syncedAt": "2026-10-19T08:05:43.000Z",
+            "checksState": "pending",
+            "reviewDecision": "review-required"
           },
           "stack": null
         }
@@ -265,7 +267,7 @@
           "repository": "xxfast/KStore",
           "number": 564,
           "url": "https://github.com/xxfast/KStore/pull/564",
-          "source": "branch",
+          "source": "created",
           "linkedAt": "2026-10-18T11:05:00.000Z",
           "snapshot": {
             "state": "merged",
@@ -275,7 +277,9 @@
             "isDraft": false,
             "updatedAt": "2026-10-18T11:05:00.000Z",
             "syncedAt": "2026-10-18T11:05:00.000Z",
-            "mergedAt": "2026-10-18T11:05:00.000Z"
+            "mergedAt": "2026-10-18T11:05:00.000Z",
+            "checksState": "passing",
+            "reviewDecision": "approved"
           },
           "stack": null
         }

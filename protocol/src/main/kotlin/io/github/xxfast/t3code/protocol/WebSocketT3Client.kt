@@ -20,7 +20,12 @@ import io.github.xxfast.t3code.protocol.generated.TurnItem as GenTurnItem
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesInput
 import io.github.xxfast.t3code.protocol.generated.ProjectScript
 import io.github.xxfast.t3code.protocol.generated.ProjectSearchEntriesResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestChecks
 import io.github.xxfast.t3code.protocol.generated.PullRequestDetail
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestListInput
 import io.github.xxfast.t3code.protocol.generated.PullRequestListResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestRef
@@ -70,6 +75,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
@@ -249,6 +255,46 @@ public class WebSocketT3Client internal constructor(
   override suspend fun archivedShellSnapshot(): ArchivedShellSnapshot {
     val result: JsonElement = call("orchestration.getArchivedShellSnapshot", buildJsonObject {})
     return decode(ArchivedShellSnapshot.serializer(), result)
+  }
+
+  override suspend fun pullRequestChecks(ref: PullRequestRef): PullRequestChecks? {
+    val payload: JsonElement = T3JsonOut.encodeToJsonElement(PullRequestRef.serializer(), ref)
+    val result: JsonElement = call("pullRequests.checks", payload)
+    return if (result is JsonNull) null else decode(PullRequestChecks.serializer(), result)
+  }
+
+  override suspend fun pullRequestDiff(input: PullRequestDiffInput): PullRequestDiffResult {
+    val body: String = T3JsonOut.encodeToString(PullRequestDiffInput.serializer(), input)
+    val request: HttpRequest = asset(PULL_REQUEST_DIFF_PATH)
+      .header("Content-Type", "application/json")
+      .POST(HttpRequest.BodyPublishers.ofString(body))
+      .build()
+    val response: HttpResponse<String> = try {
+      http.sendAsync(request, HttpResponse.BodyHandlers.ofString()).await()
+    } catch (e: IOException) {
+      throw T3Exception.Transport("Can't reach $PULL_REQUEST_DIFF_PATH: ${e.message}", e)
+    }
+    val status: Int = response.statusCode()
+    if (status !in 200..299) {
+      // The route's typed errors (`PullRequestUnavailableError`, ...) come back as the body
+      val fallback = "HTTP $status from $PULL_REQUEST_DIFF_PATH"
+      throw parseObject(response.body())?.toT3Exception(fallback)
+        ?: T3Exception.Transport(fallback)
+    }
+    return try {
+      T3Json.decodeFromString(PullRequestDiffResult.serializer(), response.body())
+    } catch (e: SerializationException) {
+      throw T3Exception.Transport("Unexpected answer from $PULL_REQUEST_DIFF_PATH", e)
+    }
+  }
+
+  override suspend fun pullRequestDiffFileContents(
+    input: PullRequestDiffFileContentsInput,
+  ): PullRequestDiffFileContentsResult {
+    val payload: JsonElement =
+      T3JsonOut.encodeToJsonElement(PullRequestDiffFileContentsInput.serializer(), input)
+    val result: JsonElement = call("pullRequests.diffFileContents", payload)
+    return decode(PullRequestDiffFileContentsResult.serializer(), result)
   }
 
   override suspend fun listRefs(input: VcsListRefsInput): VcsListRefsResult {
@@ -843,6 +889,7 @@ public class WebSocketT3Client internal constructor(
   private companion object {
     const val MAX_BACKOFF_MILLIS: Long = 30_000
     const val SOCKET_PATH: String = "/ws?orchestrationProtocol=2"
+    const val PULL_REQUEST_DIFF_PATH: String = "/api/pull-requests/diff"
 
     // Upstream's bounds, contracts/src/terminal.ts
     const val TERMINAL_WRITE_MAX_CHARS: Int = 65_536

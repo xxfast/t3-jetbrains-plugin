@@ -36,11 +36,19 @@ import io.github.xxfast.t3code.protocol.T3Client
 import io.github.xxfast.t3code.protocol.ThreadView
 import io.github.xxfast.t3code.protocol.TurnItemSource
 import io.github.xxfast.t3code.protocol.sourceOf
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffFileContentsResult
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffInput
+import io.github.xxfast.t3code.protocol.generated.PullRequestDiffResult
+import io.github.xxfast.t3code.protocol.generated.ThreadPullRequestLink
 import io.github.xxfast.t3code.protocol.generated.TurnItem
 import java.nio.file.Path
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import io.github.xxfast.t3code.protocol.Project as T3Project
@@ -177,6 +185,96 @@ class T3Opener(private val project: Project, private val scope: CoroutineScope) 
     }
   }
 
+  /**
+   * A linked pull request's changes in the diff viewer, a step per file: the changed files from
+   * `POST /api/pull-requests/diff`, every page of it, then each file's whole old and new text
+   * from `pullRequests.diffFileContents`, as upstream's code tab reads them. A file whose
+   * contents don't come shows its hunks; a patch that doesn't parse opens as text.
+   */
+  fun showPullRequestDiff(view: ThreadView, link: ThreadPullRequestLink) {
+    launchSafely("Couldn't show the diff for #${link.number}") {
+      val projectId: String = view.thread.projectId
+      var cursor: String? = null
+      var truncated = false
+      val patch: StringBuilder = StringBuilder()
+      var pages = 0
+      do {
+        val input = PullRequestDiffInput(
+          projectId = projectId,
+          host = link.host,
+          repository = link.repository,
+          number = link.number,
+          cursor = cursor,
+        )
+        val page: PullRequestDiffResult = client.pullRequestDiff(input)
+        if (patch.isNotEmpty() && !patch.endsWith("\n")) patch.append('\n')
+        patch.append(page.patch)
+        truncated = truncated || page.truncated || page.omittedFileStats.orEmpty().isNotEmpty()
+        cursor = page.nextCursor
+        pages++
+      } while (cursor != null && pages < PULL_REQUEST_DIFF_MAX_PAGES)
+      if (cursor != null) truncated = true
+      val text: String = patch.toString()
+      val files: List<FilePatch> = parsePatch(text.trim())
+      when {
+        files.isNotEmpty() -> showPullRequestFiles(view, link, files)
+        text.isNotBlank() -> showRawPatch("pull-request-${link.number}", text)
+        else -> {
+          notify("No changes in #${link.number}", NotificationType.INFORMATION)
+          return@launchSafely
+        }
+      }
+      if (truncated) notify("Diff truncated by the server", NotificationType.INFORMATION)
+    }
+  }
+
+  private suspend fun showPullRequestFiles(
+    view: ThreadView,
+    link: ThreadPullRequestLink,
+    files: List<FilePatch>,
+  ) {
+    val sides: List<Sides> = coroutineScope {
+      files.map { file ->
+        async {
+          val change: PullRequestFileChange = pullRequestFileChange(file)
+          val input = PullRequestDiffFileContentsInput(
+            projectId = view.thread.projectId,
+            host = link.host,
+            repository = link.repository,
+            number = link.number,
+            changeType = change.changeType,
+            oldPath = change.oldPath,
+            newPath = change.newPath,
+          )
+          try {
+            val contents: PullRequestDiffFileContentsResult =
+              client.pullRequestDiffFileContents(input)
+            Sides(
+              before = contents.oldContents.takeUnless { file.added },
+              after = contents.newContents.takeUnless { file.deleted },
+            )
+          } catch (e: CancellationException) {
+            throw e
+          } catch (e: Exception) {
+            LOG.info("No contents for ${file.path} in #${link.number}, showing hunks only", e)
+            file.sides(null)
+          }
+        }
+      }.awaitAll()
+    }
+    val requests: List<SimpleDiffRequest> = files.zip(sides) { file, side ->
+      request(view, file.path, side, local = null, run = null, cwd = where(view, file.path).cwd)
+    }
+    withContext(Dispatchers.EDT) {
+      val manager: DiffManager = DiffManager.getInstance()
+      if (requests.size == 1) {
+        manager.showDiff(project, requests.single())
+      } else {
+        manager.showDiff(project, SimpleDiffRequestChain(requests), DiffDialogHints.DEFAULT)
+      }
+    }
+  }
+
   /** One diff viewer step per file. */
   private suspend fun showFiles(view: ThreadView, files: List<FilePatch>, run: Run?) {
     val requests: List<SimpleDiffRequest> = files.map { file ->
@@ -281,6 +379,9 @@ class T3Opener(private val project: Project, private val scope: CoroutineScope) 
 
   companion object {
     private val LOG: Logger = Logger.getInstance(T3Opener::class.java)
+
+    /** How many pages of a pull request's patch the viewer reads before calling it truncated. */
+    private const val PULL_REQUEST_DIFF_MAX_PAGES: Int = 20
 
     fun getInstance(project: Project): T3Opener = project.service()
   }
