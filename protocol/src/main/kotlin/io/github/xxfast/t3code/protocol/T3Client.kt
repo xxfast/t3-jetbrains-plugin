@@ -7,6 +7,13 @@ import io.github.xxfast.t3code.protocol.generated.DeviceDetailInput
 import io.github.xxfast.t3code.protocol.generated.DeviceListInput
 import io.github.xxfast.t3code.protocol.generated.DeviceServiceState
 import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServerList
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolInput
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolResult
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceInput
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceResult
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfo
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfoInput
+import io.github.xxfast.t3code.protocol.generated.McpAppUpdateModelContextInput
 import io.github.xxfast.t3code.protocol.generated.PersistChatAttachmentsInput
 import io.github.xxfast.t3code.protocol.generated.PersistChatAttachmentsResult
 import io.github.xxfast.t3code.protocol.generated.PreviewListResult
@@ -143,6 +150,32 @@ public interface T3Client {
    * failing throws.
    */
   public suspend fun attachment(attachmentId: String): ByteArray
+
+  /**
+   * An attachment's signed URL, absolute, for a browser frame to load on its own: the same
+   * `assets.createUrl` as [attachment], with the `fileName`, `mimeType`, `disposition` and
+   * `renderIntent` upstream's `HtmlRenderFrame.tsx` and `McpAppFrame.tsx` add to the resource,
+   * each only when given. The URL carries its own signature, so no header goes with it.
+   */
+  public suspend fun attachmentUrl(
+    attachmentId: String,
+    fileName: String? = null,
+    mimeType: String? = null,
+    disposition: String? = null,
+    renderIntent: String? = null,
+  ): String
+
+  /** `mcpApps.callTool` (packages/contracts/src/rpc.ts:1636): an app calls its server's tool. */
+  public suspend fun mcpAppCallTool(input: McpAppCallToolInput): McpAppCallToolResult
+
+  /** `mcpApps.toolInfo` (rpc.ts:1642): whether an app may call `input.name`, and its title. */
+  public suspend fun mcpAppToolInfo(input: McpAppToolInfoInput): McpAppToolInfo
+
+  /** `mcpApps.readResource` (rpc.ts:1653): an app reads a resource of its server. */
+  public suspend fun mcpAppReadResource(input: McpAppReadResourceInput): McpAppReadResourceResult
+
+  /** `mcpApps.updateModelContext` (rpc.ts:1648): what the app tells the agent on its next turn. */
+  public suspend fun mcpAppUpdateModelContext(input: McpAppUpdateModelContextInput)
 
   /** `orchestration.getTurnDiff`: a unified patch for runs [fromTurn] to [toTurn], exclusive. */
   public suspend fun turnDiff(threadId: String, fromTurn: Long, toTurn: Long): String

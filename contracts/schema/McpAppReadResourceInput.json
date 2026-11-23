@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "McpAppReadResourceInput",
+  "title": "McpAppReadResourceInput",
+  "type": "object",
+  "properties": {
+    "threadId": {
+      "type": "string"
+    },
+    "itemId": {
+      "type": "string"
+    },
+    "uri": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "threadId",
+    "itemId",
+    "uri"
+  ],
+  "additionalProperties": true
+}

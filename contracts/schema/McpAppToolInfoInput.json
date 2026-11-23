@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "McpAppToolInfoInput",
+  "title": "McpAppToolInfoInput",
+  "type": "object",
+  "properties": {
+    "threadId": {
+      "type": "string"
+    },
+    "itemId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "threadId",
+    "itemId",
+    "name"
+  ],
+  "additionalProperties": true
+}

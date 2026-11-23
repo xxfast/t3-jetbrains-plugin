@@ -53,6 +53,13 @@ import io.github.xxfast.t3code.protocol.generated.DeviceServiceState
 import io.github.xxfast.t3code.protocol.generated.LatestVisibleMessageSummary
 import io.github.xxfast.t3code.protocol.generated.LimitRecovery
 import io.github.xxfast.t3code.protocol.generated.LimitRecoveryUpdate
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolInput
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolResult
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceInput
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceResult
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfo
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfoInput
+import io.github.xxfast.t3code.protocol.generated.McpAppUpdateModelContextInput
 import io.github.xxfast.t3code.protocol.generated.ModelCapabilities
 import io.github.xxfast.t3code.protocol.generated.ModelSelection
 import io.github.xxfast.t3code.protocol.generated.PersistChatAttachmentsInput
@@ -108,6 +115,10 @@ import io.github.xxfast.t3code.protocol.generated.VcsStatusLocalResult
 import io.github.xxfast.t3code.protocol.generated.VcsStatusRemoteResult
 import io.github.xxfast.t3code.protocol.generated.VcsStatusStreamEvent
 import io.github.xxfast.t3code.protocol.has
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import java.net.InetSocketAddress
+import java.net.URLEncoder
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Instant
@@ -151,6 +162,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
 
@@ -1660,6 +1674,124 @@ class FixtureClient(
   /** Whether [attachmentId] was minted and not deleted since. */
   fun holds(attachmentId: String): Boolean = attachmentId.removePrefix("att_fixture_") in minted
 
+  /** The scenario's file for [attachmentId]: `attachments/<id>.<ext>`, else `assets/<id>.<ext>`. */
+  private fun attachmentFile(attachmentId: String): Path? {
+    for (folder: String in listOf(ATTACHMENTS_DIR, ASSETS_DIR)) {
+      val dir: Path = directory.resolve(folder)
+      if (!Files.isDirectory(dir)) continue
+      val found: Path? = Files.list(dir).use { stream ->
+        stream.filter { it.isRegularFile() && it.nameWithoutExtension == attachmentId }
+          .findFirst()
+          .orElse(null)
+      }
+      if (found != null) return found
+    }
+    return null
+  }
+
+  /** The fixture asset server, started by the first [attachmentUrl], stopped with [scope]. */
+  private val assetServer: HttpServer by lazy {
+    val server: HttpServer = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+    server.createContext("/") { exchange: HttpExchange -> serveAsset(exchange) }
+    server.start()
+    scope.coroutineContext[Job]?.invokeOnCompletion { server.stop(0) }
+    log.info("Fixture asset server on http://127.0.0.1:${server.address.port}")
+    server
+  }
+
+  private fun serveAsset(exchange: HttpExchange) {
+    exchange.use {
+      val id: String = exchange.requestURI.path.trimStart('/').substringBefore('/')
+      val file: Path? = attachmentFile(id)
+      if (file == null) {
+        exchange.sendResponseHeaders(404, -1)
+        return
+      }
+      val bytes: ByteArray = Files.readAllBytes(file)
+      val type: String = when (file.extension.lowercase()) {
+        "html", "htm" -> "text/html; charset=utf-8"
+        "svg" -> "image/svg+xml"
+        "png" -> "image/png"
+        "jpg", "jpeg" -> "image/jpeg"
+        "gif" -> "image/gif"
+        "webp" -> "image/webp"
+        "json" -> "application/json"
+        else -> "application/octet-stream"
+      }
+      exchange.responseHeaders.add("Content-Type", type)
+      // What the server puts on an attachment it serves inline, assetRoutes upstream
+      exchange.responseHeaders.add(
+        "Content-Security-Policy",
+        "sandbox allow-scripts allow-forms allow-popups allow-downloads",
+      )
+      exchange.responseHeaders.add("Cache-Control", "no-store")
+      exchange.sendResponseHeaders(200, bytes.size.toLong())
+      exchange.responseBody.write(bytes)
+    }
+  }
+
+  /**
+   * A URL on the fixture asset server, where a frame can load the scenario's
+   * `attachments/<id>.<ext>` or `assets/<id>.<ext>`, with the CSP header the real server sends.
+   * The query carries what the real mint takes, so a scenario can be read off the log.
+   */
+  override suspend fun attachmentUrl(
+    attachmentId: String,
+    fileName: String?,
+    mimeType: String?,
+    disposition: String?,
+    renderIntent: String?,
+  ): String {
+    attachmentFile(attachmentId)
+      ?: throw T3Exception.Transport("Attachment not found (404): $attachmentId")
+    val port: Int = withContext(Dispatchers.IO) { assetServer.address.port }
+    val query: String = listOfNotNull(
+      fileName?.let { "fileName=${URLEncoder.encode(it, Charsets.UTF_8)}" },
+      renderIntent?.let { "renderIntent=$it" },
+    ).joinToString("&")
+    return "http://127.0.0.1:$port/${URLEncoder.encode(attachmentId, Charsets.UTF_8)}" +
+      if (query.isEmpty()) "" else "?$query"
+  }
+
+  /** Every tool is callable and read-only, so the harness app runs without a dialog. */
+  override suspend fun mcpAppToolInfo(input: McpAppToolInfoInput): McpAppToolInfo =
+    McpAppToolInfo(callable = true, readOnly = true, title = input.name)
+
+  /** Echoes the call as a text block, so the app shows the round trip. */
+  override suspend fun mcpAppCallTool(input: McpAppCallToolInput): McpAppCallToolResult {
+    delay(300.milliseconds)
+    val text: String = "Fixture ran ${input.name} with ${input.arguments}"
+    return McpAppCallToolResult(
+      content = listOf(
+        buildJsonObject {
+          put("type", "text")
+          put("text", text)
+        },
+      ),
+      structuredContent = buildJsonObject {
+        put("tool", input.name)
+        put("echo", input.arguments)
+      },
+    )
+  }
+
+  override suspend fun mcpAppReadResource(
+    input: McpAppReadResourceInput,
+  ): McpAppReadResourceResult = McpAppReadResourceResult(
+    contents = listOf(
+      buildJsonObject {
+        put("uri", input.uri)
+        put("mimeType", "text/plain")
+        put("text", "Fixture resource at ${input.uri}")
+      },
+    ),
+  )
+
+  override suspend fun mcpAppUpdateModelContext(input: McpAppUpdateModelContextInput) {
+    val context: Any? = input.structuredContent ?: input.content
+    log.info("Fixture model context for ${input.itemId}: $context")
+  }
+
   override suspend fun persistAttachments(
     input: PersistChatAttachmentsInput,
   ): PersistChatAttachmentsResult {
@@ -1988,6 +2120,9 @@ private const val UPLOAD_PATH: String = "/api/attachments/fixture/"
 
 /** Where a scenario keeps the pictures its messages attach, named by attachment id. */
 private const val ATTACHMENTS_DIR: String = "attachments"
+
+/** Where a scenario keeps the pages its rich output rows load (#83). */
+private const val ASSETS_DIR: String = "assets"
 
 private fun provider(
   instanceId: String,

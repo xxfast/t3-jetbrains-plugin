@@ -66,12 +66,30 @@ fun openWebView(project: Project, title: String, route: String) {
 }
 
 /**
+ * [address] whole in a T3 web view tab, or the one that has it: a rich output's page full
+ * screen, a diagram's SVG (#83). The address is a signed asset URL or a data URL, so nothing
+ * is lost in the system browser where there's no JCEF, and no pairing notice is due.
+ */
+fun openWebViewAddress(project: Project, title: String, address: String) {
+  if (!isJcefSupported()) {
+    BrowserUtil.browse(address)
+    return
+  }
+  val manager: FileEditorManager = FileEditorManager.getInstance(project)
+  val file: WebViewVirtualFile = manager.openFiles
+    .filterIsInstance<WebViewVirtualFile>()
+    .find { it.address == address }
+    ?: WebViewVirtualFile(T3Settings.get().serverUrl, address, title)
+  manager.openFile(file, true)
+}
+
+/**
  * Whether this IDE can host a web view. JCEF is core on 2025.3 and its own bundled plugin from
  * 262, which this class loader only sees through the optional `com.intellij.modules.jcef`
  * depends; where that plugin is missing `JBCefApp` doesn't resolve at all. Its own function so
  * the resolution fails, and is caught, in this frame.
  */
-private fun isJcefSupported(): Boolean =
+internal fun isJcefSupported(): Boolean =
   try {
     JBCefApp.isSupported()
   } catch (e: LinkageError) {

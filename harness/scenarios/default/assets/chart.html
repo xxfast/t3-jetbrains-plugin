@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>KStore downloads</title>
+<style>
+  html { padding: 8px; background: var(--background, transparent); color: var(--foreground, #dfe1e5); font-family: var(--font-sans, system-ui, sans-serif); font-size: 14px; }
+  body { margin: 0; }
+  h2 { margin: 0 0 8px; font-size: 15px; }
+  .bars { display: flex; align-items: flex-end; gap: 10px; height: 140px; padding: 8px 0 0; }
+  .bar { flex: 1; background: var(--chart-1, #5b8def); border-radius: 4px 4px 0 0; position: relative; min-width: 20px; }
+  .bar span { position: absolute; bottom: -20px; left: 0; right: 0; text-align: center; font-size: 11px; color: var(--muted-foreground, #8c8c8c); }
+  p { margin: 28px 0 0; color: var(--muted-foreground, #8c8c8c); font-size: 12px; }
+  a { color: var(--ring, #5b8def); }
+</style>
+</head>
+<body>
+<h2>KStore downloads, last six months</h2>
+<div class="bars">
+  <div class="bar" style="height: 35%"><span>Jun</span></div>
+  <div class="bar" style="height: 48%"><span>Jul</span></div>
+  <div class="bar" style="height: 42%"><span>Aug</span></div>
+  <div class="bar" style="height: 66%"><span>Sep</span></div>
+  <div class="bar" style="height: 80%"><span>Oct</span></div>
+  <div class="bar" style="height: 100%"><span>Nov</span></div>
+</div>
+<p>Source: Maven Central stats. <a href="https://github.com/xxfast/KStore">Open the repository</a></p>
+<script>
+  // What the server's bootstrap script does for a real artifact (packages/shared/src/htmlRender.ts):
+  // the page's height to the host, the host's theme to the page, links through the host.
+  (function () {
+    var last = 0;
+    function report() {
+      var height = Math.ceil(document.documentElement.getBoundingClientRect().height);
+      if (height === last) return;
+      last = height;
+      window.parent.postMessage({ jsonrpc: "2.0", method: "ui/notifications/size-changed", params: { height: height } }, "*");
+    }
+    window.addEventListener("load", report);
+    if (window.ResizeObserver) new ResizeObserver(report).observe(document.documentElement);
+    window.addEventListener("message", function (event) {
+      var data = event.data;
+      if (!data || data.jsonrpc !== "2.0" || data.method !== "ui/notifications/host-context-changed") return;
+      var variables = data.params && data.params.styles && data.params.styles.variables;
+      if (!variables) return;
+      for (var name in variables) {
+        if (/^--[a-z0-9-]+$/.test(name)) document.documentElement.style.setProperty(name, variables[name]);
+      }
+      document.documentElement.style.colorScheme = data.params.theme;
+    });
+    var counter = 0;
+    document.addEventListener("click", function (event) {
+      var link = event.target.closest && event.target.closest("a[href]");
+      if (!link) return;
+      event.preventDefault();
+      window.parent.postMessage({ jsonrpc: "2.0", id: "t3-link-" + (++counter), method: "ui/open-link", params: { url: link.href, metaKey: false, ctrlKey: false } }, "*");
+    });
+  })();
+</script>
+</body>
+</html>

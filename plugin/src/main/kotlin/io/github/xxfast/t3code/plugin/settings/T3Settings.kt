@@ -24,6 +24,11 @@ class T3Settings : SimplePersistentStateComponent<T3Settings.State>(State()) {
   /** [sidebarWorkingShelfEnabled] as it changes, so an open Sidebar folds or unfolds at once. */
   val sidebarWorkingShelf: StateFlow<Boolean> = workingShelf.asStateFlow()
 
+  private val math: MutableStateFlow<Boolean> = MutableStateFlow(true)
+
+  /** [mathRenderingEnabled] as it changes, so open Chat Views typeset or stop at once. */
+  val mathRendering: StateFlow<Boolean> = math.asStateFlow()
+
   private val boring: MutableStateFlow<Boolean> = MutableStateFlow(false)
   private val boringMultiline: MutableStateFlow<Boolean> = MutableStateFlow(false)
 
@@ -45,6 +50,7 @@ class T3Settings : SimplePersistentStateComponent<T3Settings.State>(State()) {
     var planModeEnabled: Boolean by property(false)
     var effortDisplay: String? by string(EffortDisplay.LABEL.value)
     var sidebarWorkingShelfEnabled: Boolean by property(true)
+    var mathRenderingEnabled: Boolean by property(true)
     var boringSidebarEnabled: Boolean by property(false)
     var boringSidebarMultilineRows: Boolean by property(false)
 
@@ -66,6 +72,7 @@ class T3Settings : SimplePersistentStateComponent<T3Settings.State>(State()) {
     super.loadState(state)
     _threadDetailsItems.value = state.threadDetailsItems.toMap()
     workingShelf.value = state.sidebarWorkingShelfEnabled
+    math.value = state.mathRenderingEnabled
     boring.value = state.boringSidebarEnabled
     boringMultiline.value = state.boringSidebarMultilineRows
   }
@@ -127,6 +134,14 @@ class T3Settings : SimplePersistentStateComponent<T3Settings.State>(State()) {
     set(value) {
       state.sidebarWorkingShelfEnabled = value
       workingShelf.value = value
+    }
+
+  /** Upstream's "Render math": math fences and `$$` blocks typeset in messages (#83). */
+  var mathRenderingEnabled: Boolean
+    get() = state.mathRenderingEnabled
+    set(value) {
+      state.mathRenderingEnabled = value
+      math.value = value
     }
 
   /** Upstream's Labs "Boring sidebar (group by project)": active threads in project folders. */

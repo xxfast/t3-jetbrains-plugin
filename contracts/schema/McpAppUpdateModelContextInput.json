@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "McpAppUpdateModelContextInput",
+  "title": "McpAppUpdateModelContextInput",
+  "type": "object",
+  "properties": {
+    "threadId": {
+      "type": "string"
+    },
+    "itemId": {
+      "type": "string"
+    },
+    "conversationThreadId": {
+      "type": "string"
+    },
+    "content": {
+      "anyOf": [
+        {
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "structuredContent": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "threadId",
+    "itemId",
+    "conversationThreadId"
+  ],
+  "additionalProperties": true
+}

@@ -86,7 +86,13 @@ How it fits together:
   `code-blocks.json` with Kotlin, TypeScript, JSON, shell, bare and unknown fences and a Kotlin
   block that streams in, `tables.json` with a `PR | State | Next step` table whose PR column
   keeps its word width next to long prose, a `# | Issue` table with one title that wraps and a
-  seven column CI table that overflows the lane and scrolls sideways, `usage-limit.json` with a run a usage limit stopped (the recovery
+  seven column CI table that overflows the lane and scrolls sideways,
+  `rich-output.json` with a finished `html_render` whose page is
+  `assets/chart.html`, a `demo.show_table` MCP app whose page is `assets/mcp-app.html` (the
+  fixture client serves `assets/` and `attachments/` over a local HTTP server with the
+  server's CSP header, and answers the app's `tools/call` with an echo), an assistant message
+  with a mermaid flowchart, a malformed mermaid fence, a math fence, a `$$` block and an
+  inline `$x^2$`, and a streaming message whose mermaid fence closes over `after` delays, `usage-limit.json` with a run a usage limit stopped (the recovery
   banner above the composer; the plain error banner over the timeline is `unread.json`'s
   failed "Run the wasmJs browser tests headless"), `notifications.json` with `transitions`,
   thread-level `after`s that lay fields over a row: "Fix predictive back on iOS 26" completes

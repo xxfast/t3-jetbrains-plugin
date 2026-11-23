@@ -1,0 +1,117 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>demo table</title>
+<style>
+  html { color-scheme: light dark; }
+  body { margin: 0; padding: 12px; font-family: var(--font-sans, system-ui, sans-serif); font-size: 13px; color: var(--color-text-primary, inherit); background: var(--color-background-primary, transparent); }
+  h2 { margin: 0 0 8px; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; margin-bottom: 10px; }
+  th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--color-border-primary, #8884); }
+  button { font: inherit; padding: 4px 10px; margin-right: 6px; }
+  #log { margin-top: 8px; font-family: var(--font-mono, monospace); font-size: 11px; white-space: pre-wrap; color: var(--color-text-secondary, #888); }
+</style>
+</head>
+<body>
+<h2>demo.show_table</h2>
+<table>
+  <thead><tr><th>Module</th><th>Tests</th><th>Status</th></tr></thead>
+  <tbody id="rows"><tr><td colspan="3">Waiting for the tool result</td></tr></tbody>
+</table>
+<button id="refresh">Refresh (tools/call)</button>
+<button id="send">Ask for a rerun (ui/message)</button>
+<div id="log"></div>
+<script>
+  // A hand-written MCP app over the bridge the plugin's McpAppHost answers (the MCP Apps
+  // protocol, packages/client-runtime/src/mcpApps/host.ts upstream): ui/initialize, then the
+  // tool-input and tool-result notifications, tools/call and ui/message on the buttons.
+  (function () {
+    var nextId = 1;
+    var pending = {};
+    var log = document.getElementById("log");
+    function note(line) { log.textContent += line + "\n"; }
+    function post(message) { window.parent.postMessage(message, "*"); }
+    function request(method, params) {
+      return new Promise(function (resolve, reject) {
+        var id = nextId++;
+        pending[id] = { resolve: resolve, reject: reject };
+        post({ jsonrpc: "2.0", id: id, method: method, params: params });
+      });
+    }
+    function notify(method, params) { post({ jsonrpc: "2.0", method: method, params: params }); }
+    function size() {
+      notify("ui/notifications/size-changed", { height: Math.ceil(document.documentElement.getBoundingClientRect().height) });
+    }
+    function showRows(rows) {
+      var body = document.getElementById("rows");
+      body.innerHTML = "";
+      rows.forEach(function (row) {
+        var tr = document.createElement("tr");
+        row.forEach(function (cell) { var td = document.createElement("td"); td.textContent = String(cell); tr.appendChild(td); });
+        body.appendChild(tr);
+      });
+      size();
+    }
+    function applyTheme(context) {
+      if (!context) return;
+      if (context.theme) document.documentElement.style.colorScheme = context.theme;
+      var variables = context.styles && context.styles.variables;
+      if (variables) for (var name in variables) document.documentElement.style.setProperty(name, variables[name]);
+    }
+    window.addEventListener("message", function (event) {
+      if (event.source !== window.parent) return;
+      var data = event.data;
+      if (!data || data.jsonrpc !== "2.0") return;
+      if (data.id !== undefined && data.method === undefined) {
+        var waiting = pending[data.id];
+        delete pending[data.id];
+        if (!waiting) return;
+        if (data.error) waiting.reject(data.error); else waiting.resolve(data.result);
+        return;
+      }
+      if (data.method === "ui/notifications/tool-input") {
+        note("tool-input: " + JSON.stringify(data.params.arguments));
+      } else if (data.method === "ui/notifications/tool-result") {
+        var structured = data.params.structuredContent;
+        if (structured && structured.rows) showRows(structured.rows);
+        note("tool-result: " + (data.params.content || []).map(function (block) { return block.text; }).join(" "));
+      } else if (data.method === "ui/notifications/host-context-changed") {
+        applyTheme(data.params);
+      } else if (data.method === "ui/resource-teardown" && data.id !== undefined) {
+        note("teardown");
+        post({ jsonrpc: "2.0", id: data.id, result: {} });
+      }
+    });
+    document.getElementById("refresh").addEventListener("click", function () {
+      request("tools/call", { name: "show_table", arguments: { module: "kstore-file", refreshed: true } }).then(function (result) {
+        note("tools/call answered: " + JSON.stringify(result.structuredContent || result.content));
+        showRows([["kstore-file", 24, "refreshed"], ["kstore-storage", 12, "passed"]]);
+      }, function (error) {
+        note("tools/call refused: " + error.message);
+        size();
+      });
+    });
+    document.getElementById("send").addEventListener("click", function () {
+      request("ui/message", { role: "user", content: [{ type: "text", text: "Rerun the kstore-file tests" }] }).then(function () {
+        note("message sent");
+        size();
+      }, function (error) {
+        note("message refused: " + error.message);
+        size();
+      });
+    });
+    request("ui/initialize", {
+      protocolVersion: "2026-01-26",
+      appInfo: { name: "demo table", version: "1" },
+      appCapabilities: { availableDisplayModes: ["inline"] },
+    }).then(function (result) {
+      applyTheme(result.hostContext);
+      note("initialized with " + result.hostInfo.name + " " + result.hostInfo.version);
+      notify("ui/notifications/initialized", {});
+      size();
+    });
+  })();
+</script>
+</body>
+</html>

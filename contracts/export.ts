@@ -101,6 +101,14 @@ export const CURATED: ReadonlyArray<readonly [name: string, module: string]> = [
   ["DeviceServiceState", "device.ts"],
   ["DeviceDetailInput", "device.ts"],
   ["DeviceDetail", "device.ts"],
+  // MCP apps (#83): what a rendered app's bridge calls on the server
+  ["McpAppCallToolInput", "mcpApps.ts"],
+  ["McpAppCallToolResult", "mcpApps.ts"],
+  ["McpAppToolInfoInput", "mcpApps.ts"],
+  ["McpAppToolInfo", "mcpApps.ts"],
+  ["McpAppReadResourceInput", "mcpApps.ts"],
+  ["McpAppReadResourceResult", "mcpApps.ts"],
+  ["McpAppUpdateModelContextInput", "mcpApps.ts"],
 ];
 
 const UPSTREAM_REPO = "https://github.com/pingdotgg/t3code.git";

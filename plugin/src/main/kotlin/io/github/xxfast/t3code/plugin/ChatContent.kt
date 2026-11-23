@@ -62,6 +62,9 @@ import io.github.xxfast.t3code.plugin.ui.PromptStashEntry
 import io.github.xxfast.t3code.plugin.ui.activeBackgroundTasks
 import io.github.xxfast.t3code.plugin.ui.parentThreadLink
 import io.github.xxfast.t3code.plugin.ui.LocalMessageImages
+import io.github.xxfast.t3code.plugin.ui.LocalRichOutput
+import io.github.xxfast.t3code.plugin.ui.McpAppHostRefusal
+import io.github.xxfast.t3code.plugin.ui.RichOutputHost
 import io.github.xxfast.t3code.plugin.ui.MessageImageState
 import io.github.xxfast.t3code.plugin.ui.BranchSelectionTarget
 import io.github.xxfast.t3code.plugin.ui.EnvMode
@@ -305,8 +308,19 @@ fun ChatContent(
   val codeHighlighter: CodeHighlighter = remember(project) {
     ChatCodeHighlighter(CodeHighlighterFactory.getInstance(project).createHighlighter())
   }
+  // The rich output rows' IDE side (#83): JCEF, signed URLs, the MCP bridge's RPCs and dialogs
+  val mathEnabled: Boolean by T3Settings.get().mathRendering.collectAsState()
+  val richOutput: RichOutputHost = remember(project, client, mathEnabled, controller) {
+    richOutputHost(project, client, mathEnabled) { text ->
+      val current: ThreadView = latest ?: throw McpAppHostRefusal("The thread isn't loaded.")
+      controller.send(current, text, ComposerDispatchMode.AUTO)
+    }
+  }
   // The timeline's sent images, read by the user message row only
-  CompositionLocalProvider(LocalMessageImages provides imageState) {
+  CompositionLocalProvider(
+    LocalMessageImages provides imageState,
+    LocalRichOutput provides richOutput,
+  ) {
     ChatView(
       onAnswerSecret = T3.get().client::answerSecretRequest,
       memory = memory,

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "McpAppCallToolResult",
+  "title": "McpAppCallToolResult",
+  "type": "object",
+  "properties": {
+    "content": {
+      "type": "array"
+    },
+    "structuredContent": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "isError": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "_meta": {
+      "anyOf": [
+        {},
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "content"
+  ],
+  "additionalProperties": true
+}

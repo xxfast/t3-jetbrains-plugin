@@ -94,6 +94,22 @@ sealed interface TimelineEntry {
     override val runId: String? = item.runId
     override val createdAt: String = item.startedAt ?: item.updatedAt
   }
+
+  /** Upstream's `html-render` entry: a finished `html_render` call's page, not a work row. */
+  data class HtmlRender(val item: TurnItem.DynamicTool, val htmlRender: HtmlRenderReference) :
+    TimelineEntry {
+    override val id: String = item.id
+    override val runId: String? = item.runId
+    override val createdAt: String = item.startedAt ?: item.updatedAt
+  }
+
+  /** Upstream's `mcp-app` entry: the app a tool call's result carries, after its work row. */
+  data class McpApp(val item: TurnItem.DynamicTool, val mcpApp: McpAppReference) : TimelineEntry {
+    override val id: String = "mcp-app:${item.id}"
+    override val runId: String? = item.runId
+    override val createdAt: String = item.startedAt ?: item.updatedAt
+    val revision: String get() = turnItemDetailRevision(item)
+  }
 }
 
 /** `STANDALONE_V2_ITEM_TYPES`, session-logic.ts:363. */
@@ -107,18 +123,38 @@ fun deriveTimelineEntries(items: List<TurnItem>): List<TimelineEntry> {
     .filterIsInstance<TurnItem.UserInputRequest>()
     .mapNotNull { it.questionAnswer?.let { _ -> "async-answer:${it.requestId}" } }
     .toSet()
-  return items.mapNotNull { item ->
-    when {
-      item.type == "checkpoint" -> null
-      item is TurnItem.UserMessage && item.messageId in foldedAnswerMessageIds -> null
-      item is TurnItem.TurnItemNotification -> TimelineEntry.Work(
-        WorkLogEntry(item = item, label = item.summary, tone = WorkTone.Info, status = null),
-      )
-      item is TurnItem.UserMessage || item is TurnItem.AssistantMessage ->
-        TimelineEntry.Message(item)
-      item is TurnItem.ProposedPlan -> TimelineEntry.Plan(item)
-      item.type in STANDALONE -> TimelineEntry.Event(item)
-      else -> TimelineEntry.Work(projectedWorkEntry(item))
+  return buildList {
+    for (item: TurnItem in items) {
+      when {
+        item.type == "checkpoint" -> continue
+        item is TurnItem.UserMessage && item.messageId in foldedAnswerMessageIds -> continue
+        item is TurnItem.TurnItemNotification -> add(
+          TimelineEntry.Work(
+            WorkLogEntry(item = item, label = item.summary, tone = WorkTone.Info, status = null),
+          ),
+        )
+        item is TurnItem.UserMessage || item is TurnItem.AssistantMessage ->
+          add(TimelineEntry.Message(item))
+        item is TurnItem.ProposedPlan -> add(TimelineEntry.Plan(item))
+        else -> {
+          // session-logic.ts:692: a finished `html_render` is its page, not a work row
+          val htmlRender: HtmlRenderReference? = (item as? TurnItem.DynamicTool)
+            ?.takeIf { it.status == "completed" }
+            ?.let(::htmlRenderFromToolItem)
+          if (htmlRender != null) {
+            add(TimelineEntry.HtmlRender(item as TurnItem.DynamicTool, htmlRender))
+            continue
+          }
+          if (item.type in STANDALONE) {
+            add(TimelineEntry.Event(item))
+            continue
+          }
+          add(TimelineEntry.Work(projectedWorkEntry(item)))
+          // session-logic.ts:743: the app a tool result carries, right after its work row
+          val mcpApp: McpAppReference? = (item as? TurnItem.DynamicTool)?.let(::mcpAppFromToolItem)
+          if (mcpApp != null) add(TimelineEntry.McpApp(item as TurnItem.DynamicTool, mcpApp))
+        }
+      }
     }
   }
 }
@@ -739,7 +775,19 @@ sealed interface TimelineRow {
     val showMeta: Boolean, // the terminal reply of a settled turn
     val changedFiles: ChangedFiles? = null, // under the terminal reply, from its checkpoint
     val revertTo: Run? = null, // on a prompt: the run whose checkpoint is the state before it
+    // `suppressEmptyResponse`: an empty reply in a run that rendered a page or an app says nothing
+    val suppressEmptyResponse: Boolean = false,
   ) : TimelineRow {
+    override val id: String = entry.id
+  }
+
+  /** Upstream's `html-render` row: the page in a frame, under its title. */
+  data class HtmlRender(val entry: TimelineEntry.HtmlRender) : TimelineRow {
+    override val id: String = entry.id
+  }
+
+  /** Upstream's `mcp-app` row: the app in a frame, after the call's work row. */
+  data class McpApp(val entry: TimelineEntry.McpApp) : TimelineRow {
     override val id: String = entry.id
   }
 
@@ -1123,6 +1171,11 @@ fun deriveMessagesTimelineRows(
   val activeCompactionRunId: String? =
     if (compactsOnReturn) runningCompactionRunId else resumeCompactionEntry?.runId
 
+  // MessagesTimeline.logic.ts:1633: runs whose result is a page or an app
+  val embeddedResultRunIds: Set<String> = entries
+    .filter { it is TimelineEntry.HtmlRender || it is TimelineEntry.McpApp }
+    .mapNotNull { it.runId }
+    .toSet()
   val rows: MutableList<TimelineRow> = mutableListOf()
   fun appendWorkingRow() {
     if (compactionOnlyRunFinished) return
@@ -1275,10 +1328,14 @@ fun deriveMessagesTimelineRows(
           revertTo = if (entry.user && run != null &&
             entry.inputIntent in setOf("turn_start", "queued_turn")
           ) revertTarget(run) else null,
+          suppressEmptyResponse = !entry.user && entry.runId != null &&
+            entry.runId in embeddedResultRunIds,
         )
       }
 
       is TimelineEntry.Plan -> rows += TimelineRow.Plan(entry.item)
+      is TimelineEntry.HtmlRender -> rows += TimelineRow.HtmlRender(entry)
+      is TimelineEntry.McpApp -> rows += TimelineRow.McpApp(entry)
       is TimelineEntry.Event -> {
         // MessagesTimeline.logic.ts:1856: consecutive subagents of one provider turn group
         val item: TurnItem = entry.item
@@ -1377,6 +1434,7 @@ private fun TimelineEntry.isCompaction(): Boolean =
 private fun TimelineEntry.timelineEntryRunId(): String? = when (this) {
   is TimelineEntry.Message -> if (user) null else runId
   is TimelineEntry.Plan, is TimelineEntry.Work -> runId
+  is TimelineEntry.HtmlRender, is TimelineEntry.McpApp -> runId
   is TimelineEntry.Event -> null
 }
 
@@ -1447,21 +1505,60 @@ fun withoutSubagentDelegationRows(entries: List<TimelineEntry>): List<TimelineEn
 /** The one T3 MCP tool whose `summaryAction` is `delegate`, t3McpToolPresentation.ts:127. */
 private const val DELEGATE_TASK: String = "delegate_task"
 
-/** `T3_MCP_SERVER_ALIASES`, t3McpToolPresentation.ts:85. */
-private val T3_MCP_SERVER_ALIASES: Set<String> = setOf("t3-code", "t3_code", "t3code")
+/**
+ * The keys of `T3_MCP_TOOLS`, t3McpToolPresentation.ts:118, at v0.1.11: the tools a name can
+ * resolve to. Upstream carries labels per tool too; the plugin only needs to know the names.
+ */
+val T3_MCP_TOOL_NAMES: Set<String> = setOf(
+  "link_pull_request", "link_pull_requests", "unlink_pull_request", "unlink_pull_requests",
+  "list_thread_pull_requests", "watch_pull_request", "unwatch_pull_request",
+  "write_pull_request_guides", "read_pull_request_guide", "list_issues", "read_issue",
+  "create_issue", "comment_on_issue", "set_issue_state", "link_issue", "unlink_issue",
+  "list_thread_issues", "pull_request_read", "pull_request_list", "pull_request_create",
+  "pull_request_update", "pull_request_respond", "pull_request_review", "ci_logs", "ci_rerun",
+  "pull_request_merge", "orchestrator_capabilities", "delegate_task", "task_status",
+  "task_cancel", "schedule_task", "list_scheduled_tasks", "update_scheduled_task",
+  "delete_scheduled_task", "request_secret", "create_threads", "t3_thread_start",
+  "t3_thread_list", "t3_thread_read", "t3_thread_send", "t3_thread_wait", "t3_workflow_stop",
+  "t3_background_wait", "t3_thread_interrupt", "t3_worktree_handoff", "t3_worktree_status",
+  "preview_status", "preview_open", "preview_navigate", "preview_dialog", "preview_snapshot",
+  "preview_act", "preview_click", "preview_press", "preview_type", "preview_hover",
+  "preview_select", "preview_drag", "preview_upload", "preview_scroll", "preview_resize",
+  "preview_evaluate", "preview_wait_for", "preview_set_appearance", "preview_recording_start",
+  "preview_recording_stop", "device_list", "device_open", "device_screenshot", "device_close",
+  "run_scheduled_task_now", "t3_queue", "t3_pending_request", "t3_queue_list", "t3_queue_read",
+  "t3_queue_edit", "t3_queue_cancel", "t3_queue_reorder", "t3_queue_promote_to_steer",
+  "t3_pending_request_list", "t3_pending_request_read", "t3_pending_request_respond",
+  "t3_thread_configuration", "t3_thread_configure", "t3_thread_transfer", "t3_thread_fork",
+  "t3_thread_merge_back", "t3_thread_search", "t3_thread_transfers", "t3_thread_organize",
+  "t3_thread_update", "t3_worktree_list", "t3_preview_list", "t3_preview_close",
+  "t3_environment_read", "t3_environment_links", "t3_environment_link",
+  "t3_environment_unlink", "t3_environment_preferences_update", "t3_theme_read",
+  "t3_theme_set", "t3_thread_launch", "t3_project_list", "t3_project_read",
+  "t3_project_create", "t3_project_update", "t3_project_delete", "t3_project_clone",
+  "t3_attachment_prepare_upload", "t3_attachment_discard", "t3_thread_send_attachments",
+  "html_preview", "html_render", "send_to_user",
+)
+
+/** `T3_MCP_SERVER_ALIASES`, t3McpToolPresentation.ts:110. Codex's direct server included. */
+private val T3_MCP_SERVER_ALIASES: Set<String> =
+  setOf("t3-code", "t3_code", "t3code", "t3-code-direct", "t3_code_direct")
 
 private val COMPLETE_SUFFIX: Regex =
   Regex("\\s+(?:complete|completed)\\s*$", RegexOption.IGNORE_CASE)
 private val MCP_TOOL: Regex = Regex("^mcp__(.+?)__(.+)$", RegexOption.IGNORE_CASE)
-private val NAMESPACED_TOOL: Regex =
-  Regex("^(?:t3-code|t3_code|t3code)(?:[.:/]|\\s*·\\s*)(.+)$", RegexOption.IGNORE_CASE)
+private val NAMESPACED_TOOL: Regex = Regex(
+  "^(?:t3[-_]code[-_]direct|t3-code|t3_code|t3code)(?:[.:/]|\\s*·\\s*)(.+)$",
+  RegexOption.IGNORE_CASE,
+)
 private val PREFIXED_TOOL: Regex =
   Regex("^(?:mcp[-_]{1,2})?t3[-_ ]?code(?:__|[-_.:/ ])(.+)$", RegexOption.IGNORE_CASE)
 
 /**
- * `resolveT3McpToolName`, packages/shared/src/t3McpToolPresentation.ts:349: the T3 tool behind
- * however an agent prefixed it. Upstream checks against its whole tool table; only
- * `delegate_task` matters here, so that's the table.
+ * `resolveT3McpToolName`, packages/shared/src/t3McpToolPresentation.ts:456: the T3 tool behind
+ * however an agent prefixed it, checked against [T3_MCP_TOOL_NAMES] where upstream checks its
+ * tool table. The `mcp__` and namespaced forms answer whatever tool they name, as upstream's
+ * do; `resolveT3McpToolId` is the one that insists on a known tool.
  */
 fun resolveT3McpToolName(toolName: String?): String? {
   val label: String = toolName?.replace(COMPLETE_SUFFIX, "")?.trim() ?: return null
@@ -1471,19 +1568,29 @@ fun resolveT3McpToolName(toolName: String?): String? {
   }
   NAMESPACED_TOOL.find(label)?.let { return it.groupValues[1] }
   val candidate: String = PREFIXED_TOOL.find(label)?.groupValues?.get(1) ?: label
-  if (candidate == DELEGATE_TASK) return candidate
-  // OpenCode 2's one server per thread, `t3-code-<thread>_<tool>`
+  if (candidate in T3_MCP_TOOL_NAMES) return candidate
+  // OpenCode 2's one server per thread, `t3-code-<thread>_<tool>`: the longest known suffix
   if (!label.startsWith("t3-code-", ignoreCase = true)) return null
-  return DELEGATE_TASK.takeIf { label.endsWith("_$DELEGATE_TASK") }
+  return T3_MCP_TOOL_NAMES.filter { label.endsWith("_$it") }.maxByOrNull { it.length }
 }
 
-/** Upstream's `CompactToolOutput`, the two fields the delegation dedupe reads. */
-data class CompactToolOutput(val isError: Boolean, val taskId: String?)
+/**
+ * Upstream's `CompactToolOutput`, the fields the plugin reads: the delegation dedupe's
+ * `taskId`, and the rich output's `htmlRender` and `t3McpApp` (#83).
+ */
+data class CompactToolOutput(
+  val isError: Boolean,
+  val taskId: String?,
+  val htmlRender: HtmlRenderReference? = null,
+  val mcpApp: McpAppReference? = null,
+)
 
 /**
- * `compactDynamicToolOutput`, packages/shared/src/toolOutput.ts:111, for `isError` and `taskId`:
- * the result is unwrapped through JSON strings, content blocks and `structuredContent ?? content`
- * within upstream's depth and size budget.
+ * `compactDynamicToolOutput`, packages/shared/src/toolOutput.ts:130, for `isError`, `taskId`,
+ * `htmlRender` and `t3McpApp`: the result is unwrapped through JSON strings, content blocks and
+ * `structuredContent ?? content` within upstream's depth and size budget. Upstream also drops
+ * the app's `csp`, then the app, when the compacted output passes 8 KB; the plugin keeps no
+ * compacted copy, so there's nothing to trim.
  */
 fun compactDynamicToolOutput(value: JsonElement?): CompactToolOutput? {
   value ?: return null
@@ -1494,7 +1601,12 @@ fun compactDynamicToolOutput(value: JsonElement?): CompactToolOutput? {
     ?.takeIf { it.isString }
     ?.content
     ?.takeIf { it.length <= MAX_ID_LENGTH && it.isNotBlank() }
-  return CompactToolOutput(isError = result.failed, taskId = taskId)
+  return CompactToolOutput(
+    isError = result.failed,
+    taskId = taskId,
+    htmlRender = readHtmlRenderReference(data?.get("htmlRender")),
+    mcpApp = readMcpAppReference(data?.get(MCP_APP_OUTPUT_KEY)),
+  )
 }
 
 private const val MAX_PARSED_BYTES: Int = 16_384

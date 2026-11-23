@@ -1115,6 +1115,7 @@ private fun TimelineRow.bottomPadding(continuesWorkLog: Boolean): Dp = when (thi
   is TimelineRow.Message -> if (entry.user || showMeta) 16.dp else 8.dp
   is TimelineRow.AssistantMeta, is TimelineRow.Plan, is TimelineRow.ContextCompaction -> 16.dp
   is TimelineRow.Event, is TimelineRow.WorktreeSetup -> 8.dp
+  is TimelineRow.HtmlRender, is TimelineRow.McpApp -> 8.dp
   is TimelineRow.Work -> if (continuesWorkLog) 0.dp else if (expandedGroup) 4.dp else 8.dp
   is TimelineRow.WorkToggle, is TimelineRow.WorkLive, TimelineRow.Thinking ->
     if (continuesWorkLog) 0.dp else 8.dp
@@ -1229,6 +1230,8 @@ private fun TimelineRowContent(row: TimelineRow, context: RowContext) {
       WorkLogLine(icon = "brain", label = "Thinking", shimmer = Shimmer.ActivityFocus)
     is TimelineRow.ContextCompaction -> ContextCompactionRow(row)
     is TimelineRow.Event -> EventRow(row, context)
+    is TimelineRow.HtmlRender -> HtmlRenderRow(row.entry)
+    is TimelineRow.McpApp -> McpAppRow(row.entry, context.threadId)
     is TimelineRow.Plan -> PlanCard(row.item, context.processor)
     is TimelineRow.WorktreeSetup -> WorktreeSetupCard(
       snapshot = row.snapshot,
@@ -1473,7 +1476,9 @@ private fun intentLabel(intent: String): String? = when (intent) {
 @Composable
 private fun AssistantMessageRow(row: TimelineRow.Message, context: RowContext) {
   val message: TurnItem.AssistantMessage = row.entry.item as TurnItem.AssistantMessage
-  val text: String = message.text.ifEmpty { if (message.streaming) "" else "(empty response)" }
+  val text: String = message.text.ifEmpty {
+    if (message.streaming || row.suppressEmptyResponse) "" else "(empty response)"
+  }
   val source: MutableInteractionSource = remember { MutableInteractionSource() }
   val hovered: Boolean by source.collectIsHoveredAsState()
   // `AssistantCitationSource`: a cited quote pulses over the text it was taken from
@@ -1487,7 +1492,12 @@ private fun AssistantMessageRow(row: TimelineRow.Message, context: RowContext) {
     Modifier.fillMaxWidth().hoverable(source).then(citationPulse)
       .padding(horizontal = 4.dp, vertical = 2.dp),
   ) {
-    if (text.isNotEmpty()) MarkdownText(text, context.processor)
+    // Cut at mermaid and math fences (#83); a message without them takes the plain path
+    if (text.isNotEmpty()) {
+      AssistantMarkdown(text, message.streaming) { markdown ->
+        MarkdownText(markdown, context.processor)
+      }
+    }
     row.changedFiles?.let { files -> ChangedFilesCard(files, context.actions) }
     if (row.showMeta) {
       AssistantMeta(row.entry, context.now, visible = hovered, Modifier.padding(top = 6.dp))

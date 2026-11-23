@@ -1,0 +1,23 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T3 rich output</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; font-size: 13px; }
+  #content { box-sizing: border-box; width: 100%; }
+  #content.measured { display: inline-block; width: auto; min-width: 100%; }
+  iframe.artifact { display: block; width: 100%; height: 100%; border: 0; background: transparent; color-scheme: light dark; }
+  html.frame, html.frame body, html.frame #content { height: 100%; }
+  #content.diagram svg { max-width: 100%; height: auto; cursor: zoom-in; display: block; }
+  #content.math { padding: 4px 0; overflow-x: auto; }
+  #content.math .katex-display { margin: 0; }
+</style>
+</head>
+<body>
+<div id="content"></div>
+<script src="rich-frame.js"></script>
+</body>
+</html>

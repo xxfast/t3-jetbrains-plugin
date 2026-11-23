@@ -1,0 +1,221 @@
+{
+  "threads": [
+    {
+      "id": "thr_01JC6R1CH0UTPUT01",
+      "projectId": "prj_01JB2K7Q9V3XKSTORE",
+      "title": "Demo: rich output",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "claude",
+      "modelSelection": {
+        "instanceId": "claude",
+        "model": "claude-sonnet-5-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JC6R1CH0UTPUT01"
+      },
+      "status": "running",
+      "branch": "release-stats",
+      "latestRunId": "run_01JC6R1CH0UTPUT2",
+      "activeRunId": "run_01JC6R1CH0UTPUT2",
+      "itemCount": 6,
+      "visibleItemCount": 6,
+      "hasActionableProposedPlan": false,
+      "createdAt": "2026-11-20T02:00:00.000Z",
+      "updatedAt": "2026-11-20T02:06:10.000Z"
+    }
+  ],
+  "runs": {
+    "thr_01JC6R1CH0UTPUT01": [
+      {
+        "id": "run_01JC6R1CH0UTPUT1",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "ordinal": 1,
+        "status": "completed",
+        "providerInstanceId": "claude",
+        "modelSelection": {
+          "instanceId": "claude",
+          "model": "claude-sonnet-5-5"
+        },
+        "userMessageId": "msg_ro_u1",
+        "requestedAt": "2026-11-20T02:00:00.000Z",
+        "startedAt": "2026-11-20T02:00:01.000Z",
+        "completedAt": "2026-11-20T02:04:00.000Z"
+      },
+      {
+        "id": "run_01JC6R1CH0UTPUT2",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "ordinal": 2,
+        "status": "running",
+        "providerInstanceId": "claude",
+        "modelSelection": {
+          "instanceId": "claude",
+          "model": "claude-sonnet-5-5"
+        },
+        "userMessageId": "msg_ro_u2",
+        "requestedAt": "2026-11-20T02:06:00.000Z",
+        "startedAt": "2026-11-20T02:06:01.000Z"
+      }
+    ]
+  },
+  "items": {
+    "thr_01JC6R1CH0UTPUT01": [
+      {
+        "type": "user_message",
+        "id": "ro-u1",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT1",
+        "ordinal": 1,
+        "status": "completed",
+        "messageId": "msg_ro_u1",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "Chart the last six months of KStore downloads, show the test table from the demo server, and sketch how a store write flows. Add the yield formula while you're at it.",
+        "startedAt": "2026-11-20T02:00:00.000Z",
+        "completedAt": "2026-11-20T02:00:00.000Z",
+        "updatedAt": "2026-11-20T02:00:00.000Z"
+      },
+      {
+        "type": "dynamic_tool",
+        "id": "ro-html",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT1",
+        "ordinal": 2,
+        "status": "completed",
+        "title": "Render an HTML page",
+        "toolName": "mcp__t3-code__html_render",
+        "input": {
+          "title": "KStore downloads",
+          "html": "<h2>KStore downloads, last six months</h2>"
+        },
+        "output": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Rendered KStore downloads."
+            }
+          ],
+          "structuredContent": {
+            "htmlRender": {
+              "attachmentId": "chart",
+              "title": "KStore downloads",
+              "height": 260,
+              "heights": [[375, 300], [728, 260]]
+            }
+          }
+        },
+        "startedAt": "2026-11-20T02:01:00.000Z",
+        "completedAt": "2026-11-20T02:01:02.000Z",
+        "updatedAt": "2026-11-20T02:01:02.000Z"
+      },
+      {
+        "type": "dynamic_tool",
+        "id": "ro-mcp",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT1",
+        "ordinal": 3,
+        "status": "completed",
+        "title": "demo.show_table",
+        "toolName": "demo.show_table",
+        "input": {
+          "module": "kstore-file"
+        },
+        "output": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Showing the test table for kstore-file."
+            }
+          ],
+          "structuredContent": {
+            "rows": [["kstore-file", 24, "passed"], ["kstore-storage", 12, "passed"], ["kstore-wasm", 9, "skipped"]],
+            "t3McpApp": {
+              "attachmentId": "mcp-app",
+              "server": "demo",
+              "tool": "show_table",
+              "resourceUri": "ui://demo/show_table",
+              "prefersBorder": true
+            }
+          }
+        },
+        "startedAt": "2026-11-20T02:02:00.000Z",
+        "completedAt": "2026-11-20T02:02:01.000Z",
+        "updatedAt": "2026-11-20T02:02:01.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "ro-a1",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT1",
+        "ordinal": 4,
+        "status": "completed",
+        "messageId": "msg_ro_a1",
+        "streaming": false,
+        "text": "The chart and the test table are above. A store write goes through the codec, then the file:\n\n```mermaid\nflowchart LR\n  A[store.set value] --> B{codec}\n  B -->|encode| C[bytes]\n  C --> D[(file)]\n  D -->|fsync| E[done]\n```\n\nThis one won't draw, the arrow is malformed:\n\n```mermaid\nflowchart LR\n  A --> --> B\n```\n\nThe dividend yield, with the growth term:\n\n```math\nR_e=\\underbrace{\\frac{1.0176}{32}}_{\\text{3.18% dividend yield}}+\\underbrace{6\\%}_{\\text{growth}}=\\boxed{9.18\\%}\n```\n\nAnd as a block:\n\n$$\n\\int_0^1 x^2\\,dx = \\frac{1}{3}\n$$\n\nInline math like $x^2$ stays as written here.",
+        "startedAt": "2026-11-20T02:03:00.000Z",
+        "completedAt": "2026-11-20T02:04:00.000Z",
+        "updatedAt": "2026-11-20T02:04:00.000Z"
+      },
+      {
+        "type": "user_message",
+        "id": "ro-u2",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT2",
+        "ordinal": 5,
+        "status": "completed",
+        "messageId": "msg_ro_u2",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "text": "Now the read path.",
+        "startedAt": "2026-11-20T02:06:00.000Z",
+        "completedAt": "2026-11-20T02:06:00.000Z",
+        "updatedAt": "2026-11-20T02:06:00.000Z"
+      },
+      {
+        "after": 1200,
+        "type": "assistant_message",
+        "id": "ro-a2",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT2",
+        "ordinal": 6,
+        "status": "running",
+        "messageId": "msg_ro_a2",
+        "streaming": true,
+        "text": "The read path mirrors it:\n\n```mermaid\nflowchart LR\n  A[store.get] --> B[(file)]\n",
+        "updatedAt": "2026-11-20T02:06:05.000Z"
+      },
+      {
+        "after": 1500,
+        "type": "assistant_message",
+        "id": "ro-a2",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT2",
+        "ordinal": 6,
+        "status": "running",
+        "messageId": "msg_ro_a2",
+        "streaming": true,
+        "text": "The read path mirrors it:\n\n```mermaid\nflowchart LR\n  A[store.get] --> B[(file)]\n  B -->|decode| C{codec}\n  C --> D[value]\n",
+        "updatedAt": "2026-11-20T02:06:07.000Z"
+      },
+      {
+        "after": 1500,
+        "type": "assistant_message",
+        "id": "ro-a2",
+        "threadId": "thr_01JC6R1CH0UTPUT01",
+        "runId": "run_01JC6R1CH0UTPUT2",
+        "ordinal": 6,
+        "status": "running",
+        "messageId": "msg_ro_a2",
+        "streaming": true,
+        "text": "The read path mirrors it:\n\n```mermaid\nflowchart LR\n  A[store.get] --> B[(file)]\n  B -->|decode| C{codec}\n  C --> D[value]\n```\n\nThe diagram closes once the fence does.",
+        "updatedAt": "2026-11-20T02:06:10.000Z"
+      }
+    ]
+  }
+}

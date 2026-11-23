@@ -8,6 +8,13 @@ import io.github.xxfast.t3code.protocol.generated.DeviceListInput
 import io.github.xxfast.t3code.protocol.generated.DeviceServiceState
 import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServerList
 import io.github.xxfast.t3code.protocol.generated.DispatchCommandResult
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolInput
+import io.github.xxfast.t3code.protocol.generated.McpAppCallToolResult
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceInput
+import io.github.xxfast.t3code.protocol.generated.McpAppReadResourceResult
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfo
+import io.github.xxfast.t3code.protocol.generated.McpAppToolInfoInput
+import io.github.xxfast.t3code.protocol.generated.McpAppUpdateModelContextInput
 import io.github.xxfast.t3code.protocol.generated.ModelSelection
 import io.github.xxfast.t3code.protocol.generated.PersistChatAttachmentsInput
 import io.github.xxfast.t3code.protocol.generated.PersistChatAttachmentsResult
@@ -185,6 +192,55 @@ public class WebSocketT3Client internal constructor(
       ?.string("relativeUrl")
       ?: throw T3Exception.Transport("No URL for attachment $attachmentId")
     return send(asset(relative).GET().build(), relative)
+  }
+
+  override suspend fun attachmentUrl(
+    attachmentId: String,
+    fileName: String?,
+    mimeType: String?,
+    disposition: String?,
+    renderIntent: String?,
+  ): String {
+    val payload: JsonObject = buildJsonObject {
+      putJsonObject("resource") {
+        put("_tag", "attachment")
+        put("attachmentId", attachmentId)
+        if (fileName != null) put("fileName", fileName)
+        if (mimeType != null) put("mimeType", mimeType)
+        if (disposition != null) put("disposition", disposition)
+        if (renderIntent != null) put("renderIntent", renderIntent)
+      }
+    }
+    val relative: String = (call("assets.createUrl", payload) as? JsonObject)
+      ?.string("relativeUrl")
+      ?: throw T3Exception.Transport("No URL for attachment $attachmentId")
+    return assetBase() + relative
+  }
+
+  override suspend fun mcpAppCallTool(input: McpAppCallToolInput): McpAppCallToolResult {
+    val payload: JsonElement =
+      T3JsonOut.encodeToJsonElement(McpAppCallToolInput.serializer(), input)
+    return decode(McpAppCallToolResult.serializer(), call("mcpApps.callTool", payload))
+  }
+
+  override suspend fun mcpAppToolInfo(input: McpAppToolInfoInput): McpAppToolInfo {
+    val payload: JsonElement =
+      T3JsonOut.encodeToJsonElement(McpAppToolInfoInput.serializer(), input)
+    return decode(McpAppToolInfo.serializer(), call("mcpApps.toolInfo", payload))
+  }
+
+  override suspend fun mcpAppReadResource(
+    input: McpAppReadResourceInput,
+  ): McpAppReadResourceResult {
+    val payload: JsonElement =
+      T3JsonOut.encodeToJsonElement(McpAppReadResourceInput.serializer(), input)
+    return decode(McpAppReadResourceResult.serializer(), call("mcpApps.readResource", payload))
+  }
+
+  override suspend fun mcpAppUpdateModelContext(input: McpAppUpdateModelContextInput) {
+    val payload: JsonElement =
+      T3Json.encodeToJsonElement(McpAppUpdateModelContextInput.serializer(), input)
+    call("mcpApps.updateModelContext", payload)
   }
 
   override suspend fun dispatch(command: OrchestrationV2Command): Long {
@@ -844,12 +900,16 @@ public class WebSocketT3Client internal constructor(
     }
   }
 
-  /** A request for one of the server's signed asset URLs, on the socket's host, with the bearer. */
-  private suspend fun asset(relativeUrl: String): HttpRequest.Builder {
+  /** The server's HTTP origin, the socket's host under `http` or `https`, no trailing slash. */
+  private suspend fun assetBase(): String {
     val socket: URI = socketUri()
     val scheme: String = if (socket.scheme == "wss") "https" else "http"
-    val base: String = URI(scheme, null, socket.host, socket.port, null, null, null).toString()
-    val request: HttpRequest.Builder = HttpRequest.newBuilder(URI(base + relativeUrl))
+    return URI(scheme, null, socket.host, socket.port, null, null, null).toString()
+  }
+
+  /** A request for one of the server's signed asset URLs, on the socket's host, with the bearer. */
+  private suspend fun asset(relativeUrl: String): HttpRequest.Builder {
+    val request: HttpRequest.Builder = HttpRequest.newBuilder(URI(assetBase() + relativeUrl))
     credential()?.let { request.header("Authorization", "Bearer ${it.accessToken}") }
     return request
   }

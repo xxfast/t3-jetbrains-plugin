@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "McpAppCallToolInput",
+  "title": "McpAppCallToolInput",
+  "type": "object",
+  "properties": {
+    "threadId": {
+      "type": "string"
+    },
+    "itemId": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "arguments": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "threadId",
+    "itemId",
+    "name",
+    "arguments"
+  ],
+  "additionalProperties": true
+}

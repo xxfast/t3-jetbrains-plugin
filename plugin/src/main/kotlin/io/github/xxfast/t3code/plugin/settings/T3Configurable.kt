@@ -69,6 +69,15 @@ class T3Configurable : BoundConfigurable("T3 Code") {
           )
       }
       row {
+        // Upstream's "Render math" row, AppearanceSettingsPanel.tsx:338, on by default
+        checkBox("Render math")
+          .bindSelected(T3Settings.get()::mathRenderingEnabled)
+          .comment(
+            "Typeset LaTeX math in messages: math fences and \$\$ blocks. Inline \$x^2\$ " +
+              "stays as its source here.",
+          )
+      }
+      row {
         // Upstream's legacy plan mode row, SettingsPanels.tsx:734, off by default
         checkBox("Plan mode (legacy)")
           .bindSelected(T3Settings.get()::planModeEnabled)
