@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -35,7 +35,14 @@ public sealed interface ProjectMutation {
     val createWorkspaceRootIfMissing: Boolean? = null,
     val defaultModelSelection: ModelSelection? = null,
     val scripts: List<ProjectScript>? = null,
-  ) : ProjectMutation
+    val trackedFolders: List<ProjectMutation.ProjectCreate.TrackedFolder>? = null,
+  ) : ProjectMutation {
+    @Serializable
+    public data class TrackedFolder(
+      val path: String,
+      val name: String,
+    )
+  }
 
   @Serializable
   public data class ProjectUpdate(
@@ -50,9 +57,24 @@ public sealed interface ProjectMutation {
     val faviconPath: String? = null,
     val defaultThreadEnvMode: String? = null,
     val scripts: List<ProjectScript>? = null,
+    val trackedFolders: List<ProjectMutation.ProjectUpdate.TrackedFolder>? = null,
     val pinned: Boolean? = null,
     val archived: Boolean? = null,
-  ) : ProjectMutation
+    val trackFolders: List<ProjectMutation.ProjectUpdate.TrackFolder>? = null,
+    val untrackFolders: List<String>? = null,
+  ) : ProjectMutation {
+    @Serializable
+    public data class TrackedFolder(
+      val path: String,
+      val name: String,
+    )
+
+    @Serializable
+    public data class TrackFolder(
+      val path: String,
+      val name: String,
+    )
+  }
 
   @Serializable
   public data class ProjectDelete(

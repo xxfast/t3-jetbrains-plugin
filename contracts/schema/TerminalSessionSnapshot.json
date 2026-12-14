@@ -47,8 +47,30 @@
         }
       ]
     },
+    "supportsConditionalWrites": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "history": {
       "type": "string"
+    },
+    "historySequenceState": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 450558
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "exitCode": {
       "anyOf": [
@@ -93,6 +115,26 @@
         }
       ]
     },
+    "sessionGeneration": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "incremental": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "cols": {
       "anyOf": [
         {
@@ -111,6 +153,17 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 500
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1
         },
         {
           "type": "null"

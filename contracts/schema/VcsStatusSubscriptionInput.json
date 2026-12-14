@@ -16,6 +16,16 @@
           "type": "null"
         }
       ]
+    },
+    "omitWorkingTreeFiles": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [

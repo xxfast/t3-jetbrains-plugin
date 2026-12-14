@@ -98,6 +98,29 @@
         }
       ]
     },
+    "explicitQueue": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "steerWhenReadyRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "requestedAt": {
       "type": "string"
     },
@@ -142,6 +165,26 @@
       ]
     },
     "restartContinuationOfRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "manualContinuationOfRunId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usageLimitContinuationOfRunId": {
       "anyOf": [
         {
           "type": "string"
@@ -226,6 +269,36 @@
           "type": "null"
         }
       ]
+    },
+    "freshContext": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "outputSchema": {
+      "anyOf": [
+        {
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OrchestrationV2RunOutput"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -247,6 +320,18 @@
   ],
   "additionalProperties": true,
   "$defs": {
+    "EnvironmentSpeechModelLinkRequest": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": true
+    },
     "ModelSelection": {
       "type": "object",
       "properties": {
@@ -269,7 +354,26 @@
         "model": {},
         "options": {
           "anyOf": [
-            {},
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/ProviderOptionSelection"
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             {
               "type": "null"
             }
@@ -290,6 +394,12 @@
             "open",
             "stopped",
             "disposed"
+          ]
+        },
+        "reopenedAfterStop": {
+          "type": "boolean",
+          "enum": [
+            true
           ]
         },
         "nextGeneration": {
@@ -385,6 +495,20 @@
       ],
       "additionalProperties": true
     },
+    "OrchestrationV2RunOutput": {
+      "type": "object",
+      "properties": {
+        "value": {},
+        "submittedAt": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "submittedAt"
+      ],
+      "additionalProperties": true
+    },
     "OrchestrationV2ThreadLaunchWorkspaceStrategy": {
       "anyOf": [
         {
@@ -472,6 +596,21 @@
                   "type": "null"
                 }
               ]
+            },
+            "repositories": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EnvironmentSpeechModelLinkRequest"
+                  },
+                  "maxItems": 128,
+                  "description": "Tracked Git folders to give a worktree. Default: all, or none above 8."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -481,6 +620,29 @@
           "additionalProperties": true
         }
       ]
+    },
+    "ProviderOptionSelection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "additionalProperties": true
     }
   }
 }

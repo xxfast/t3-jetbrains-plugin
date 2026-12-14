@@ -1,6 +1,6 @@
 # io.github.xxfast.t3code.protocol.generated
 
-Generated from T3 Code v0.1.7 (`contracts/T3CODE_VERSION`) by `contracts/generate.ts`,
+Generated from T3 Code v0.1.16 (`contracts/T3CODE_VERSION`) by `contracts/generate.ts`,
 one file per upstream Effect schema plus `Common.kt` for the shared ones. Don't edit, the next
 run wipes this directory. See `contracts/README.md` to regenerate.
 

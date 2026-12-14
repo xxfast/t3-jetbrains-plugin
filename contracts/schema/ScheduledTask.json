@@ -32,6 +32,21 @@
         }
       ]
     },
+    "threadMode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "new_thread",
+            "continue",
+            "fresh_session"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "workspaceStrategy": {
       "$ref": "#/$defs/OrchestrationV2ThreadLaunchWorkspaceStrategy"
     },
@@ -122,6 +137,16 @@
       "minimum": 0,
       "maximum": 9007199254740991
     },
+    "gateScript": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "webhook": {
       "anyOf": [
         {
@@ -160,6 +185,18 @@
   ],
   "additionalProperties": true,
   "$defs": {
+    "EnvironmentSpeechModelLinkRequest": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "additionalProperties": true
+    },
     "ModelSelection": {
       "type": "object",
       "properties": {
@@ -182,7 +219,26 @@
         "model": {},
         "options": {
           "anyOf": [
-            {},
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/ProviderOptionSelection"
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             {
               "type": "null"
             }
@@ -281,6 +337,21 @@
                   "type": "null"
                 }
               ]
+            },
+            "repositories": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EnvironmentSpeechModelLinkRequest"
+                  },
+                  "maxItems": 128,
+                  "description": "Tracked Git folders to give a worktree. Default: all, or none above 8."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -290,6 +361,29 @@
           "additionalProperties": true
         }
       ]
+    },
+    "ProviderOptionSelection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "additionalProperties": true
     },
     "ScheduledTaskSchedule": {
       "anyOf": [
@@ -447,7 +541,7 @@
                     }
                   },
                   "additionalProperties": true,
-                  "description": "Replay and coalesce key templates. Window in seconds, default 120."
+                  "description": "Key templates such as {{body.id}}. Window in seconds, default 120."
                 },
                 {
                   "type": "null"

@@ -469,7 +469,8 @@ class Generator {
           warn(`${where}: ${why}`);
           return { kotlin: "List<JsonElement>", nullable: false, kind: "list", todos: [why] };
         }
-        const item: TypeRef = this.typeOf(schema.items, owner, singular(hint), `${where}[]`);
+        const item: TypeRef =
+          this.typeOf(forwardCompatible(schema.items), owner, singular(hint), `${where}[]`);
         return {
           kotlin: `List<${render(item)}>`,
           nullable: false,
@@ -559,6 +560,19 @@ class Generator {
     }
     return this.todo(where, "union of unrelated shapes", "JsonElement", isNullable);
   }
+}
+
+// Upstream's `ForwardCompatibleArray` (`baseSchemas.ts`) unions each element with an unknown one,
+// `[T, {}]`, and drops the elements that don't decode. Read the unknown member as null, so the
+// element is `T?` as it was when upstream exported that member as `null` (up to v0.1.7).
+function forwardCompatible(items: JsonObject): JsonObject {
+  const members: Json[] | undefined = unionMembers(items);
+  if (members === undefined) return items;
+  const flat: Json[] = flatten(members);
+  const isUnknown = (m: Json): boolean => isObject(m) && Object.keys(m).length === 0;
+  const known: Json[] = flat.filter((m) => !isUnknown(m) && !isNull(m));
+  if (known.length !== 1 || !flat.some(isUnknown)) return items;
+  return { anyOf: [known[0], { type: "null" }] };
 }
 
 function isBareRef(node: Json | undefined): node is JsonObject {

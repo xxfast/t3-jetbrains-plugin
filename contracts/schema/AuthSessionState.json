@@ -31,7 +31,8 @@
           "access:read",
           "access:write",
           "relay:read",
-          "relay:write"
+          "relay:write",
+          "relay:configure"
         ]
       }
     },
@@ -58,12 +59,11 @@
               "access:read",
               "access:write",
               "relay:read",
-              "relay:write"
+              "relay:write",
+              "relay:configure"
             ]
           },
-          {
-            "type": "null"
-          }
+          {}
         ]
       }
     },
@@ -74,6 +74,9 @@
         "bearer-access-token",
         "dpop-access-token"
       ]
+    },
+    "sessionId": {
+      "type": "string"
     },
     "expiresAt": {
       "type": "string"

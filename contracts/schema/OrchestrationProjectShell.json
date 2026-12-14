@@ -10,6 +10,16 @@
     "title": {
       "type": "string"
     },
+    "hasCustomTitle": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "workspaceRoot": {
       "type": "string"
     },
@@ -111,6 +121,20 @@
         "$ref": "#/$defs/ProjectScript"
       }
     },
+    "trackedFolders": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ProjectTrackedFolder"
+          },
+          "maxItems": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "pinnedAt": {
       "anyOf": [
         {
@@ -185,7 +209,26 @@
         "model": {},
         "options": {
           "anyOf": [
-            {},
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/ProviderOptionSelection"
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             {
               "type": "null"
             }
@@ -233,6 +276,16 @@
             }
           ]
         },
+        "stopOnSettle": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "async": {
           "anyOf": [
             {
@@ -270,6 +323,55 @@
         "command",
         "icon",
         "runOnWorktreeCreate"
+      ],
+      "additionalProperties": true
+    },
+    "ProjectTrackedFolder": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "discovered": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "name"
+      ],
+      "additionalProperties": true
+    },
+    "ProviderOptionSelection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
       ],
       "additionalProperties": true
     },

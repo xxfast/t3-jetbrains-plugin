@@ -12,8 +12,36 @@
     },
     "data": {
       "type": "string",
-      "minLength": 1,
       "maxLength": 65536
+    },
+    "bracketedPaste": {
+      "type": "string",
+      "enum": [
+        "start",
+        "continue",
+        "end",
+        "abort"
+      ]
+    },
+    "plainWrite": {
+      "type": "string",
+      "enum": [
+        "start",
+        "continue",
+        "end",
+        "abort"
+      ]
+    },
+    "binary": {
+      "type": "boolean"
+    },
+    "reply": {
+      "type": "boolean"
+    },
+    "expectedPid": {
+      "type": "integer",
+      "maximum": 9007199254740991,
+      "exclusiveMinimum": 0
     }
   },
   "required": [

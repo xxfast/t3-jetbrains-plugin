@@ -112,10 +112,17 @@ class BackgroundWorkLogicTest {
   @Test
   fun `a kind this build doesn't know reads as a background task`() {
     val unknown = PendingBackgroundTask.Unknown(
+      command = null,
+      itemId = null,
+      sourceThreadId = null,
       taskId = "t",
       description = null,
       parentTaskId = null,
+      nativeItemId = null,
+      runId = null,
       awaited = null,
+      needsUserAction = null,
+      needsUserActionAt = null,
       kind = "scheduled",
       raw = JsonObject(emptyMap()),
     )

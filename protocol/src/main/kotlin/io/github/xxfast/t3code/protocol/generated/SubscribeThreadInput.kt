@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -11,7 +11,11 @@ public data class SubscribeThreadInput(
   val requestCompletionMarker: Boolean? = null,
   val acceptBoundedSnapshot: Boolean? = null,
   val acceptDeferredWork: Boolean? = null,
+  val acceptDeferredTurns: Boolean? = null,
   val acceptCompactTurnItems: Boolean? = null,
   val acceptDedupedBodies: Boolean? = null,
   val acceptCompactIds: Boolean? = null,
+  val acceptTextDeltas: Boolean? = null,
+  val acceptCompactItemBodies: Boolean? = null,
+  val acceptPrunedOffWindowMessages: Boolean? = null,
 )

@@ -117,7 +117,9 @@ function prepareUpstream(dir: string, tag: string): void {
     console.log(`Cloning ${UPSTREAM_REPO} at ${tag} into ${dir}`);
     const clone: string[] =
       ["clone", "--quiet", "--depth", "1", "--branch", tag, UPSTREAM_REPO, dir];
-    execFileSync("git", ["-c", "advice.detachedHead=false", ...clone], { stdio: "inherit" });
+    // Upstream has paths past Windows' 260 characters at v0.1.16; checkout fails without this.
+    const config: string[] = ["-c", "advice.detachedHead=false", "-c", "core.longpaths=true"];
+    execFileSync("git", [...config, ...clone], { stdio: "inherit" });
     return;
   }
   const head = execFileSync("git", ["-C", dir, "rev-parse", "HEAD"]).toString().trim();

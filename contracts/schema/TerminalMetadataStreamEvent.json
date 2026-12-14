@@ -17,6 +17,16 @@
           "items": {
             "$ref": "#/$defs/TerminalSummary"
           }
+        },
+        "managerId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

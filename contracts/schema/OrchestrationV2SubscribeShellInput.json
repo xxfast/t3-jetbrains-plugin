@@ -9,6 +9,15 @@
       "minimum": 0,
       "maximum": 9007199254740991
     },
+    "httpSnapshotFallback": {
+      "type": "boolean",
+      "enum": [
+        true
+      ]
+    },
+    "knownProjectIdentities": {
+      "type": "string"
+    },
     "requestCompletionMarker": {
       "type": "boolean"
     },
@@ -16,6 +25,15 @@
       "type": "boolean"
     },
     "omitOlderSettled": {
+      "type": "boolean"
+    },
+    "compactShell": {
+      "type": "boolean"
+    },
+    "compactIds": {
+      "type": "boolean"
+    },
+    "acceptShellDeltas": {
       "type": "boolean"
     }
   },

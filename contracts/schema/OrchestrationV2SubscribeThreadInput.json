@@ -21,6 +21,9 @@
     "acceptDeferredWork": {
       "type": "boolean"
     },
+    "acceptDeferredTurns": {
+      "type": "boolean"
+    },
     "acceptCompactTurnItems": {
       "type": "boolean"
     },
@@ -28,6 +31,15 @@
       "type": "boolean"
     },
     "acceptCompactIds": {
+      "type": "boolean"
+    },
+    "acceptTextDeltas": {
+      "type": "boolean"
+    },
+    "acceptCompactItemBodies": {
+      "type": "boolean"
+    },
+    "acceptPrunedOffWindowMessages": {
       "type": "boolean"
     }
   },

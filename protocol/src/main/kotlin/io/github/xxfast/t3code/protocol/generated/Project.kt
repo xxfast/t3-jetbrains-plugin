@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -16,6 +16,7 @@ public data class Project(
   val defaultThreadEnvMode: String? = null,
   val autoPull: Boolean? = null,
   val scripts: List<ProjectScript>,
+  val trackedFolders: List<ProjectTrackedFolder>? = null,
   val pinnedAt: String? = null,
   val archivedAt: String? = null,
   val createdAt: String,

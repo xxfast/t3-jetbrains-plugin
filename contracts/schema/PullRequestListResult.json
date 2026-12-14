@@ -48,7 +48,7 @@
   ],
   "additionalProperties": true,
   "$defs": {
-    "PullRequestActor": {
+    "IssueActor": {
       "type": "object",
       "properties": {
         "isBot": {
@@ -92,7 +92,7 @@
       ],
       "additionalProperties": true
     },
-    "PullRequestLabel": {
+    "IssueLabel": {
       "type": "object",
       "properties": {
         "name": {
@@ -102,6 +102,23 @@
           "anyOf": [
             {
               "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "description": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             {
               "type": "null"
@@ -157,7 +174,7 @@
         "author": {
           "anyOf": [
             {
-              "$ref": "#/$defs/PullRequestActor"
+              "$ref": "#/$defs/IssueActor"
             },
             {
               "type": "null"
@@ -187,6 +204,16 @@
             "mergeable",
             "conflicting",
             "unknown"
+          ]
+        },
+        "rebaseRequired": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "additions": {
@@ -221,7 +248,7 @@
         "labels": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/PullRequestLabel"
+            "$ref": "#/$defs/IssueLabel"
           }
         },
         "reviewDecision": {
@@ -247,6 +274,20 @@
                 "passing",
                 "failing",
                 "pending"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "public",
+                "private"
               ]
             },
             {
@@ -290,6 +331,25 @@
         },
         "message": {
           "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "missing-tool",
+                "unauthenticated",
+                "forbidden",
+                "rate-limited",
+                "not-found",
+                "unreachable",
+                "invalid"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -333,9 +393,7 @@
                       "approve-workflows"
                     ]
                   },
-                  {
-                    "type": "null"
-                  }
+                  {}
                 ]
               }
             },
@@ -348,6 +406,19 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 9007199254740991
+        },
+        "projectIds": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "configured": {
           "type": "boolean"

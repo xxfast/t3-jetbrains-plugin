@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -33,14 +33,20 @@ public data class ServerProvider(
   val availability: String? = null,
   val unavailableReason: String? = null,
   val models: List<ServerProviderModel>,
+  val subProviders: List<ServerProviderSubProvider>? = null,
+  val modelsRetained: Boolean? = null,
+  val modelsIncomplete: Boolean? = null,
   val updateRequiredModels: List<ServerProviderUpdateRequiredModel> = emptyList(),
   val slashCommands: List<ServerProviderSlashCommand>? = null,
   val skills: List<ServerProviderSkill>? = null,
   val workspaceSnapshots: List<ServerProviderWorkspaceSnapshot> = emptyList(),
+  val workspaceRescannedAt: String? = null,
   val usageLimits: ServerProviderUsageLimits? = null,
   val versionAdvisory: ServerProviderVersionAdvisory? = null,
   val compatibilityAdvisory: ServerProviderCompatibilityAdvisory? = null,
   val updateState: ServerProviderUpdateState? = null,
+  val catalogDigest: String? = null,
+  val loadedCatalogDigest: String? = null,
 ) {
   @Serializable
   public data class Setup(

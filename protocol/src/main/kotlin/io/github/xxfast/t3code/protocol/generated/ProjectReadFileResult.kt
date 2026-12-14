@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -11,4 +11,5 @@ public data class ProjectReadFileResult(
   val byteLength: Long,
   val truncated: Boolean,
   val exists: Boolean? = null,
+  val readOnly: Boolean? = null,
 )

@@ -299,6 +299,16 @@
             }
           ]
         },
+        "openerTabId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "updatedAt": {
           "type": "string"
         }

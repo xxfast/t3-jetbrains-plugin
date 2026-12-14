@@ -8,7 +8,9 @@
       "type": "string"
     },
     "relativePath": {
-      "type": "string"
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096
     },
     "allowMissing": {
       "anyOf": [

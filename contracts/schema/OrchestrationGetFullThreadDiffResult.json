@@ -22,12 +22,42 @@
         },
         "diff": {
           "type": "string"
+        },
+        "repositories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ThreadTurnRepositoryDiff"
+          }
         }
       },
       "required": [
         "fromTurnCount",
         "toTurnCount",
         "threadId",
+        "diff"
+      ],
+      "additionalProperties": true
+    },
+    "ThreadTurnRepositoryDiff": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "repositoryPath": {
+          "type": "string"
+        },
+        "relativePath": {
+          "type": "string"
+        },
+        "diff": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "repositoryPath",
+        "relativePath",
         "diff"
       ],
       "additionalProperties": true

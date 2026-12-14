@@ -1,4 +1,4 @@
-// Generated from v0.1.7 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -15,6 +15,7 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -28,6 +29,7 @@ public sealed interface DomainEvent {
   public val driver: String?
   public val providerInstanceId: String?
   public val rawEventId: String?
+  public val cleanup: Boolean?
   public val occurredAt: String
   public val type: String
 
@@ -40,6 +42,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.created",
     val payload: AppThread,
@@ -54,6 +57,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     override val type: String,
     val payload: AppThread,
@@ -68,10 +72,26 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "thread.pull-request-link-updated",
     val payload: ThreadPullRequestLink,
+  ) : DomainEvent
+
+  @Serializable
+  public data class ThreadVisitRecorded(
+    override val id: String,
+    override val threadId: String,
+    override val runId: String? = null,
+    override val nodeId: String? = null,
+    override val driver: String? = null,
+    override val providerInstanceId: String? = null,
+    override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
+    override val occurredAt: String,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.visit-recorded",
+    val payload: ThreadVisit,
   ) : DomainEvent
 
   @Serializable
@@ -83,6 +103,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run.created",
     val payload: Run,
@@ -97,6 +118,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run.updated",
     val payload: Run,
@@ -111,10 +133,26 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "run.background-work-cancelled",
     val payload: RunBackgroundWorkCancelled,
+  ) : DomainEvent
+
+  @Serializable
+  public data class DomainEventRunOutputSubmitted(
+    override val id: String,
+    override val threadId: String,
+    override val runId: String? = null,
+    override val nodeId: String? = null,
+    override val driver: String? = null,
+    override val providerInstanceId: String? = null,
+    override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
+    override val occurredAt: String,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run.output-submitted",
+    val payload: RunOutputSubmitted,
   ) : DomainEvent
 
   @Serializable
@@ -126,6 +164,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run-attempt.created",
     val payload: RunAttempt,
@@ -140,6 +179,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "run-attempt.updated",
     val payload: RunAttempt,
@@ -154,6 +194,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "node.updated",
     val payload: ExecutionNode,
@@ -168,6 +209,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "subagent.updated",
     val payload: Subagent,
@@ -182,6 +224,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     override val type: String,
     val payload: ProviderSession,
@@ -196,6 +239,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "provider-session.detached",
@@ -211,6 +255,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "provider-thread.updated",
     val payload: ProviderThread,
@@ -225,6 +270,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "provider-turn.updated",
     val payload: ProviderTurn,
@@ -239,6 +285,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "runtime-request.updated",
     val payload: RuntimeRequest,
@@ -253,6 +300,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "message.updated",
     val payload: ConversationMessage,
@@ -267,6 +315,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "turn-item.updated",
     val payload: TurnItem,
@@ -281,6 +330,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "plan.updated",
     val payload: PlanArtifact,
@@ -295,6 +345,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "checkpoint-scope.created",
@@ -310,6 +361,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "checkpoint.captured",
     val payload: Checkpoint,
@@ -324,6 +376,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "checkpoint.rollback-requested",
@@ -339,6 +392,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "context-handoff.updated",
     val payload: ContextHandoff,
@@ -353,6 +407,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "context-transfer.created",
@@ -368,6 +423,7 @@ public sealed interface DomainEvent {
     override val driver: String? = null,
     override val providerInstanceId: String? = null,
     override val rawEventId: String? = null,
+    override val cleanup: Boolean? = null,
     override val occurredAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS)
     override val type: String = "context-transfer.updated",
@@ -384,6 +440,7 @@ public sealed interface DomainEvent {
     override val driver: String?,
     override val providerInstanceId: String?,
     override val rawEventId: String?,
+    override val cleanup: Boolean?,
     override val occurredAt: String,
     override val type: String,
     val raw: JsonObject,
@@ -409,10 +466,12 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       "thread.pin-reordered",
       "thread.active-reordered",
       "thread.tags-updated",
+      "thread.tool-overrides-updated",
       "thread.visited",
       "thread.marked-unread",
       "thread.metadata-updated",
       "thread.pull-request-synced",
+      "thread.issue-synced",
       "thread.runtime-mode-updated",
       "thread.interaction-mode-updated",
       "thread.model-selection-updated",
@@ -420,10 +479,12 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       "thread.guest-share-updated" ->
         DomainEvent.Thread.serializer()
       "thread.pull-request-link-updated" -> DomainEvent.ThreadPullRequestLinkUpdated.serializer()
+      "thread.visit-recorded" -> DomainEvent.ThreadVisitRecorded.serializer()
       "run.created" -> DomainEvent.RunCreated.serializer()
       "run.updated" -> DomainEvent.RunUpdated.serializer()
       "run.background-work-cancelled" ->
         DomainEvent.DomainEventRunBackgroundWorkCancelled.serializer()
+      "run.output-submitted" -> DomainEvent.DomainEventRunOutputSubmitted.serializer()
       "run-attempt.created" -> DomainEvent.RunAttemptCreated.serializer()
       "run-attempt.updated" -> DomainEvent.RunAttemptUpdated.serializer()
       "node.updated" -> DomainEvent.NodeUpdated.serializer()
@@ -464,10 +525,14 @@ public object DomainEventSerializer : KSerializer<DomainEvent> {
       is DomainEvent.Thread -> DomainEvent.Thread.serializer().serialize(encoder, value)
       is DomainEvent.ThreadPullRequestLinkUpdated ->
         DomainEvent.ThreadPullRequestLinkUpdated.serializer().serialize(encoder, value)
+      is DomainEvent.ThreadVisitRecorded ->
+        DomainEvent.ThreadVisitRecorded.serializer().serialize(encoder, value)
       is DomainEvent.RunCreated -> DomainEvent.RunCreated.serializer().serialize(encoder, value)
       is DomainEvent.RunUpdated -> DomainEvent.RunUpdated.serializer().serialize(encoder, value)
       is DomainEvent.DomainEventRunBackgroundWorkCancelled ->
         DomainEvent.DomainEventRunBackgroundWorkCancelled.serializer().serialize(encoder, value)
+      is DomainEvent.DomainEventRunOutputSubmitted ->
+        DomainEvent.DomainEventRunOutputSubmitted.serializer().serialize(encoder, value)
       is DomainEvent.RunAttemptCreated ->
         DomainEvent.RunAttemptCreated.serializer().serialize(encoder, value)
       is DomainEvent.RunAttemptUpdated ->
@@ -513,6 +578,7 @@ public object UnknownDomainEventSerializer : KSerializer<DomainEvent.Unknown> {
   override fun deserialize(decoder: Decoder): DomainEvent.Unknown {
     val raw: JsonObject = (decoder as JsonDecoder).decodeJsonElement().jsonObject
     fun string(key: String): String? = raw[key]?.jsonPrimitive?.contentOrNull
+    fun boolean(key: String): Boolean? = raw[key]?.jsonPrimitive?.booleanOrNull
     return DomainEvent.Unknown(
       id = string("id") ?: "",
       threadId = string("threadId") ?: "",
@@ -521,6 +587,7 @@ public object UnknownDomainEventSerializer : KSerializer<DomainEvent.Unknown> {
       driver = string("driver"),
       providerInstanceId = string("providerInstanceId"),
       rawEventId = string("rawEventId"),
+      cleanup = boolean("cleanup"),
       occurredAt = string("occurredAt") ?: "",
       type = string("type") ?: "unknown",
       raw = raw,

@@ -110,6 +110,23 @@
                 "type": "null"
               }
             ]
+          },
+          "incompletePlatforms": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ios",
+                    "android"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -451,6 +468,16 @@
         },
         "deviceId": {
           "type": "string"
+        },
+        "openedAs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "platform": {
           "type": "string",

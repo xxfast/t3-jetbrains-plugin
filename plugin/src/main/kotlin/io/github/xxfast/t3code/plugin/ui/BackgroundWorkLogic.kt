@@ -186,6 +186,8 @@ private fun nativeItemId(item: TurnItem): String? = when (item) {
   is TurnItem.LinkRequest -> item.nativeItemRef?.nativeId
   is TurnItem.TurnItemSubagent -> item.nativeItemRef?.nativeId
   is TurnItem.DynamicTool -> item.nativeItemRef?.nativeId
+  is TurnItem.FeedbackRequest -> item.nativeItemRef?.nativeId
+  is TurnItem.HandoffRequest -> item.nativeItemRef?.nativeId
   is TurnItem.Unknown -> (item.raw["nativeItemRef"] as? JsonObject)
     ?.get("nativeId")?.let { it as? JsonPrimitive }?.contentOrNull
 }
