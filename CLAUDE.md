@@ -28,7 +28,9 @@ Working an item:
 
 Don't relitigate these. Change them only if the user asks.
 
-- Plugin ID `io.github.xxfast.t3code`, Gradle group `io.github.xxfast`, Marketplace name "T3 Code".
+- Plugin ID `io.github.xxfast.t3code`, Gradle group `io.github.xxfast`, Marketplace name "T3 Code Client"
+  (2026-12-15: T3 Tools never answered about plain "T3 Code", which would read as the official
+  plugin next to two other T3 listings. Rename if they ever okay it, the ID stays).
 - Native Kotlin client, UI in Jewel (Compose for the IntelliJ Platform). Not a JCEF wrapper, except as an
   escape hatch for views not worth owning.
 - Two Gradle modules when the code lands: `:protocol` (plain Kotlin, no IDE dependency, `explicitApi()`)
