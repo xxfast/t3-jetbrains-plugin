@@ -67,15 +67,6 @@ Targets IntelliJ Platform 2025.3 and later, so IDEA, Android Studio, WebStorm, R
 holds up without an IDE. Run it with `./gradlew :cli:run --args="threads"`, more in
 [`cli/README.md`](cli/README.md).
 
-## Protocol
-
-`:protocol` publishes to Maven Central as `io.github.xxfast:t3code-protocol`, same version as the
-plugin, JDK 21 bytecode. Its POM declares no dependencies, they're `compileOnly` so the plugin
-picks where they come from. Bring your own `kotlin-stdlib`, `kotlinx-coroutines-core` and
-`kotlinx-serialization-json` (versions in `gradle/libs.versions.toml`), as
-[`:cli`](cli/build.gradle.kts) does. `generated/` is generated from upstream, see
-[`contracts/`](contracts/README.md).
-
 ## Roadmap
 
 Work items are [GitHub issues](https://github.com/xxfast/t3-jetbrains-plugin/issues).
