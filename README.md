@@ -1,4 +1,7 @@
-# T3 Code for JetBrains
+# T3 Code Client
+
+[![Version](https://img.shields.io/jetbrains/plugin/v/37361)](https://plugins.jetbrains.com/plugin/37361-t3-code-client)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/37361)](https://plugins.jetbrains.com/plugin/37361-t3-code-client)
 
 A native JetBrains plugin for [T3 Code](https://github.com/pingdotgg/t3code). Threads, tool calls and
 permission prompts in a tool window; files, diffs and terminals in the IDE you already have.
@@ -13,9 +16,10 @@ Unofficial. Built for my own use, published in case it's useful to others.
 
 ## Status
 
-0.2.0 is the current release. Built and tested on IntelliJ IDEA; its contracts match T3 Code
-0.1.16. Android Studio and Rider are checked by the plugin verifier on every build, and both were
-tried by hand for 0.2 (#66).
+0.2.0 is the current release, on the
+[Marketplace](https://plugins.jetbrains.com/plugin/37361-t3-code-client). Built and tested on
+IntelliJ IDEA; its contracts match T3 Code 0.1.16. Android Studio and Rider are checked by the
+plugin verifier on every build, and both were tried by hand for 0.2 (#66).
 Other IDEs on IntelliJ Platform 2025.3 and later share IDEA's platform build and should work;
 report it if one doesn't.
 What each release adds is in its [release notes](https://github.com/xxfast/t3-jetbrains-plugin/releases);
@@ -55,7 +59,7 @@ client is a supported shape, not a hack.
 
 | Module | What |
 | --- | --- |
-| `:protocol` | Plain Kotlin client for the T3 server. No IDE dependency. Reusable for a CLI or anything else, see [Protocol](#protocol). |
+| `:protocol` | Plain Kotlin client for the T3 server. No IDE dependency, not published on its own. |
 | `:plugin` | The JetBrains plugin. Jewel UI on top of `:protocol`. |
 | `:cli` | A tiny command-line client on `:protocol` alone, see [CLI](#cli). |
 | `contracts/` | Pinned upstream version and the schema generator. |
