@@ -23,13 +23,15 @@ what's next is in the [milestones](https://github.com/xxfast/t3-jetbrains-plugin
 
 ## Install
 
-1. Download the zip from [Releases](https://github.com/xxfast/t3-jetbrains-plugin/releases).
-2. Settings > Plugins > gear > Install Plugin from Disk, pick the zip.
-3. In T3's desktop app, Settings > Connections, make a pairing code or link. Paste it into the
+1. Settings > Plugins > Marketplace, search for
+   [T3 Code Client](https://plugins.jetbrains.com/plugin/37361-t3-code-client) and install it.
+   Or grab the zip from [Releases](https://github.com/xxfast/t3-jetbrains-plugin/releases) and
+   Settings > Plugins > gear > Install Plugin from Disk.
+2. In T3's desktop app, Settings > Connections, make a pairing code or link. Paste it into the
    banner in the T3 Sidebar tool window, or Settings > Tools > T3 Code > Pair.
-4. The server URL defaults to the desktop app's `http://127.0.0.1:3773`. Change it in
+3. The server URL defaults to the desktop app's `http://127.0.0.1:3773`. Change it in
    Settings > Tools > T3 Code for any other server.
-5. Paired before and a control is locked, the branch picker say? The plugin asked for fewer scopes
+4. Paired before and a control is locked, the branch picker say? The plugin asked for fewer scopes
    back then. Settings > Tools > T3 Code > Forget, then pair again.
 
 ## Why

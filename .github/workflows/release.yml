@@ -8,13 +8,14 @@ permissions:
   contents: write
 
 jobs:
-  # Builds, signs and attaches the zip to a GitHub release. Marketplace publish is manual for now.
+  # Builds, signs, publishes to the Marketplace and attaches the zip to a GitHub release.
   release:
     runs-on: ubuntu-latest
     env:
       CERTIFICATE_CHAIN: ${{ secrets.CERTIFICATE_CHAIN }}
       PRIVATE_KEY: ${{ secrets.PRIVATE_KEY }}
       PRIVATE_KEY_PASSWORD: ${{ secrets.PRIVATE_KEY_PASSWORD }}
+      PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}
     steps:
       - uses: actions/checkout@v4
 
@@ -26,11 +27,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # signPlugin skips itself, it doesn't fail, when the key is missing. Fail here instead.
-      - name: Check signing secrets
+      - name: Check secrets
         run: |
-          for name in CERTIFICATE_CHAIN PRIVATE_KEY PRIVATE_KEY_PASSWORD; do
+          for name in CERTIFICATE_CHAIN PRIVATE_KEY PRIVATE_KEY_PASSWORD PUBLISH_TOKEN; do
             if [ -z "${!name}" ]; then
-              echo "::error::Repository secret $name is not set, can't sign the plugin."
+              echo "::error::Repository secret $name is not set, can't sign or publish the plugin."
               exit 1
             fi
           done
@@ -38,9 +39,9 @@ jobs:
       - name: Build and sign
         run: ./gradlew :plugin:buildPlugin :plugin:signPlugin --console=plain
 
-      # Manual for now. When it isn't, add PUBLISH_TOKEN to env and uncomment.
-      # - name: Publish to Marketplace
-      #   run: ./gradlew :plugin:publishPlugin --console=plain
+      # Goes to moderation like the first upload did, then lives on the listing.
+      - name: Publish to Marketplace
+        run: ./gradlew :plugin:publishPlugin --console=plain
 
       - name: Create release
         env:
