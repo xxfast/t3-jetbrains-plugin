@@ -408,6 +408,12 @@ Hard-won, so recorded here rather than rediscovered.
   for. A class implementing the 2025.3 interface must declare that descriptor by hand, as a
   plain method (`ChatCodeHighlighter`), or it throws `AbstractMethodError` at runtime.
   `verifyPlugin` doesn't catch it; only running on a 2026.x IDE does (2026-10-27).
+- The other way round, 263 dropped `MarkdownBlockRendererExtension`'s deprecated default
+  `render(..., onTextClick)`. Kotlin's default `-jvm-default=enable` gives every implementing
+  class a bridge that `invokespecial`s an inherited interface default, so `ChatTableBlockRenderer`
+  and the chips' block renderer referenced a method 263 doesn't have and `verifyPlugin` failed
+  on IDEA and Rider 263 (2026-12-21). `:plugin` compiles with `jvmDefault = NO_COMPATIBILITY`,
+  which leaves those defaults to the interface.
 - A Search Everywhere-shaped chooser is `com.intellij.ide.actions.BigPopupUI` (public, what
   `SearchEverywhereUI` and `RunAnythingPopupUI` extend), shown with `createComponentPopupBuilder`
   and `showCenteredInCurrentWindow`. Learned on the model picker, 2026-10-21:

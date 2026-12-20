@@ -4,6 +4,7 @@ import org.jetbrains.intellij.platform.gradle.TestFrameworkType
 import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
 import org.jetbrains.intellij.platform.gradle.models.ProductRelease
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -50,6 +51,9 @@ kotlin {
   jvmToolchain(21)
   compilerOptions {
     jvmTarget = JvmTarget.JVM_21
+    // No bridges in our classes to Jewel's interface defaults: 263 drops some of them
+    // (`MarkdownBlockRendererExtension.render`), and a bridge to a missing one fails verifyPlugin.
+    jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
   }
 }
 
