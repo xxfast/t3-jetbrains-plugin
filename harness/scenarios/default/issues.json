@@ -1,0 +1,160 @@
+{
+  "threads": [
+    {
+      "id": "thr_01JC7Q1SSUESINGLE",
+      "projectId": "prj_01JB2K7Q9V3XKSTORE",
+      "title": "Demo: one linked issue",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JC7Q1SSUESINGLE"
+      },
+      "status": "completed",
+      "branch": "fix/downgrade-migrations",
+      "itemCount": 2,
+      "visibleItemCount": 2,
+      "hasActionableProposedPlan": false,
+      "createdAt": "2026-11-24T09:00:00.000Z",
+      "updatedAt": "2026-11-24T09:02:00.000Z",
+      "issues": [
+        {
+          "tracker": "github",
+          "host": "github.com",
+          "scope": "xxfast/KStore",
+          "key": "560",
+          "projectId": "prj_01JB2K7Q9V3XKSTORE",
+          "url": "https://github.com/xxfast/KStore/issues/560",
+          "source": "manual",
+          "linkedAt": "2026-11-24T09:00:00.000Z",
+          "displayKey": "#560",
+          "title": "Migrations drop fields an older schema doesn't know"
+        }
+      ]
+    },
+    {
+      "id": "thr_01JC7Q2SSUESMULTI",
+      "projectId": "prj_01JB2K7Q9V3XKSTORE",
+      "title": "Demo: linked issues across trackers",
+      "createdBy": "user",
+      "creationSource": "web",
+      "providerInstanceId": "codex",
+      "modelSelection": {
+        "instanceId": "codex",
+        "model": "gpt-5"
+      },
+      "runtimeMode": "approval-required",
+      "interactionMode": "default",
+      "lineage": {
+        "rootThreadId": "thr_01JC7Q2SSUESMULTI"
+      },
+      "status": "completed",
+      "branch": "storage-format-1.0",
+      "itemCount": 2,
+      "visibleItemCount": 2,
+      "hasActionableProposedPlan": false,
+      "createdAt": "2026-11-25T14:00:00.000Z",
+      "updatedAt": "2026-11-25T14:03:00.000Z",
+      "issues": [
+        {
+          "tracker": "github",
+          "host": "github.com",
+          "scope": "xxfast/KStore",
+          "key": "548",
+          "projectId": "prj_01JB2K7Q9V3XKSTORE",
+          "url": "https://github.com/xxfast/KStore/issues/548",
+          "source": "manual",
+          "linkedAt": "2026-11-25T14:00:00.000Z",
+          "displayKey": "#548",
+          "title": "Pick a storage format for 1.0 that older readers can skip over without losing the fields they don't know"
+        },
+        {
+          "tracker": "linear",
+          "host": "linear.app",
+          "scope": "KST",
+          "key": "KST-142",
+          "projectId": "prj_01JB2K7Q9V3XKSTORE",
+          "url": "https://linear.app/xxfast/issue/KST-142",
+          "source": "agent",
+          "linkedAt": "2026-11-25T14:02:00.000Z",
+          "displayKey": "KST-142",
+          "title": "Write the 1.0 migration guide"
+        },
+        {
+          "tracker": "jira",
+          "host": "xxfast.atlassian.net",
+          "scope": "KS",
+          "key": "KS-17",
+          "projectId": "prj_01JB2K7Q9V3XKSTORE",
+          "url": "https://xxfast.atlassian.net/browse/KS-17",
+          "source": "agent",
+          "linkedAt": "2026-11-25T14:03:00.000Z",
+          "displayKey": "KS-17",
+          "title": "Benchmark the new format on IndexedDB"
+        }
+      ]
+    }
+  ],
+  "items": {
+    "thr_01JC7Q1SSUESINGLE": [
+      {
+        "type": "user_message",
+        "id": "u1",
+        "messageId": "msg_u1",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "threadId": "thr_01JC7Q1SSUESINGLE",
+        "ordinal": 1,
+        "status": "completed",
+        "text": "Look into #560. Why does a downgrade lose fields?",
+        "updatedAt": "2026-11-24T09:00:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "a1",
+        "messageId": "msg_a1",
+        "streaming": false,
+        "threadId": "thr_01JC7Q1SSUESINGLE",
+        "ordinal": 2,
+        "status": "completed",
+        "text": "The older schema decodes with `ignoreUnknownKeys` and writes back what it decoded, so anything it didn't know is gone on the next save.",
+        "updatedAt": "2026-11-24T09:02:00.000Z"
+      }
+    ],
+    "thr_01JC7Q2SSUESMULTI": [
+      {
+        "type": "user_message",
+        "id": "u1",
+        "messageId": "msg_u1",
+        "createdBy": "user",
+        "creationSource": "web",
+        "inputIntent": "turn_start",
+        "attachments": [],
+        "threadId": "thr_01JC7Q2SSUESMULTI",
+        "ordinal": 1,
+        "status": "completed",
+        "text": "Plan the 1.0 storage format against #548, and link whatever else it needs.",
+        "updatedAt": "2026-11-25T14:00:00.000Z"
+      },
+      {
+        "type": "assistant_message",
+        "id": "a1",
+        "messageId": "msg_a1",
+        "streaming": false,
+        "threadId": "thr_01JC7Q2SSUESMULTI",
+        "ordinal": 2,
+        "status": "completed",
+        "text": "Linked KST-142 for the migration guide and KS-17 for the IndexedDB benchmark.",
+        "updatedAt": "2026-11-25T14:03:00.000Z"
+      }
+    ]
+  }
+}

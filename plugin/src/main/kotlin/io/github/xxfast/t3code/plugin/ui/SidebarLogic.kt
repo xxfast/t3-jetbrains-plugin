@@ -72,6 +72,11 @@ class RowDetails(
   val terminals: Map<String, List<String>> = emptyMap(),
   /** Opens a running terminal of a thread. Null hides the row's terminal button's action. */
   val openTerminal: ((threadId: String, terminalId: String) -> Unit)? = null,
+  /**
+   * Opens a thread's linked items, upstream's `openLinkedItems` behind the row's issue badge,
+   * after the row opened the thread. Null leaves the badge without an action.
+   */
+  val openLinkedItems: ((threadId: String) -> Unit)? = null,
 )
 
 /**

@@ -181,6 +181,7 @@ class SidebarToolWindowFactory : ToolWindowFactory, DumbAware {
           openTerminal = { threadId, terminalId ->
             performThreadAction(project, threadId, OPEN_TERMINAL_ACTION, terminalId)
           },
+          openLinkedItems = { threadId -> showThreadDetails(project, threadId) },
         )
       }
       val renaming: String? by renamer.renaming.collectAsState()

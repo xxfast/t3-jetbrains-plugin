@@ -1231,10 +1231,10 @@ private fun PinGlyph(threadId: String, unpin: ((String) -> Unit)?) {
 /**
  * Upstream's card row (`SidebarThreadRow`, variant "card", Sidebar.tsx:2258 onwards): three
  * lines in a 78px surface. Project icon and name with the status at the right, the title, then
- * the branch (worktree glyph first) with the pull request badge and the provider stack at the
- * right. A pin shows as a glyph that unpins. On hover the status gives way to the card's
- * actions (Sidebar.tsx:2385 to 2442), except "Woke", which stays to be dismissed. [lifted] while
- * it's dragged, when [dropVerb] says what dropping it does instead.
+ * the branch (worktree glyph first) with the pull request and issue badges and the provider
+ * stack at the right. A pin shows as a glyph that unpins. On hover the status gives way to the
+ * card's actions (Sidebar.tsx:2385 to 2442), except "Woke", which stays to be dismissed.
+ * [lifted] while it's dragged, when [dropVerb] says what dropping it does instead.
  */
 @Composable
 private fun InboxCard(
@@ -1355,6 +1355,7 @@ private fun InboxCard(
         }
         TerminalButton(thread, details, open)
         thread.pullRequestBadge()?.let { PullRequestBadgeView(it) }
+        RowIssueBadge(thread, details, open)
         ProviderStack(thread, providers)
       }
     }
@@ -1444,8 +1445,9 @@ private fun folderDotColor(dot: FolderDot): Color = when (dot) {
  * sidebar/SidebarThreadRow.tsx:1192 onwards): a 36px row with no project icon, its title lined
  * up with the folder's name. Folder rows have no status line, so the status takes the time
  * slot; on hover the slot gives way to Settle, next to "Woke", which stays to be dismissed.
- * Two-line rows add the card's branch, pull request and agent line under the title, and put
- * the agent on the title line when that line would be empty.
+ * Two-line rows add the card's branch, pull request, issue and agent line under the title, and
+ * put the agent on the title line when that line would be empty. One-line rows keep the
+ * terminal and issue badges on the title line, as upstream's do.
  */
 @Composable
 private fun FolderRow(
@@ -1476,8 +1478,8 @@ private fun FolderRow(
   }
   // `metaLineEmpty`: only the provider icon would remain, so the row drops the line
   val terminals: Boolean = details.terminals[thread.id].orEmpty().isNotEmpty()
-  val metaLine: Boolean =
-    multiline && (thread.branch != null || thread.pullRequestBadge() != null || terminals)
+  val linked: Boolean = thread.pullRequestBadge() != null || issueBadge(thread.issues) != null
+  val metaLine: Boolean = multiline && (thread.branch != null || linked || terminals)
   Selectable(
     selected = selected,
     onClick = open,
@@ -1512,6 +1514,7 @@ private fun FolderRow(
         if (multiline && !metaLine) ProviderStack(thread, providers)
         if (thread.pinned) PinGlyph(thread.id, actions.unpin)
         if (!multiline) TerminalButton(thread, details, open)
+        if (!multiline) RowIssueBadge(thread, details, open)
         val settle: ((String) -> Unit)? = actions.settle
         if (top == TopStatus.Woke) {
           val dismiss: ((String, String) -> Unit)? = actions.dismissWoke
@@ -1551,6 +1554,7 @@ private fun FolderRow(
           }
           TerminalButton(thread, details, open)
           thread.pullRequestBadge()?.let { PullRequestBadgeView(it) }
+          RowIssueBadge(thread, details, open)
           ProviderStack(thread, providers)
         }
       }
@@ -2260,6 +2264,22 @@ private fun TerminalButton(thread: Thread, details: RowDetails, onOpenThread: ()
       Glyph("terminal", teal().copy(alpha = teal().alpha * pulse), 14.dp)
     }
   }
+}
+
+/**
+ * The row's issue badge (`issueBadge`, sidebar/SidebarThreadRow.tsx:1333): nothing on a row
+ * with no issues. A click opens the thread, then its linked items in T3 Thread Details.
+ */
+@Composable
+private fun RowIssueBadge(thread: Thread, details: RowDetails, onOpenThread: () -> Unit) {
+  val openLinkedItems: ((String) -> Unit)? = details.openLinkedItems
+  val onClick: (() -> Unit)? = openLinkedItems?.let { openItems ->
+    {
+      onOpenThread()
+      openItems(thread.id)
+    }
+  }
+  ThreadLinkedIssueBadge(thread.issues, onClick)
 }
 
 /** Upstream's `text-teal-600 dark:text-teal-300/90`. */

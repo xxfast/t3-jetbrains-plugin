@@ -113,6 +113,9 @@ How it fits together:
   its `#` says pull requests aren't available; KStore has three scripts in `list.json`, one a
   worktree hook, so T3 Thread Details shows "Run tests", while Decompose-Router inherits the
   fixture server's `defaultProjectScripts` ("Lint") the way `resolveProjectScripts` has it),
+  `issues.json` with "Demo: one linked issue" (GitHub #560, the Sidebar badge reads `560`) and
+  "Demo: linked issues across trackers" (GitHub, Linear and Jira links, the badge reads `+3`
+  and T3 Thread Details folds them after the first),
   `servers.json` with two web servers for the running thread, one a terminal started and one
   the agent did, for T3 Thread Details' Servers (a stop removes the row until the next
   reload), `scheduled-tasks.json` with three scheduled tasks for T3 Sidebar's Scheduled tab

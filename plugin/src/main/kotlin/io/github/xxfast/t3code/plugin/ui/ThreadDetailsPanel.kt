@@ -101,6 +101,8 @@ class ThreadDetailsPanelState(
   val pullRequest: VcsStatusRemoteResult.Pr?,
   /** The thread's linked pull requests, which take the branch's one's place. */
   val pullRequests: ThreadPullRequestsState = ThreadPullRequestsState(),
+  /** The thread's linked issues, the shell's `issues`, under the pull requests. */
+  val issues: ThreadIssuesState = ThreadIssuesState(),
 ) {
   val hasPrimaryRemote: Boolean
     get() = vcs?.local?.hasPrimaryRemote ?: false
@@ -117,6 +119,7 @@ class ThreadDetailsPanelActions(
   val onOpenChanges: () -> Unit = {},
   val onOpenUrl: (url: String) -> Unit = {},
   val pullRequests: ThreadPullRequestActions = ThreadPullRequestActions(),
+  val issues: ThreadIssueActions = ThreadIssueActions(),
 )
 
 /**
@@ -174,9 +177,10 @@ fun WorkspaceSection(
 }
 
 /**
- * The Version Control section: the branch and its pull requests, then `GitActionsControl`'s git
- * quick action with its menu and Changes, each hidden on its own as upstream's `showActions` and
- * `showChanges` do. A rule on top when [separated].
+ * The Version Control section: the branch, its pull requests and the thread's issues (stacked
+ * as upstream's `BranchToolbarBranchSelector` does in panel mode), then `GitActionsControl`'s
+ * git quick action with its menu and Changes, each hidden on its own as upstream's
+ * `showActions` and `showChanges` do. A rule on top when [separated].
  */
 @Composable
 fun VersionControlSection(
@@ -190,6 +194,7 @@ fun VersionControlSection(
     if (show.branch) {
       BranchRow(state, actions)
       ThreadPullRequestRows(state.pullRequests, state.pullRequest, actions.pullRequests)
+      ThreadIssueRows(state.issues, actions.issues)
     }
     if (!show.git) return@ThreadDetailsSection
     if (visible[ThreadDetailsItem.GitActions]) {

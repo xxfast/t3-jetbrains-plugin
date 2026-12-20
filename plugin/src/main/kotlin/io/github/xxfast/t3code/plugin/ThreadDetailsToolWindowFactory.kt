@@ -64,6 +64,8 @@ import io.github.xxfast.t3code.plugin.ui.ThreadDetails
 import io.github.xxfast.t3code.plugin.ui.ThreadDetailsPanelActions
 import io.github.xxfast.t3code.plugin.ui.ThreadDetailsPanelState
 import io.github.xxfast.t3code.plugin.ui.ThreadDetailsVisibility
+import io.github.xxfast.t3code.plugin.ui.ThreadIssueActions
+import io.github.xxfast.t3code.plugin.ui.ThreadIssuesState
 import io.github.xxfast.t3code.plugin.ui.ThreadLineage
 import io.github.xxfast.t3code.plugin.ui.ThreadLineageActions
 import io.github.xxfast.t3code.plugin.ui.ThreadPullRequestActions
@@ -423,6 +425,8 @@ private fun rememberThreadDetailsPanel(
     mutableStateOf(emptyMap())
   }
   val checksAsked: MutableSet<ThreadPullRequestKey> = remember(threadId) { mutableSetOf() }
+  // `useThreadDetailsExpanded(threadRef, "issues")`, per thread while the tool window lives
+  var issuesExpanded: Boolean by remember(threadId) { mutableStateOf(false) }
   val links: List<ThreadPullRequestLink>? = row?.pullRequests
   val lines: List<PullRequestListLine> =
     remember(links) { pullRequestListLines(resolveThreadPullRequestChains(links.orEmpty())) }
@@ -492,6 +496,7 @@ private fun rememberThreadDetailsPanel(
         checks = checks,
         linkReason = operateBlockReason(connection),
       ),
+      issues = ThreadIssuesState(row.issues.orEmpty(), issuesExpanded),
     )
   }
 
@@ -539,6 +544,10 @@ private fun rememberThreadDetailsPanel(
       }
     },
     onOpenUrl = BrowserUtil::browse,
+    issues = ThreadIssueActions(
+      onOpen = { link -> BrowserUtil.browse(link.url) },
+      onToggleExpanded = { issuesExpanded = !issuesExpanded },
+    ),
     pullRequests = ThreadPullRequestActions(
       onOpen = { link -> BrowserUtil.browse(link.url) },
       onOpenDiff = { link ->
