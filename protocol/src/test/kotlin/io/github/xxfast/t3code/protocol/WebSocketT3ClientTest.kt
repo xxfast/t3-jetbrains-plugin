@@ -3,6 +3,7 @@ package io.github.xxfast.t3code.protocol
 import io.github.xxfast.t3code.protocol.generated.Command
 import io.github.xxfast.t3code.protocol.generated.DiscoveredLocalServerList
 import io.github.xxfast.t3code.protocol.generated.PreviewStopLocalServerInput
+import io.github.xxfast.t3code.protocol.generated.RunOutput
 import io.github.xxfast.t3code.protocol.generated.ScheduledTask
 import io.github.xxfast.t3code.protocol.generated.ScheduledTaskSchedule
 import io.github.xxfast.t3code.protocol.generated.SecretRequestAnswerInput
@@ -18,6 +19,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
@@ -30,6 +32,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class WebSocketT3ClientTest {
   private val http: FakeHttpServer = FakeHttpServer()
@@ -192,6 +195,20 @@ class WebSocketT3ClientTest {
 
     assertEquals(listOf(100L, 101L, 102L, 103L, 104L, 104L), views.map { it.sequence })
     assertEquals(views.first().items, views.last().items, "The second snapshot still applies")
+  }
+
+  @Test
+  fun threadFlowKeepsARunsOutputThroughLaterUpdates() = realTimeTest {
+    val client: WebSocketT3Client = client()
+    client.connect()
+    val views: List<ThreadView> = client.thread("thread-1").take(11).toList()
+
+    assertEquals(null, views[8].runs.single().output)
+    val submitted: RunOutput = assertNotNull(views[9].runs.single().output)
+    assertEquals("ship", submitted.value.jsonObject["verdict"]?.jsonPrimitive?.content)
+    val completed: Run = views[10].runs.single()
+    assertEquals("completed", completed.status)
+    assertEquals(submitted, completed.output, "An update without output keeps the submitted one")
   }
 
   @Test

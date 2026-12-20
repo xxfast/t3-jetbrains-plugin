@@ -72,6 +72,8 @@ keeps going.
   so a project, thread or run missing a required field still fails to decode.
 - Anything else (`Schema.Unknown`, objects with no declared fields, unions with no discriminator)
   becomes `JsonElement` with a `// TODO(contracts): <why>` comment, plus a warning on stderr.
+  Fields that are any JSON upstream (`Schema.Json`, a run's `outputSchema`) are listed in
+  `JSON_ON_PURPOSE` in `generate.ts` and get a plain comment instead.
 - A `$ref` to nothing, or a cycle it can't break with a class, fails the run with the path.
 
 ## Nightly

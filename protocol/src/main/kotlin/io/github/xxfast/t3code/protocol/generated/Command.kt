@@ -79,7 +79,7 @@ public sealed interface Command {
       val titleSeed: String? = null,
       val scheduledTaskId: String? = null,
       val senderThreadId: String? = null,
-      // TODO(contracts): object with no declared properties
+      // A JSON Schema object (`Record(String, Json)`) the run's output must match.
       val outputSchema: JsonObject? = null,
       val workspaceStrategy: ThreadLaunchWorkspaceStrategy? = null,
     )
@@ -442,7 +442,7 @@ public sealed interface Command {
     val linkedSender: LinkedSender? = null,
     val idleCompaction: String? = null,
     val freshContext: Boolean? = null,
-    // TODO(contracts): object with no declared properties
+    // A JSON Schema object (`Record(String, Json)`) the run's output must match.
     val outputSchema: JsonObject? = null,
     override val commandId: String,
     val threadId: String,

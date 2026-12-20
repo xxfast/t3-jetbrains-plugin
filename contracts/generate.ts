@@ -98,6 +98,8 @@ interface TypeRef {
   readonly nullable: boolean;
   readonly kind: "primitive" | "list" | "map" | "class" | "json";
   readonly todos: readonly string[];
+  /** Why a `json` type is JSON on purpose, written above the field instead of a TODO. */
+  readonly note?: string;
 }
 
 interface Field {
@@ -159,6 +161,21 @@ const PRIMITIVES: ReadonlySet<string> = new Set(["String", "Long", "Double", "Bo
 function primitive(kotlin: string, nullable = false): TypeRef {
   return { kotlin, nullable, kind: "primitive", todos: [] };
 }
+
+// Fields that are any JSON upstream, so JsonElement or JsonObject is the exact type, not a shape
+// the generator failed to read. Keyed by the path the warning would name.
+const JSON_ON_PURPOSE: ReadonlyMap<string, string> = new Map([
+  [
+    "OrchestrationV2RunOutput.value",
+    "Any JSON (`Schema.Json`), checked against the run's outputSchema.",
+  ],
+  ...[
+    "OrchestrationV2Run.outputSchema",
+    "OrchestrationV2Command[thread.create].initialMessage.outputSchema",
+    "OrchestrationV2Command[message.dispatch].outputSchema",
+  ].map((where): [string, string] =>
+    [where, "A JSON Schema object (`Record(String, Json)`) the run's output must match."]),
+]);
 
 function opaque(why: string, kotlin = "JsonElement", nullable = false): TypeRef {
   return { kotlin, nullable, kind: "json", todos: [why] };
@@ -532,6 +549,8 @@ class Generator {
   }
 
   todo(where: string, why: string, kotlin = "JsonElement", isNullable = false): TypeRef {
+    const note: string | undefined = JSON_ON_PURPOSE.get(where);
+    if (note !== undefined) return { kotlin, nullable: isNullable, kind: "json", todos: [], note };
     warn(`${where}: ${why}`);
     return opaque(why, kotlin, isNullable);
   }
@@ -833,6 +852,7 @@ function discriminatorDefault(decl: DataClass, field: Field): string | undefined
 function writeField(out: Writer, indent: number, decl: DataClass, field: Field): void {
   const isOverride: boolean = overrides(decl).has(field.json);
   for (const todo of field.type.todos) out.line(indent, `// TODO(contracts): ${todo}`);
+  if (field.type.note !== undefined) out.line(indent, `// ${field.type.note}`);
   if (field.type.kind === "json") out.use(field.type.kotlin);
   let type: string = render(field.type);
   let value = "";

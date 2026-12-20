@@ -1,0 +1,54 @@
+{
+  "_tag": "Chunk",
+  "requestId": "0",
+  "values": [
+    {
+      "kind": "event",
+      "sequence": 108,
+      "event": {
+        "id": "event-108",
+        "threadId": "thread-1",
+        "runId": "run-1",
+        "occurredAt": "2026-10-19T06:00:08.000Z",
+        "type": "run.output-submitted",
+        "payload": {
+          "runId": "run-1",
+          "output": {
+            "value": {
+              "verdict": "ship",
+              "score": 0.9
+            },
+            "submittedAt": "2026-10-19T06:00:08.000Z"
+          }
+        }
+      }
+    },
+    {
+      "kind": "event",
+      "sequence": 109,
+      "event": {
+        "id": "event-109",
+        "threadId": "thread-1",
+        "runId": "run-1",
+        "occurredAt": "2026-10-19T06:00:08.000Z",
+        "type": "run.updated",
+        "payload": {
+          "id": "run-1",
+          "threadId": "thread-1",
+          "ordinal": 1,
+          "status": "completed",
+          "userMessageId": "msg-1",
+          "providerInstanceId": "codex",
+          "modelSelection": {
+            "instanceId": "codex",
+            "model": "gpt-5"
+          },
+          "requestedAt": "2026-10-19T06:00:00.000Z",
+          "startedAt": "2026-10-19T06:00:00.500Z",
+          "completedAt": "2026-10-19T06:00:09.000Z",
+          "checkpointId": null
+        }
+      }
+    }
+  ]
+}

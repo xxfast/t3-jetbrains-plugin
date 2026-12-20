@@ -1595,7 +1595,7 @@ public data class RunBackgroundWorkCancelled(
 
 @Serializable
 public data class RunOutput(
-  // TODO(contracts): unconstrained upstream (Schema.Unknown or an opaque type)
+  // Any JSON (`Schema.Json`), checked against the run's outputSchema.
   val value: JsonElement,
   val submittedAt: String,
 )

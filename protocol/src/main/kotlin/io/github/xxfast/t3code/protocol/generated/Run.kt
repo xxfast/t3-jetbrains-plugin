@@ -36,7 +36,7 @@ public data class Run(
   val delegatedCompletion: DelegatedCompletionCohort? = null,
   val workspacePreparation: ThreadLaunchWorkspaceStrategy? = null,
   val freshContext: Boolean? = null,
-  // TODO(contracts): object with no declared properties
+  // A JSON Schema object (`Record(String, Json)`) the run's output must match.
   val outputSchema: JsonObject? = null,
   val output: RunOutput? = null,
 ) {

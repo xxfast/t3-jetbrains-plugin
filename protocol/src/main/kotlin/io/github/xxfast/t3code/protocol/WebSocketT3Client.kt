@@ -36,6 +36,7 @@ import io.github.xxfast.t3code.protocol.generated.PullRequestDiffResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestListInput
 import io.github.xxfast.t3code.protocol.generated.PullRequestListResult
 import io.github.xxfast.t3code.protocol.generated.PullRequestRef
+import io.github.xxfast.t3code.protocol.generated.RunOutputSubmitted
 import io.github.xxfast.t3code.protocol.generated.ScheduledTask
 import io.github.xxfast.t3code.protocol.generated.ScheduledTaskMutationResult
 import io.github.xxfast.t3code.protocol.generated.ScheduledTaskRunNowInput
@@ -816,8 +817,26 @@ public class WebSocketT3Client internal constructor(
       type == "plan.updated" -> decodeOrNull(PlanArtifactSerializer, payload)
         ?.let { plan -> view.copy(plans = view.plans.upsert(plan, PlanArtifact::id)) }
 
+      // Mirrors client-runtime/src/state/orchestrationV2Projection.ts: what the run returned is
+      // written by its own event, and an update without it must not take it away.
       type == "run.created" || type == "run.updated" -> decodeOrNull(Run.serializer(), payload)
-        ?.let { run -> view.copy(runs = view.runs.upsert(run, Run::id)) }
+        ?.let { run ->
+          val known: Run? = view.runs.find { it.id == run.id }
+          val kept: Run = if (run.output == null && known?.output != null) {
+            run.copy(output = known.output)
+          } else {
+            run
+          }
+          view.copy(runs = view.runs.upsert(kept, Run::id))
+        }
+
+      type == "run.output-submitted" -> decodeOrNull(RunOutputSubmitted.serializer(), payload)
+        ?.let { submitted ->
+          val runs: List<Run> = view.runs.map { run ->
+            if (run.id == submitted.runId) run.copy(output = submitted.output) else run
+          }
+          view.copy(runs = runs)
+        }
 
       // Mirrors client-runtime/src/state/orchestrationV2Projection.ts
       type == "runtime-request.updated" -> decodeOrNull(RuntimeRequest.serializer(), payload)

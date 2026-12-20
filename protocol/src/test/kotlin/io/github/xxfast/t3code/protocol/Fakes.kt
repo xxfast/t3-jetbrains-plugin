@@ -134,6 +134,7 @@ class FakeRpcServer : WebSocketServer(InetSocketAddress("127.0.0.1", 0)), AutoCl
           // A resubscription's snapshot, older than the events before it
           "thread-snapshot-chunk.json",
           "subagent-and-context-transfer-updated-event.json",
+          "run-output-submitted-event.json",
         )
 
         "terminal.attach", "terminal.observe" ->
