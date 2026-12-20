@@ -30,9 +30,15 @@ public data class SecretRequestAnswerInput(
     public val type: String
 
     @Serializable
-    public data class Save(
+    public data class SaveSecret(
       @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "save",
       val secret: String,
+    ) : SecretRequestAnswerInput.Answer
+
+    @Serializable
+    public data class SaveValues(
+      @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "save",
+      val values: Map<String, String>,
     ) : SecretRequestAnswerInput.Answer
 
     @Serializable
@@ -58,7 +64,10 @@ public data class SecretRequestAnswerInput(
 
       private fun select(element: JsonObject): DeserializationStrategy<Answer> =
         when (element["type"]?.jsonPrimitive?.contentOrNull) {
-          "save" -> Answer.Save.serializer()
+          "save" -> when {
+            "secret" in element -> Answer.SaveSecret.serializer()
+            else -> Answer.SaveValues.serializer()
+          }
           "decline" -> Answer.Decline.serializer()
           "reference" -> Answer.Reference.serializer()
           else -> Answer.Unknown.serializer()
@@ -76,7 +85,8 @@ public data class SecretRequestAnswerInput(
 
       override fun serialize(encoder: Encoder, value: Answer) {
         when (value) {
-          is Answer.Save -> Answer.Save.serializer().serialize(encoder, value)
+          is Answer.SaveSecret -> Answer.SaveSecret.serializer().serialize(encoder, value)
+          is Answer.SaveValues -> Answer.SaveValues.serializer().serialize(encoder, value)
           is Answer.Decline -> Answer.Decline.serializer().serialize(encoder, value)
           is Answer.Reference -> Answer.Reference.serializer().serialize(encoder, value)
           is Answer.Unknown -> Answer.Unknown.serializer().serialize(encoder, value)

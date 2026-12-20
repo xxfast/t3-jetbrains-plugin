@@ -26,6 +26,8 @@ class SecretRequestTest {
   )
   private val request: TurnItem.SecretRequest = scenario.items.getValue("secret-demo")
     .map { it.item }.filterIsInstance<TurnItem.SecretRequest>().first()
+  private val fields: TurnItem.SecretRequest = scenario.items.getValue("secret-demo")
+    .map { it.item }.filterIsInstance<TurnItem.SecretRequest>().first { it.fields != null }
 
   @Test
   fun `only local pending requests have a form`() {
@@ -46,13 +48,13 @@ class SecretRequestTest {
 
   @Test
   fun `save trims the value and decline never carries a secret`() {
-    assertNull(secretRequestAnswerInput(request, " \n "))
+    assertNull(secretRequestAnswerInput(request, mapOf("" to " \n ")))
     val save: SecretRequestAnswerInput = assertNotNull(
-      secretRequestAnswerInput(request, "  fixture-only-value \n"),
+      secretRequestAnswerInput(request, mapOf("" to "  fixture-only-value \n")),
     )
     assertEquals(request.threadId, save.threadId)
     assertEquals(request.id, save.turnItemId)
-    assertEquals("fixture-only-value", assertIs<SecretRequestAnswerInput.Answer.Save>(save.answer).secret)
+    assertEquals("fixture-only-value", assertIs<SecretRequestAnswerInput.Answer.SaveSecret>(save.answer).secret)
     val decline: SecretRequestAnswerInput = assertNotNull(secretRequestAnswerInput(request, null))
     assertIs<SecretRequestAnswerInput.Answer.Decline>(decline.answer)
     assertFalse(T3Json.encodeToString(SecretRequestAnswerInput.serializer(), decline)
@@ -63,7 +65,7 @@ class SecretRequestTest {
   fun `answer updates only status without persisting the value`() = runTest {
     val client = FixtureClient(directory, backgroundScope)
     client.threads.first { threads -> threads.any { it.id == request.threadId } }
-    client.answerSecretRequest(assertNotNull(secretRequestAnswerInput(request, "fixture-secret")))
+    client.answerSecretRequest(assertNotNull(secretRequestAnswerInput(request, mapOf("" to "fixture-secret"))))
     val view: ThreadView = client.thread(request.threadId).first()
     val answered: TurnItem.SecretRequest = view.items.filterIsInstance<TurnItem.SecretRequest>()
       .first { it.id == request.id }
@@ -79,7 +81,7 @@ class SecretRequestTest {
     client.threads.first { threads -> threads.any { it.id == request.threadId } }
     val retry: TurnItem.SecretRequest = request.copy(id = "secret-retry")
     val input: SecretRequestAnswerInput = assertNotNull(
-      secretRequestAnswerInput(retry, "fixture-retry-secret"),
+      secretRequestAnswerInput(retry, mapOf("" to "fixture-retry-secret")),
     )
     assertFailsWith<T3Exception> { client.answerSecretRequest(input) }
     val pending: ThreadView = client.thread(request.threadId).first()
@@ -91,4 +93,34 @@ class SecretRequestTest {
       .first { it.id == retry.id }.secretStatus)
   }
 
+  @Test
+  fun `a request with fields has an input per field and answers values`() {
+    val inputs: List<SecretRequestInput> = secretRequestInputs(fields)
+    assertEquals(listOf("email", "password"), inputs.map { it.key })
+    assertEquals(listOf(false, true), inputs.map { it.secret })
+    assertNull(secretRequestAnswerInput(fields, mapOf("email" to "me@example.com")))
+    val save: SecretRequestAnswerInput = assertNotNull(
+      secretRequestAnswerInput(fields, mapOf("email" to " me@example.com ", "password" to "pw")),
+    )
+    val values: SecretRequestAnswerInput.Answer.SaveValues = assertIs(save.answer)
+    assertEquals(mapOf("email" to "me@example.com", "password" to "pw"), values.values)
+    val json: String = T3Json.encodeToString(SecretRequestAnswerInput.serializer(), save)
+    assertFalse(json.contains("\"secret\""))
+    assertIs<SecretRequestAnswerInput.Answer.SaveValues>(
+      T3Json.decodeFromString(SecretRequestAnswerInput.serializer(), json).answer,
+    )
+  }
+
+  @Test
+  fun `privacy note follows delivery`() {
+    assertEquals("Stored securely, never shown to the agent", secretRequestPrivacyNote(request))
+    assertEquals(
+      "Kept out of chat, in private files this agent's commands can read for 24 hours",
+      secretRequestPrivacyNote(fields),
+    )
+    assertEquals(
+      "Kept out of chat, in a private file this agent's commands can read for 24 hours",
+      secretRequestPrivacyNote(request.copy(delivery = "file")),
+    )
+  }
 }

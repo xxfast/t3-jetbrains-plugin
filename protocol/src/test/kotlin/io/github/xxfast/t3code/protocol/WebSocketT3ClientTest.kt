@@ -61,7 +61,7 @@ class WebSocketT3ClientTest {
     client.connection.first { it is ConnectionState.Connected }
     client.answerSecretRequest(SecretRequestAnswerInput(
       threadId = "thread-1", turnItemId = "secret-1",
-      answer = SecretRequestAnswerInput.Answer.Save(secret = "test-only-value"),
+      answer = SecretRequestAnswerInput.Answer.SaveSecret(secret = "test-only-value"),
     ))
     client.answerSecretRequest(SecretRequestAnswerInput(
       threadId = "thread-1", turnItemId = "secret-2",
@@ -86,7 +86,7 @@ class WebSocketT3ClientTest {
     val error: T3Exception = assertFailsWith<T3Exception> {
       client.answerSecretRequest(SecretRequestAnswerInput(
         threadId = "thread-1", turnItemId = "fail",
-        answer = SecretRequestAnswerInput.Answer.Save(secret = "must-never-appear"),
+        answer = SecretRequestAnswerInput.Answer.SaveSecret(secret = "must-never-appear"),
       ))
     }
     assertEquals("Could not answer the request. Try again.", error.message)

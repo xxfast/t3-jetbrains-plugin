@@ -127,7 +127,16 @@ interface UnionDecl extends Scope {
   readonly kind: "union";
   readonly discriminator: string;
   /** [absent] marks the one branch an object without the discriminator key decodes as. */
-  readonly branches: Array<{ values: string[]; target: DataClass; absent: boolean }>;
+  /**
+   * [requires] is set when several branches share their values: the required key only this
+   * branch has, which picks it among them.
+   */
+  readonly branches: Array<{
+    values: string[];
+    target: DataClass;
+    absent: boolean;
+    requires?: string;
+  }>;
   readonly topLevel: boolean;
 }
 
@@ -357,8 +366,11 @@ class Generator {
       topLevel,
     };
     register?.(decl);
+    const sharing: Map<Json, string> = distinctKeys(
+      members.map((m) => this.deref(m) as JsonObject), members, discriminator);
     for (const member of members) {
       const values: string[] = literalValues(this.deref(member), discriminator)!;
+      const requires: string | undefined = sharing.get(member);
       let target: DataClass;
       if (isBareRef(member) && this.defs.has(refName(member)) &&
         this.isObjectLike(this.defs.get(refName(member))!)) {
@@ -366,13 +378,14 @@ class Generator {
         if (top.kind !== "data") fail(`${where}: branch ${refName(member)} is not an object`);
         target = top;
       } else {
-        const branchName: string = this.nestedName(decl, branchNameFor(values));
+        const wanted: string = branchNameFor(values) + (requires ? pascal(requires) : "");
+        const branchName: string = this.nestedName(decl, wanted);
         target = this.dataClass(this.deref(member) as JsonObject, decl.path, branchName,
           `${where}[${values.join("|")}]`);
         decl.nested.push(target);
       }
       if (!target.supers.includes(decl)) target.supers.push(decl);
-      decl.branches.push({ values, target, absent: member === absent });
+      decl.branches.push({ values, target, absent: member === absent, requires });
     }
     return decl;
   }
@@ -408,7 +421,17 @@ class Generator {
           ok = index === resolved.length - 1 && isObject((member.properties as JsonObject)?.[key]);
           return;
         }
-        if (values.every((v) => seen.has(v))) return;
+        if (values.every((v) => seen.has(v))) {
+          // A member repeating values is a catch-all, unless it and the one before it each
+          // require a key the other doesn't (`save` with `secret`, `save` with `values`).
+          const earlier: JsonObject[] = resolved.slice(0, index)
+            .filter((m, i) => kept.includes(members[i]) &&
+              sameValues(literalValues(m, key), values));
+          if (earlier.length > 0 && earlier.every((m) => distinctFrom(member, m, key))) {
+            kept.push(members[index]);
+          }
+          return;
+        }
         if (values.some((v) => seen.has(v))) {
           ok = false;
           return;
@@ -670,6 +693,41 @@ function literalValues(member: Json, key: string): string[] | undefined {
   if (!isObject(property) || !Array.isArray(property.enum)) return undefined;
   if (!property.enum.every((v) => typeof v === "string")) return undefined;
   return property.enum as string[];
+}
+
+function sameValues(a: string[] | undefined, b: string[]): boolean {
+  return a !== undefined && a.length === b.length && a.every((v) => b.includes(v));
+}
+
+function requiredKeys(member: JsonObject, discriminator: string): string[] {
+  const required: Json[] = Array.isArray(member.required) ? member.required : [];
+  return required.filter((k): k is string => typeof k === "string" && k !== discriminator);
+}
+
+/** Each requires a key the other doesn't. */
+function distinctFrom(a: JsonObject, b: JsonObject, discriminator: string): boolean {
+  const [ka, kb] = [requiredKeys(a, discriminator), requiredKeys(b, discriminator)];
+  return ka.some((k) => !kb.includes(k)) && kb.some((k) => !ka.includes(k));
+}
+
+/** For members that share their discriminator values, the first required key only it has. */
+function distinctKeys(
+  resolved: JsonObject[],
+  members: Json[],
+  discriminator: string,
+): Map<Json, string> {
+  const out = new Map<Json, string>();
+  resolved.forEach((member, index) => {
+    const values: string[] = literalValues(member, discriminator) ?? [];
+    const others: JsonObject[] = resolved.filter((m, i) =>
+      i !== index && sameValues(literalValues(m, discriminator), values));
+    if (others.length === 0) return;
+    const taken: Set<string> = new Set(others.flatMap((m) => requiredKeys(m, discriminator)));
+    const own: string | undefined =
+      requiredKeys(member, discriminator).find((k) => !taken.has(k));
+    if (own !== undefined) out.set(members[index], own);
+  });
+  return out;
 }
 
 function branchNameFor(values: string[]): string {
@@ -955,7 +1013,28 @@ function writeSerializers(
   ]);
   const key: string = JSON.stringify(union.discriminator);
   out.line(indent + 2, `when (element[${key}]?.jsonPrimitive?.contentOrNull) {`);
+  const emitted = new Set<string>();
   for (const branch of union.branches) {
+    if (branch.requires !== undefined) {
+      const group = union.branches.filter((b) => sameValues(b.values, branch.values));
+      const groupKey: string = branch.values.join("|");
+      if (emitted.has(groupKey)) continue;
+      emitted.add(groupKey);
+      const condition: string = branch.values.map((v) => JSON.stringify(v)).join(", ");
+      out.line(indent + 3, `${condition} -> when {`);
+      for (const member of group) {
+        const target = `${local(union, member.target.path)}.serializer()`;
+        const test: string = member === group.at(-1)
+          ? "else"
+          : `${JSON.stringify(member.requires)} in element`;
+        out.pick(indent + 4, [
+          [[0, `${test} -> ${target}`]],
+          [[0, `${test} ->`], [1, target]],
+        ]);
+      }
+      out.line(indent + 3, "}");
+      continue;
+    }
     const condition: string = [
       ...branch.values.map((v) => JSON.stringify(v)),
       ...(branch.absent ? ["null"] : []),

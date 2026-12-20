@@ -4,6 +4,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.BasicSecureTextField
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.TextObfuscationMode
 import androidx.compose.foundation.text.input.clearText
@@ -72,18 +74,22 @@ private fun PendingSecretRequestForm(
   var error: String? by remember(item.id) { mutableStateOf(null) }
   var answered: Boolean by remember(item.id) { mutableStateOf(false) }
   val inFlight = remember(item.id) { AtomicBoolean(false) }
-  // Don't use rememberTextFieldState: its saver would retain this across restoration.
-  val field: TextFieldState = remember(item.id) { TextFieldState() }
-  val hasValue: Boolean = field.text.any { !it.isWhitespace() }
-  DisposableEffect(field) {
-    onDispose { field.clearText() }
+  val inputs: List<SecretRequestInput> = remember(item) { secretRequestInputs(item) }
+  val multiple: Boolean = item.fields != null
+  // Don't use rememberTextFieldState: its saver would retain these across restoration.
+  val fields: List<TextFieldState> = remember(item.id, inputs) { inputs.map { TextFieldState() } }
+  DisposableEffect(fields) {
+    onDispose { fields.forEach(TextFieldState::clearText) }
   }
+  fun values(): Map<String, String> =
+    inputs.zip(fields).associate { (input, field) -> input.key to field.text.toString() }
+  val canSave: Boolean = fields.all { field -> field.text.any { !it.isWhitespace() } }
   val enabled: Boolean = disabledReason == null && onAnswer != null && !busy && !answered
 
   fun send(decline: Boolean) {
     if (!enabled || !inFlight.compareAndSet(false, true)) return
     val input: SecretRequestAnswerInput? =
-      secretRequestAnswerInput(item, if (decline) null else field.text.toString())
+      secretRequestAnswerInput(item, if (decline) null else values())
     if (input == null) {
       inFlight.set(false)
       return
@@ -93,7 +99,7 @@ private fun PendingSecretRequestForm(
     scope.launch {
       try {
         onAnswer?.invoke(input)
-        field.clearText()
+        fields.forEach(TextFieldState::clearText)
         answered = true
       } catch (_: CancellationException) {
         throw CancellationException("Secret request interrupted")
@@ -115,31 +121,26 @@ private fun PendingSecretRequestForm(
   ) {
     Text(item.label, fontWeight = FontWeight.Medium)
     if (item.reason.isNotBlank()) Text(item.reason, color = muted())
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Box(
-        modifier = Modifier.weight(1f).height(30.dp)
-          .border(1.dp, JewelTheme.globalColors.borders.normal, RoundedCornerShape(4.dp))
-          .padding(horizontal = 8.dp),
-        contentAlignment = Alignment.CenterStart,
-      ) {
-        if (field.text.isEmpty()) Text(item.placeholder ?: "Paste the secret", color = muted())
-        BasicSecureTextField(
-          state = field,
-          enabled = enabled,
-          textObfuscationMode = TextObfuscationMode.Hidden,
-          textStyle = JewelTheme.defaultTextStyle,
-          cursorBrush = SolidColor(JewelTheme.globalColors.text.normal),
-          modifier = Modifier.fillMaxSize().padding(vertical = 5.dp)
-            .onPreviewKeyEvent { event ->
-              if (event.type == KeyEventType.KeyDown &&
-                event.key in listOf(Key.Enter, Key.NumPadEnter)) {
-                send(decline = false)
-                true
-              } else false
-            },
-        )
+    // A single input is labelled by the card title, several each by their own.
+    if (multiple) {
+      inputs.zip(fields).forEach { (input, field) ->
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Text(input.label, color = muted())
+          SecretRequestField(input, field, enabled, Modifier.fillMaxWidth()) {
+            send(decline = false)
+          }
+        }
       }
-      DefaultButton(onClick = { send(decline = false) }, enabled = enabled && hasValue) {
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+      if (!multiple) {
+        SecretRequestField(inputs.single(), fields.single(), enabled, Modifier.weight(1f)) {
+          send(decline = false)
+        }
+      } else {
+        Box(Modifier.weight(1f))
+      }
+      DefaultButton(onClick = { send(decline = false) }, enabled = enabled && canSave) {
         Text(if (busy) "Submitting..." else "Save securely")
       }
     }
@@ -148,8 +149,54 @@ private fun PendingSecretRequestForm(
     if (onAnswer == null) Text("Secret requests aren't available", color = muted())
     if (answered) Text("Answer sent. Waiting for the request to update.", color = muted())
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-      Text(SECRET_REQUEST_PRIVACY_NOTE, modifier = Modifier.weight(1f), color = muted())
+      Text(secretRequestPrivacyNote(item), modifier = Modifier.weight(1f), color = muted())
       OutlinedButton(onClick = { send(decline = true) }, enabled = enabled) { Text("Decline") }
+    }
+  }
+}
+
+/** `SecretRequestField`, SecretRequestCard.tsx: masked unless the field says `secret: false`. */
+@Composable
+private fun SecretRequestField(
+  input: SecretRequestInput,
+  state: TextFieldState,
+  enabled: Boolean,
+  modifier: Modifier,
+  onSubmit: () -> Unit,
+) {
+  Box(
+    modifier = modifier.height(30.dp)
+      .border(1.dp, JewelTheme.globalColors.borders.normal, RoundedCornerShape(4.dp))
+      .padding(horizontal = 8.dp),
+    contentAlignment = Alignment.CenterStart,
+  ) {
+    if (state.text.isEmpty()) Text(input.placeholder, color = muted())
+    val fieldModifier: Modifier = Modifier.fillMaxSize().padding(vertical = 5.dp)
+      .onPreviewKeyEvent { event ->
+        if (event.type == KeyEventType.KeyDown &&
+          event.key in listOf(Key.Enter, Key.NumPadEnter)) {
+          onSubmit()
+          true
+        } else false
+      }
+    if (input.secret) {
+      BasicSecureTextField(
+        state = state,
+        enabled = enabled,
+        textObfuscationMode = TextObfuscationMode.Hidden,
+        textStyle = JewelTheme.defaultTextStyle,
+        cursorBrush = SolidColor(JewelTheme.globalColors.text.normal),
+        modifier = fieldModifier,
+      )
+    } else {
+      BasicTextField(
+        state = state,
+        enabled = enabled,
+        lineLimits = TextFieldLineLimits.SingleLine,
+        textStyle = JewelTheme.defaultTextStyle,
+        cursorBrush = SolidColor(JewelTheme.globalColors.text.normal),
+        modifier = fieldModifier,
+      )
     }
   }
 }

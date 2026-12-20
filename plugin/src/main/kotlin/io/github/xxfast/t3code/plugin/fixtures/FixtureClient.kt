@@ -322,7 +322,8 @@ class FixtureClient(
         ?: throw T3Exception.Transport("Could not answer the request. Try again.")
       check(item.secretStatus == "pending")
       val status: String = when (input.answer) {
-        is SecretRequestAnswerInput.Answer.Save -> "saved"
+        is SecretRequestAnswerInput.Answer.SaveSecret,
+        is SecretRequestAnswerInput.Answer.SaveValues -> "saved"
         is SecretRequestAnswerInput.Answer.Decline ->
           "declined"
         else -> throw T3Exception.Transport("Could not answer the request. Try again.")
