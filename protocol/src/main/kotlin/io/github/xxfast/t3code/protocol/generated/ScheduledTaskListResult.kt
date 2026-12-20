@@ -6,6 +6,6 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 public data class ScheduledTaskListResult(
-  val tasks: List<ScheduledTask?>,
+  val tasks: ForwardCompatibleList<ScheduledTask>,
   val timeZone: String? = null,
 )

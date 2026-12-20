@@ -37,7 +37,7 @@ class ModelPickerLogicTest {
     val empty: ServerProvider = provider(supportedRuntimeModes = emptyList())
     assertEquals(RUNTIME_MODES, compatibleRuntimeModeOptions(empty))
     val limited: ServerProvider =
-      provider(supportedRuntimeModes = listOf("full-access", null, "approval-required"))
+      provider(supportedRuntimeModes = listOf("full-access", "approval-required"))
     assertEquals(
       listOf("approval-required", "full-access"),
       compatibleRuntimeModeOptions(limited).map { it.mode },
@@ -324,7 +324,7 @@ private fun provider(
   driver: String = instanceId,
   displayName: String? = null,
   toggle: Boolean? = null,
-  supportedRuntimeModes: List<String?>? = null,
+  supportedRuntimeModes: List<String>? = null,
   enabled: Boolean = true,
   status: String = "ready",
   models: List<ServerProviderModel> = emptyList(),

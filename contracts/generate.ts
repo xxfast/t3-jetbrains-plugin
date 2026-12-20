@@ -469,10 +469,13 @@ class Generator {
           warn(`${where}: ${why}`);
           return { kotlin: "List<JsonElement>", nullable: false, kind: "list", todos: [why] };
         }
+        const known: Json | undefined = forwardCompatible(schema.items);
         const item: TypeRef =
-          this.typeOf(forwardCompatible(schema.items), owner, singular(hint), `${where}[]`);
+          this.typeOf(known ?? schema.items, owner, singular(hint), `${where}[]`);
         return {
-          kotlin: `List<${render(item)}>`,
+          kotlin: known !== undefined
+            ? `${FORWARD_COMPATIBLE_LIST}<${item.kotlin}>`
+            : `List<${render(item)}>`,
           nullable: false,
           kind: "list",
           todos: item.todos,
@@ -563,16 +566,68 @@ class Generator {
 }
 
 // Upstream's `ForwardCompatibleArray` (`baseSchemas.ts`) unions each element with an unknown one,
-// `[T, {}]`, and drops the elements that don't decode. Read the unknown member as null, so the
-// element is `T?` as it was when upstream exported that member as `null` (up to v0.1.7).
-function forwardCompatible(items: JsonObject): JsonObject {
+// `[T, {}]` (`[T, null]` up to v0.1.7), and drops the elements that don't decode. Answers `T` for
+// such items, which the list then decodes through `ForwardCompatibleListSerializer`.
+function forwardCompatible(items: JsonObject): Json | undefined {
   const members: Json[] | undefined = unionMembers(items);
-  if (members === undefined) return items;
+  if (members === undefined) return undefined;
   const flat: Json[] = flatten(members);
   const isUnknown = (m: Json): boolean => isObject(m) && Object.keys(m).length === 0;
   const known: Json[] = flat.filter((m) => !isUnknown(m) && !isNull(m));
-  if (known.length !== 1 || !flat.some(isUnknown)) return items;
-  return { anyOf: [known[0], { type: "null" }] };
+  if (known.length !== 1 || !flat.some(isUnknown)) return undefined;
+  return known[0];
+}
+
+const FORWARD_COMPATIBLE_LIST = "ForwardCompatibleList";
+
+function forwardCompatibleListFile(tag: string): string {
+  return `// Generated from ${tag} by contracts/generate.ts, do not edit.
+
+package ${PACKAGE}
+
+import kotlinx.serialization.KSerializer
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
+import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonArray
+
+/**
+ * Upstream's \`ForwardCompatibleArray\` (\`baseSchemas.ts\`): an element that doesn't decode, a
+ * shape this build doesn't know, is dropped instead of failing the whole payload.
+ */
+public typealias ${FORWARD_COMPATIBLE_LIST}<T> =
+  @Serializable(with = ForwardCompatibleListSerializer::class) List<T>
+
+public class ForwardCompatibleListSerializer<T>(
+  private val element: KSerializer<T>,
+) : KSerializer<List<T>> {
+  private val list: KSerializer<List<T>> = ListSerializer(element)
+
+  override val descriptor: SerialDescriptor = list.descriptor
+
+  override fun deserialize(decoder: Decoder): List<T> {
+    val input: JsonDecoder = decoder as JsonDecoder
+    val items: List<JsonElement> = input.decodeJsonElement().jsonArray
+    return items.mapNotNull { item ->
+      // Not only SerializationException: a string read from an object throws
+      // IndexOutOfBoundsException from kotlinx's tree decoder.
+      try {
+        input.json.decodeFromJsonElement(element, item)
+      } catch (_: RuntimeException) {
+        null
+      }
+    }
+  }
+
+  override fun serialize(encoder: Encoder, value: List<T>) {
+    list.serialize(encoder, value)
+  }
+}
+`;
 }
 
 function isBareRef(node: Json | undefined): node is JsonObject {
@@ -1104,6 +1159,8 @@ function main(): void {
     todos += countTodos(sharedDecls);
     written.push("Common.kt");
   }
+  writeFileSync(join(outDir, `${FORWARD_COMPATIBLE_LIST}.kt`), forwardCompatibleListFile(tag));
+  written.push(`${FORWARD_COMPATIBLE_LIST}.kt`);
   // Kotlin has no package-info, so the package's doc is a README the wipe above can't lose
   writeFileSync(join(outDir, "README.md"), [
     "# io.github.xxfast.t3code.protocol.generated",

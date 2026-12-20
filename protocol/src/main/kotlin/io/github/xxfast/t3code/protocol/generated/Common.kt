@@ -2725,10 +2725,10 @@ public data class ProviderOptionSelection(
 public data class PullRequestCapabilities(
   val diff: Boolean,
   val comment: Boolean,
-  val actions: List<String?>,
-  val mergeMethods: List<String?>,
+  val actions: ForwardCompatibleList<String>,
+  val mergeMethods: ForwardCompatibleList<String>,
   val deleteBranch: Boolean? = null,
-  val updateMethods: List<String?>? = null,
+  val updateMethods: ForwardCompatibleList<String>? = null,
   val search: Boolean,
   val reactions: Boolean? = null,
   val viewedFiles: String? = null,
@@ -2740,7 +2740,7 @@ public data class PullRequestCapabilities(
   val stackAutoMerge: Boolean? = null,
   val labels: Boolean? = null,
   val mentions: Boolean? = null,
-  val referenceSigils: List<String?>? = null,
+  val referenceSigils: ForwardCompatibleList<String>? = null,
   val checksAlwaysReport: Boolean? = null,
   val withheldFileDiff: Boolean? = null,
 )
@@ -2843,7 +2843,7 @@ public data class PullRequestProviderSummary(
   val host: String,
   val kind: String,
   val searchesOnHost: Boolean,
-  val actions: List<String?>? = null,
+  val actions: ForwardCompatibleList<String>? = null,
   val projectCount: Long,
   val projectIds: List<String>? = null,
   val configured: Boolean,
@@ -2856,7 +2856,7 @@ public data class PullRequestReviewCapabilities(
   val rangeComment: Boolean? = null,
   val reply: Boolean,
   val resolve: Boolean,
-  val verdicts: List<String?>,
+  val verdicts: ForwardCompatibleList<String>,
 )
 
 @Serializable
@@ -2877,12 +2877,12 @@ public data class PullRequestStackMembership(
 @Serializable
 public data class PullRequestViewerPermissions(
   val stackRebase: Boolean? = null,
-  val actions: List<String?>,
+  val actions: ForwardCompatibleList<String>,
   val comment: Boolean,
   val resolve: Boolean,
-  val verdicts: List<String?>,
+  val verdicts: ForwardCompatibleList<String>,
   val requestReviewers: Boolean,
-  val updateMethods: List<String?>? = null,
+  val updateMethods: ForwardCompatibleList<String>? = null,
   val labels: Boolean? = null,
   val editChangeRequest: Boolean? = null,
   val maintainerEdits: Boolean? = null,
@@ -3204,7 +3204,7 @@ public data class ServerProviderResetCredits(
   val availableCount: Long,
   val nextExpiresAt: String? = null,
   val nextCreditId: String? = null,
-  val options: List<ServerProviderResetCreditOption?>? = null,
+  val options: ForwardCompatibleList<ServerProviderResetCreditOption>? = null,
 )
 
 @Serializable
@@ -3258,7 +3258,7 @@ public data class ServerProviderUpdateState(
 @Serializable
 public data class ServerProviderUsageLimits(
   val checkedAt: String,
-  val windows: List<ServerProviderUsageWindow?>,
+  val windows: ForwardCompatibleList<ServerProviderUsageWindow>,
   val zeroSpendCap: Boolean? = null,
   val credentialFingerprint: String? = null,
   val resetCredits: ServerProviderResetCredits? = null,

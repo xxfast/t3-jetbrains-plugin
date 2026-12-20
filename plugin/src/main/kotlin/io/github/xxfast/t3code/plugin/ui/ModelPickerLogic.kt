@@ -59,7 +59,7 @@ val RUNTIME_MODES: List<RuntimeModeOption> = listOf(
  * never empty.
  */
 fun compatibleRuntimeModeOptions(provider: ServerProvider?): List<RuntimeModeOption> {
-  val supported: List<String> = provider?.supportedRuntimeModes.orEmpty().filterNotNull()
+  val supported: List<String> = provider?.supportedRuntimeModes.orEmpty()
   return RUNTIME_MODES.filter { it.mode in supported }.ifEmpty { RUNTIME_MODES }
 }
 

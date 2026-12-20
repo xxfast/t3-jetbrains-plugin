@@ -15,7 +15,7 @@ public data class ServerProvider(
   val continuation: ServerProviderContinuation? = null,
   val showInteractionModeToggle: Boolean? = null,
   val reportsContextWindow: Boolean? = null,
-  val supportedRuntimeModes: List<String?>? = null,
+  val supportedRuntimeModes: ForwardCompatibleList<String>? = null,
   val supportsConversationRollback: Boolean? = null,
   val supportsTextGeneration: Boolean? = null,
   val setup: ServerProvider.Setup? = null,

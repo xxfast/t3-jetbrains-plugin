@@ -9,7 +9,7 @@ public data class AuthSessionState(
   val authenticated: Boolean,
   val auth: ServerAuthDescriptor,
   val scopes: List<String> = emptyList(),
-  val permissions: List<String?> = emptyList(),
+  val permissions: ForwardCompatibleList<String> = emptyList(),
   val sessionMethod: String? = null,
   val sessionId: String? = null,
   val expiresAt: String? = null,

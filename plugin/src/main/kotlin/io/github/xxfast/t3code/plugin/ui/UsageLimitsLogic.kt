@@ -26,7 +26,7 @@ fun providersWithLimits(providers: List<ServerProvider>): List<ServerProvider> =
 fun limitsNotice(limits: ServerProviderUsageLimits): String? = when (limits.unavailable?.reason) {
   "unsupported" -> limits.unavailable?.message ?: "This account has no subscription limits."
   "probeFailed" -> limits.unavailable?.message ?: "Could not read limits."
-  else -> if (limits.windows.filterNotNull().isEmpty()) "No limits reported." else null
+  else -> if (limits.windows.isEmpty()) "No limits reported." else null
 }
 
 /** `remainingPercent`, packages/shared/src/usageLimits.ts. */
@@ -183,7 +183,7 @@ private fun poolKey(driver: String, window: ServerProviderUsageWindow): String =
   if (driver == "codex") window.kind else "${window.kind}:${window.id}"
 
 private fun limitWindows(account: ServerProvider): List<ServerProviderUsageWindow> =
-  account.usageLimits?.windows.orEmpty().filterNotNull()
+  account.usageLimits?.windows.orEmpty()
 
 /**
  * `poolMember`, packages/shared/src/usageLimits.ts: a session window while the weekly one is
@@ -391,7 +391,7 @@ fun usageSegments(providers: List<ServerProvider>): List<UsageSegment> =
     val limits: ServerProviderUsageLimits = provider.usageLimits ?: return@mapNotNull null
     if (limitsNotice(limits) != null) return@mapNotNull null
     val tightest: ServerProviderUsageWindow =
-      limits.windows.filterNotNull().minByOrNull(::remainingPercent) ?: return@mapNotNull null
+      limits.windows.minByOrNull(::remainingPercent) ?: return@mapNotNull null
     val remaining: Int = remainingPercent(tightest)
     UsageSegment(
       instanceId = provider.instanceId,
