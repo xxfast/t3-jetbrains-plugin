@@ -72,16 +72,12 @@
     "queuePosition": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 9007199254740991
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -355,24 +351,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

@@ -66,24 +66,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -515,17 +507,13 @@
             "maxDeliveryAgeMinutes": {
               "anyOf": [
                 {
-                  "anyOf": [
-                    {
-                      "type": "integer",
-                      "minimum": 1,
-                      "maximum": 1440,
-                      "description": "Skip requests held offline over this many minutes. Omit to run all."
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 1440,
+                  "description": "Skip requests held offline over this many minutes. Omit to run all."
+                },
+                {
+                  "type": "null"
                 },
                 {
                   "type": "null"

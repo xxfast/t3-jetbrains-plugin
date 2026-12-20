@@ -2893,24 +2893,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3028,14 +3020,10 @@
         "linkedPullRequest": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadLinkedPullRequest"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadLinkedPullRequest"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3058,14 +3046,10 @@
         "branchPullRequest": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadLinkedPullRequest"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadLinkedPullRequest"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3168,79 +3152,75 @@
         "forkedFrom": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": [
-                        "run"
-                      ]
-                    },
-                    "threadId": {
-                      "type": "string"
-                    },
-                    "runId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "threadId",
-                    "runId"
-                  ],
-                  "additionalProperties": true
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "run"
+                  ]
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": [
-                        "node"
-                      ]
-                    },
-                    "nodeId": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "nodeId"
-                  ],
-                  "additionalProperties": true
+                "threadId": {
+                  "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": [
-                        "provider_thread"
-                      ]
-                    },
-                    "providerThreadId": {
-                      "type": "string"
-                    },
-                    "providerTurnId": {
-                      "anyOf": [
-                        {
-                          "type": "string"
-                        },
-                        {
-                          "type": "null"
-                        }
-                      ]
-                    }
-                  },
-                  "required": [
-                    "type",
-                    "providerThreadId"
-                  ],
-                  "additionalProperties": true
+                "runId": {
+                  "type": "string"
                 }
-              ]
+              },
+              "required": [
+                "type",
+                "threadId",
+                "runId"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "node"
+                  ]
+                },
+                "nodeId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "nodeId"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "provider_thread"
+                  ]
+                },
+                "providerThreadId": {
+                  "type": "string"
+                },
+                "providerTurnId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "type",
+                "providerThreadId"
+              ],
+              "additionalProperties": true
             },
             {
               "type": "null"
@@ -3266,18 +3246,14 @@
         "settledOverride": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "settled",
-                    "active"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "settled",
+                "active"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3287,14 +3263,10 @@
         "settledAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3304,14 +3276,10 @@
         "unsettledAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3321,14 +3289,10 @@
         "snoozedUntil": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3338,14 +3302,10 @@
         "snoozedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3355,14 +3315,10 @@
         "lastSnoozeWakeAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3372,14 +3328,10 @@
         "limitRecovery": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/OrchestrationV2LimitRecovery"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2LimitRecovery"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3389,14 +3341,10 @@
         "guestShare": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadGuestShare"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadGuestShare"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3406,14 +3354,10 @@
         "pinnedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3423,14 +3367,10 @@
         "autoSettleDisabledAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3440,14 +3380,10 @@
         "pinOrderKey": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3457,14 +3393,10 @@
         "activeOrderKey": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3474,14 +3406,10 @@
         "activeOrderAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3504,14 +3432,10 @@
         "group": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadGroup"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadGroup"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3531,14 +3455,10 @@
         "lastVisitedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3548,14 +3468,10 @@
         "opens": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/OrchestrationV2ThreadOpens"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2ThreadOpens"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3565,14 +3481,10 @@
         "titleRegeneration": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadTitleRegeneration"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadTitleRegeneration"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3582,14 +3494,10 @@
         "lastTitleRegeneration": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/LastThreadTitleRegeneration"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/LastThreadTitleRegeneration"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3619,27 +3527,23 @@
         "rollbackFailure": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "message": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "requestId",
-                    "message"
-                  ],
-                  "additionalProperties": true
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "type": "string"
                 },
-                {
-                  "type": "null"
+                "message": {
+                  "type": "string"
                 }
-              ]
+              },
+              "required": [
+                "requestId",
+                "message"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3649,30 +3553,26 @@
         "rollbackUnrestored": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "requestId": {
-                      "type": "string"
-                    },
-                    "repositories": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    }
-                  },
-                  "required": [
-                    "requestId",
-                    "repositories"
-                  ],
-                  "additionalProperties": true
+              "type": "object",
+              "properties": {
+                "requestId": {
+                  "type": "string"
                 },
-                {
-                  "type": "null"
+                "repositories": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
                 }
-              ]
+              },
+              "required": [
+                "requestId",
+                "repositories"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4161,14 +4061,10 @@
         "transferId": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -6876,14 +6772,10 @@
         "resetAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -6947,16 +6839,12 @@
         "tokenBudget": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7140,33 +7028,29 @@
         "extensionStatuses": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "key": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 256
-                      },
-                      "text": {
-                        "type": "string"
-                      }
-                    },
-                    "required": [
-                      "key",
-                      "text"
-                    ],
-                    "additionalProperties": true
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
                   },
-                  "maxItems": 32
+                  "text": {
+                    "type": "string"
+                  }
                 },
-                {
-                  "type": "null"
-                }
-              ]
+                "required": [
+                  "key",
+                  "text"
+                ],
+                "additionalProperties": true
+              },
+              "maxItems": 32
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7381,17 +7265,13 @@
         "pendingBackgroundTasks": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/OrchestrationV2PendingBackgroundTask"
-                  }
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/OrchestrationV2PendingBackgroundTask"
+              }
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7401,21 +7281,13 @@
         "contextUsage": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "$ref": "#/$defs/ThreadTokenUsageSnapshot"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadTokenUsageSnapshot"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7425,21 +7297,13 @@
         "nativeMetadata": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "$ref": "#/$defs/OrchestrationV2ProviderThreadNativeMetadata"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2ProviderThreadNativeMetadata"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7449,21 +7313,13 @@
         "goal": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "$ref": "#/$defs/OrchestrationV2ProviderGoal"
-                    },
-                    {
-                      "type": "null"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2ProviderGoal"
+            },
+            {
+              "type": "null"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7522,14 +7378,10 @@
         "title": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7539,14 +7391,10 @@
         "updatedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -7765,16 +7613,12 @@
         "maxTokens": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 0,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -8051,16 +7895,12 @@
         "queuePosition": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "integer",
-                  "minimum": 1,
-                  "maximum": 9007199254740991
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -9563,14 +9403,10 @@
         "lastVisitedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -9580,14 +9416,10 @@
         "opens": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/OrchestrationV2ThreadOpens"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2ThreadOpens"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18149,14 +17981,10 @@
         "closedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18166,14 +17994,10 @@
         "mergedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18183,14 +18007,10 @@
         "author": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/IssueActor"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/IssueActor"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18236,19 +18056,15 @@
         "reviewDecision": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "approved",
-                    "changes-requested",
-                    "review-required"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "approved",
+                "changes-requested",
+                "review-required"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18258,19 +18074,15 @@
         "checksState": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "passing",
-                    "failing",
-                    "pending"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "passing",
+                "failing",
+                "pending"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18480,14 +18292,10 @@
         "mergeQueueRemovalId": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -18516,14 +18324,10 @@
         "checksAwaitedSince": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

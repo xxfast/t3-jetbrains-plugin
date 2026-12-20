@@ -41,6 +41,11 @@ exporter puts the names back: every upstream export that's an object or a union 
 fingerprinted, and any matching subtree becomes a `$ref` into `$defs`. Output is deterministic,
 so CI can diff it.
 
+`contracts/package.json` pins the `effect` upstream's catalog uses at the tag (`pnpm-workspace.yaml`);
+an older one fails to load some upstream modules. Effect 4.2 flattens unions, so an optional union
+exports as `anyOf: [A, B, null]` rather than `anyOf: [{ anyOf: [A, B] }, null]`; when the members
+other than null make up a named union, the exporter puts the nesting back as `[{ $ref }, null]`.
+
 Since `v0.1.5` upstream wraps snapshot-shaped schemas (`OrchestrationV2ThreadStreamItem`) in
 `withRecordIdTable`, which decodes from an opaque parsed-JSON declaration and so exports as an
 empty schema. Its ids table is opt-in (`acceptCompactIds`), so the exporter drops that last link

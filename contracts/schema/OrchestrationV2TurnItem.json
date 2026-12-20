@@ -7588,24 +7588,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -8282,14 +8274,10 @@
         "resetAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

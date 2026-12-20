@@ -370,24 +370,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

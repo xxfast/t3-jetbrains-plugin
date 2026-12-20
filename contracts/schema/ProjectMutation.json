@@ -37,14 +37,10 @@
         "defaultModelSelection": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ModelSelection"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ModelSelection"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -139,14 +135,10 @@
         "defaultModelSelection": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ModelSelection"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ModelSelection"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -166,14 +158,7 @@
         "projectIcon": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ProjectIconOverride"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ProjectIconOverride"
             },
             {
               "type": "null"
@@ -183,14 +168,10 @@
         "faviconPath": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -200,18 +181,14 @@
         "defaultThreadEnvMode": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "local",
-                    "worktree"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "local",
+                "worktree"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -386,24 +363,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

@@ -16,14 +16,10 @@
     "repositoryIdentity": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/RepositoryIdentity"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/RepositoryIdentity"
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -33,14 +29,10 @@
     "faviconPath": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "type": "string"
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -50,14 +42,7 @@
     "projectIcon": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/StoredProjectIcon"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/StoredProjectIcon"
         },
         {
           "type": "null"
@@ -77,18 +62,14 @@
     "defaultThreadEnvMode": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "type": "string",
-              "enum": [
-                "local",
-                "worktree"
-              ]
-            },
-            {
-              "type": "null"
-            }
+          "type": "string",
+          "enum": [
+            "local",
+            "worktree"
           ]
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -128,14 +109,10 @@
     "pinnedAt": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "type": "string"
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -145,14 +122,10 @@
     "archivedAt": {
       "anyOf": [
         {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "type": "string"
+        },
+        {
+          "type": "null"
         },
         {
           "type": "null"
@@ -211,24 +184,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

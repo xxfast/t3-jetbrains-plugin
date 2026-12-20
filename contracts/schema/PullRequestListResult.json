@@ -111,14 +111,10 @@
         "description": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

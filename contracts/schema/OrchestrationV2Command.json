@@ -573,14 +573,10 @@
         "restoreUnsettledAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -795,14 +791,10 @@
         "expectedGroup": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadGroup"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadGroup"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1008,14 +1000,10 @@
         "branch": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1025,14 +1013,10 @@
         "worktreePath": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1042,14 +1026,10 @@
         "expectedWorktreePath": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1059,14 +1039,10 @@
         "expectedBranch": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1109,14 +1085,10 @@
         "limitRecovery": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/OrchestrationV2LimitRecoveryUpdate"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/OrchestrationV2LimitRecoveryUpdate"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1126,14 +1098,10 @@
         "linkedPullRequest": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/ThreadLinkedPullRequest"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/ThreadLinkedPullRequest"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -1467,14 +1435,10 @@
         "expectedEndedWatch": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -3559,24 +3523,16 @@
         "options": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "anyOf": [
-                    {
-                      "type": "array",
-                      "items": {
-                        "$ref": "#/$defs/ProviderOptionSelection"
-                      }
-                    },
-                    {
-                      "type": "object"
-                    }
-                  ]
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/ProviderOptionSelection"
+              }
+            },
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4171,14 +4127,10 @@
         "resetAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4223,14 +4175,10 @@
         "title": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4240,14 +4188,10 @@
         "updatedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4937,14 +4881,10 @@
         "closedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4954,14 +4894,10 @@
         "mergedAt": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "type": "string"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -4971,14 +4907,10 @@
         "author": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/IssueActor"
-                },
-                {
-                  "type": "null"
-                }
-              ]
+              "$ref": "#/$defs/IssueActor"
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -5024,19 +4956,15 @@
         "reviewDecision": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "approved",
-                    "changes-requested",
-                    "review-required"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "approved",
+                "changes-requested",
+                "review-required"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"
@@ -5046,19 +4974,15 @@
         "checksState": {
           "anyOf": [
             {
-              "anyOf": [
-                {
-                  "type": "string",
-                  "enum": [
-                    "passing",
-                    "failing",
-                    "pending"
-                  ]
-                },
-                {
-                  "type": "null"
-                }
+              "type": "string",
+              "enum": [
+                "passing",
+                "failing",
+                "pending"
               ]
+            },
+            {
+              "type": "null"
             },
             {
               "type": "null"

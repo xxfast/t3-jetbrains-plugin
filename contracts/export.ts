@@ -386,8 +386,34 @@ async function main(): Promise<void> {
         return { $ref: `#/$defs/${match}` };
       }
     }
+    const nullable: Json | undefined = root ? undefined : nullableUnion(node, defs);
+    if (nullable !== undefined) return nullable;
     const out: JsonObject = {};
     for (const [key, value] of Object.entries(node)) out[key] = extract(value, defs, false);
+    return out;
+  }
+
+  // Effect 4.2 flattens unions, so an optional named union, `anyOf: [{ anyOf: [A, B] }, null]`
+  // up to 4.1, exports as `anyOf: [A, B, null]` and no longer matches the union's fingerprint.
+  // Put the nesting back when the members other than null make up a named union.
+  function nullableUnion(node: JsonObject, defs: Map<string, Json>): Json | undefined {
+    const members: Json = node.anyOf;
+    if (!Array.isArray(members)) return undefined;
+    const isNull = (member: Json): boolean => isObject(member) && member.type === "null" &&
+      Object.keys(member).length === 1;
+    const present: Json[] = members.filter((member) => !isNull(member));
+    if (present.length < 2 || present.length === members.length) return undefined;
+    const union: JsonObject = { anyOf: present };
+    if (!isNameable(union)) return undefined;
+    const match: string | undefined = byFingerprint.get(fingerprint(union));
+    if (match === undefined) return undefined;
+    define(match, defs);
+    const out: JsonObject = {};
+    for (const [key, value] of Object.entries(node)) {
+      out[key] = key === "anyOf"
+        ? [{ $ref: `#/$defs/${match}` }, { type: "null" }]
+        : extract(value, defs, false);
+    }
     return out;
   }
 
