@@ -599,6 +599,16 @@
                   "type": "null"
                 }
               ]
+            },
+            "discoveredOptional": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [

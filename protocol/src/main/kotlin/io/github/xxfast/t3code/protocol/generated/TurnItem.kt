@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -153,6 +153,7 @@ public sealed interface TurnItem {
     val text: String,
     val textOmitted: Boolean? = null,
     val attachments: List<ChatAttachment>? = null,
+    val mediaSizes: Map<String, AssetImageDimensions>? = null,
     val streaming: Boolean,
   ) : TurnItem {
     @Serializable
@@ -333,6 +334,7 @@ public sealed interface TurnItem {
     val diffStr: String? = null,
     val oldStr: String? = null,
     val newStr: String? = null,
+    val operation: String? = null,
     val changes: List<FileChangeDetail>? = null,
   ) : TurnItem {
     @Serializable
@@ -367,6 +369,7 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "command_execution",
     val input: String,
+    val description: String? = null,
     val output: String? = null,
     val outputOmitted: Boolean? = null,
     val outputIndicatesFailure: Boolean? = null,

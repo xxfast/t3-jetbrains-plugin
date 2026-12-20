@@ -342,6 +342,16 @@
         }
       ]
     },
+    "latestRunQuiet": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "activeRunId": {
       "anyOf": [
         {
@@ -388,6 +398,19 @@
       "anyOf": [
         {
           "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "handoffBlocked": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "enum": [
+            true
+          ]
         },
         {
           "type": "null"
@@ -2134,6 +2157,9 @@
                 "snapshot"
               ],
               "additionalProperties": true
+            },
+            "sentScratch": {
+              "type": "string"
             }
           },
           "required": [
@@ -2281,6 +2307,115 @@
       ],
       "additionalProperties": true
     },
+    "ProjectIconOverride": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "lucide"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "color"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "emoji"
+              ]
+            },
+            "emoji": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "emoji"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "monogram"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "text",
+            "color"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
     "ProviderOptionSelection": {
       "type": "object",
       "properties": {
@@ -2312,6 +2447,16 @@
         },
         "name": {
           "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProjectIconOverride"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -2433,6 +2578,16 @@
             "agent",
             "stack",
             "stack-dismissed"
+          ]
+        },
+        "reviewTarget": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "linkedAt": {
@@ -2893,6 +3048,16 @@
             }
           ]
         },
+        "pushedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "until": {
           "anyOf": [
             {
@@ -2900,6 +3065,16 @@
               "enum": [
                 "merged"
               ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stoppedAt": {
+          "anyOf": [
+            {
+              "type": "string"
             },
             {
               "type": "null"

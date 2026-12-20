@@ -4,6 +4,12 @@
   "title": "ServerProvider",
   "type": "object",
   "properties": {
+    "mcpStartupFailures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/McpStartupFailure"
+      }
+    },
     "instanceId": {
       "type": "string"
     },
@@ -115,6 +121,16 @@
       ]
     },
     "supportsTextGeneration": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "investigatesCheckout": {
       "anyOf": [
         {
           "type": "boolean"
@@ -483,6 +499,58 @@
         "id",
         "label",
         "type"
+      ],
+      "additionalProperties": true
+    },
+    "McpStartupFailure": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "canDisable": {
+          "type": "boolean"
+        },
+        "definedBy": {
+          "type": "string",
+          "enum": [
+            "agent",
+            "settings",
+            "project"
+          ]
+        },
+        "projectId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "signIn": {
+          "type": "object",
+          "properties": {
+            "threadId": {
+              "type": "string"
+            },
+            "providerThreadId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "threadId",
+            "providerThreadId"
+          ],
+          "additionalProperties": true
+        }
+      },
+      "required": [
+        "name",
+        "canDisable",
+        "definedBy",
+        "projectId"
       ],
       "additionalProperties": true
     },
@@ -1563,6 +1631,9 @@
       "type": "object",
       "properties": {
         "cwd": {
+          "type": "string"
+        },
+        "fallbackCwd": {
           "type": "string"
         },
         "checkedAt": {

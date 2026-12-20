@@ -284,6 +284,24 @@
         }
       ]
     },
+    "reviewDecision": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "approved",
+            "changes-requested",
+            "review-required"
+          ]
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "mergeQueueRemoval": {
       "anyOf": [
         {
@@ -550,6 +568,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/PullRequestEditCapabilities"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifacts": {
+          "anyOf": [
+            {
+              "type": "boolean"
             },
             {
               "type": "null"
@@ -1013,6 +1041,16 @@
           ]
         },
         "maintainerEdits": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approvalAdvisory": {
           "anyOf": [
             {
               "type": "boolean"

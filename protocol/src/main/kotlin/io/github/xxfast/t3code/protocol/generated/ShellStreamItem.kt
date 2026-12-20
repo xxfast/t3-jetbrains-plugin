@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 

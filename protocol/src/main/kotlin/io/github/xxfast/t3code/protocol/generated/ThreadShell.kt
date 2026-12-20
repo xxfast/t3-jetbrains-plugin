@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -50,10 +50,12 @@ public data class ThreadShell(
   val latestRunCompletedAt: String? = null,
   val latestRunStopRequested: Boolean? = null,
   val latestRunBackgroundWake: Boolean? = null,
+  val latestRunQuiet: Boolean? = null,
   val activeRunId: String?,
   val activityRunStartedAt: String? = null,
   val activityRunStatus: String? = null,
   val blockedOnThreadWait: Boolean? = null,
+  val handoffBlocked: Boolean? = null,
   val status: String,
   val lastError: String? = null,
   val lastErrorClass: String? = null,

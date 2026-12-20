@@ -6,6 +6,9 @@
   "properties": {
     "threadId": {
       "type": "string"
+    },
+    "includeProjectCheck": {
+      "type": "boolean"
     }
   },
   "required": [

@@ -133,6 +133,7 @@
         "id": {
           "type": "string",
           "enum": [
+            "check-project",
             "fetch",
             "checkout",
             "submodules",

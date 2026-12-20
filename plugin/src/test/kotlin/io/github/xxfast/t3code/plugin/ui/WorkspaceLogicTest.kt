@@ -7,7 +7,6 @@ import io.github.xxfast.t3code.protocol.T3JsonOut
 import io.github.xxfast.t3code.protocol.Thread
 import io.github.xxfast.t3code.protocol.ThreadView
 import io.github.xxfast.t3code.protocol.generated.ThreadLaunchInput
-import io.github.xxfast.t3code.protocol.generated.ThreadLaunchWorkspaceStrategy
 import io.github.xxfast.t3code.protocol.generated.VcsRef
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -295,8 +294,8 @@ class WorkspaceLogicTest {
       titleSeed = null,
       create = true,
     )
-    val strategy: ThreadLaunchWorkspaceStrategy.ExistingWorktree =
-      assertIs<ThreadLaunchWorkspaceStrategy.ExistingWorktree>(input.workspaceStrategy)
+    val strategy: ThreadLaunchInput.WorkspaceStrategy.ExistingWorktree =
+      assertIs<ThreadLaunchInput.WorkspaceStrategy.ExistingWorktree>(input.workspaceStrategy)
     assertEquals("/wt", strategy.worktreePath)
   }
 

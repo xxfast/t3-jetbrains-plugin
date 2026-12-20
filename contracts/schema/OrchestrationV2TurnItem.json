@@ -880,6 +880,19 @@
             }
           ]
         },
+        "mediaSizes": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/AssetImageDimensions"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "streaming": {
           "type": "boolean"
         }
@@ -2124,6 +2137,22 @@
             }
           ]
         },
+        "operation": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "create",
+                "edit",
+                "delete",
+                "move"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "changes": {
           "anyOf": [
             {
@@ -2360,6 +2389,16 @@
         },
         "input": {
           "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "output": {
           "anyOf": [
@@ -8480,6 +8519,16 @@
               "type": "null"
             }
           ]
+        },
+        "optional": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -8675,6 +8724,12 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "project"
           ]
         }
       },

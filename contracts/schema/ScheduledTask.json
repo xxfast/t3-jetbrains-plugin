@@ -47,6 +47,20 @@
         }
       ]
     },
+    "sendMode": {
+      "anyOf": [
+        {
+          "type": "string",
+          "enum": [
+            "queue",
+            "auto"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "workspaceStrategy": {
       "$ref": "#/$defs/OrchestrationV2ThreadLaunchWorkspaceStrategy"
     },
@@ -126,6 +140,26 @@
       "anyOf": [
         {
           "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastRunQueued": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "lastRunInProgress": {
+      "anyOf": [
+        {
+          "type": "boolean"
         },
         {
           "type": "null"
@@ -344,6 +378,16 @@
                   "type": "null"
                 }
               ]
+            },
+            "discoveredOptional": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -420,7 +464,7 @@
                     "type": "integer",
                     "minimum": 0,
                     "maximum": 6,
-                    "description": "Weekday. 0 is Sunday, 6 is Saturday."
+                    "description": "0 is Sunday."
                   },
                   "description": "Default: every day."
                 },
@@ -480,7 +524,7 @@
                   "type": "integer",
                   "minimum": 1,
                   "maximum": 1440,
-                  "description": "Skip requests held offline over this many minutes. Omit to run all."
+                  "description": "Skip requests held offline longer than this. Omit to run all."
                 },
                 {
                   "type": "null"
@@ -680,7 +724,7 @@
         },
         "prefix": {
           "type": "string",
-          "description": "Text before the digest, such as 'sha256='. Empty for none."
+          "description": "Text before the digest, e.g. 'sha256='. Empty for none."
         }
       },
       "required": [

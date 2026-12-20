@@ -144,6 +144,39 @@
             }
           ]
         },
+        "reviewPullRequest": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "host": {
+                  "type": "string"
+                },
+                "repository": {
+                  "type": "string"
+                },
+                "number": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 9007199254740991
+                },
+                "url": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "host",
+                "repository",
+                "number",
+                "url"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "group": {
           "anyOf": [
             {
@@ -284,6 +317,16 @@
                   "anyOf": [
                     {
                       "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "linkedSender": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/OrchestrationV2LinkedSender"
                     },
                     {
                       "type": "null"
@@ -1064,6 +1107,22 @@
               "required": [
                 "messageId",
                 "text"
+              ],
+              "additionalProperties": true
+            },
+            {
+              "type": "object",
+              "properties": {
+                "messageId": {
+                  "type": "string"
+                },
+                "resumeRunId": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "messageId",
+                "resumeRunId"
               ],
               "additionalProperties": true
             },
@@ -2443,6 +2502,16 @@
         },
         "targetRunId": {
           "type": "string"
+        },
+        "unattended": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -2682,6 +2751,16 @@
           "anyOf": [
             {
               "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modelSelection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSelection"
             },
             {
               "type": "null"
@@ -4423,6 +4502,16 @@
                   "type": "null"
                 }
               ]
+            },
+            "discoveredOptional": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -4471,6 +4560,115 @@
         "_tag"
       ],
       "additionalProperties": true
+    },
+    "ProjectIconOverride": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "lucide"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "color"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "emoji"
+              ]
+            },
+            "emoji": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "emoji"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "monogram"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "text",
+            "color"
+          ],
+          "additionalProperties": true
+        }
+      ]
     },
     "ProviderOptionSelection": {
       "type": "object",
@@ -4808,6 +5006,16 @@
         },
         "name": {
           "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProjectIconOverride"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

@@ -60,11 +60,17 @@
             }
           ]
         },
+        "historyGapCursor": {
+          "type": "string"
+        },
         "turnItemsOmitLocalVisible": {
           "type": "boolean",
           "enum": [
             true
           ]
+        },
+        "snapshotHash": {
+          "type": "string"
         },
         "idTable": {
           "type": "boolean",
@@ -2594,6 +2600,19 @@
           "items": {
             "$ref": "#/$defs/ChatAttachment"
           }
+        },
+        "mediaSizes": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "$ref": "#/$defs/AssetImageDimensions"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "streaming": {
           "type": "boolean"
@@ -5491,6 +5510,26 @@
             }
           ]
         },
+        "usageLimitResume": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "compactionCommand": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "threadId": {
           "type": "string"
         },
@@ -6888,6 +6927,16 @@
               }
             },
             "explanation": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reportedByRunId": {
               "anyOf": [
                 {
                   "type": "string"
@@ -8863,6 +8912,16 @@
               "type": "null"
             }
           ]
+        },
+        "optional": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -9098,6 +9157,19 @@
             "failed",
             "cancelled",
             "interrupted"
+          ]
+        },
+        "parked": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "progress": {
@@ -9478,6 +9550,9 @@
                 "snapshot"
               ],
               "additionalProperties": true
+            },
+            "sentScratch": {
+              "type": "string"
             }
           },
           "required": [
@@ -9649,6 +9724,16 @@
                   },
                   "maxItems": 128,
                   "description": "Tracked Git folders to give a worktree. Default: all, or none above 8."
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "discoveredOptional": {
+              "anyOf": [
+                {
+                  "type": "boolean"
                 },
                 {
                   "type": "null"
@@ -10921,6 +11006,19 @@
                 }
               ]
             },
+            "mediaSizes": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/AssetImageDimensions"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "streaming": {
               "type": "boolean"
             }
@@ -12165,6 +12263,22 @@
                 }
               ]
             },
+            "operation": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "create",
+                    "edit",
+                    "delete",
+                    "move"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "changes": {
               "anyOf": [
                 {
@@ -12401,6 +12515,16 @@
             },
             "input": {
               "type": "string"
+            },
+            "description": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             "output": {
               "anyOf": [
@@ -17488,6 +17612,26 @@
             "failed"
           ]
         },
+        "stopped": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cached": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "phaseIndex": {
           "anyOf": [
             {
@@ -17747,6 +17891,115 @@
       ],
       "additionalProperties": true
     },
+    "ProjectIconOverride": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "lucide"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "name",
+            "color"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "emoji"
+              ]
+            },
+            "emoji": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "emoji"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "monogram"
+              ]
+            },
+            "text": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "enum": [
+                "gray",
+                "red",
+                "orange",
+                "amber",
+                "yellow",
+                "lime",
+                "green",
+                "emerald",
+                "teal",
+                "cyan",
+                "sky",
+                "blue",
+                "indigo",
+                "violet",
+                "purple",
+                "fuchsia",
+                "pink",
+                "rose"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "text",
+            "color"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
     "ProviderApprovalOption": {
       "type": "object",
       "properties": {
@@ -17771,6 +18024,12 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "project"
           ]
         }
       },
@@ -18155,6 +18414,16 @@
         },
         "name": {
           "type": "string"
+        },
+        "icon": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ProjectIconOverride"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -18360,6 +18629,16 @@
             "agent",
             "stack",
             "stack-dismissed"
+          ]
+        },
+        "reviewTarget": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
           ]
         },
         "linkedAt": {
@@ -18820,6 +19099,16 @@
             }
           ]
         },
+        "pushedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "until": {
           "anyOf": [
             {
@@ -18827,6 +19116,16 @@
               "enum": [
                 "merged"
               ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stoppedAt": {
+          "anyOf": [
+            {
+              "type": "string"
             },
             {
               "type": "null"

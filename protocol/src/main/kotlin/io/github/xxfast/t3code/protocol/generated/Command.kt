@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -13,6 +13,7 @@ import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonEncoder
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -50,6 +51,7 @@ public sealed interface Command {
     val branch: String?,
     val worktreePath: String?,
     val toolOverrides: ThreadToolOverrides? = null,
+    val reviewPullRequest: Command.ThreadCreate.ReviewPullRequest? = null,
     val group: ThreadGroup? = null,
     val linkOrigin: LinkOrigin? = null,
     val delegatedFrom: LinkedSender? = null,
@@ -57,6 +59,14 @@ public sealed interface Command {
     val importedNativeThread: Command.ThreadCreate.ImportedNativeThread? = null,
     val initialMessage: Command.ThreadCreate.InitialMessage? = null,
   ) : Command {
+    @Serializable
+    public data class ReviewPullRequest(
+      val host: String,
+      val repository: String,
+      val number: Long,
+      val url: String,
+    )
+
     @Serializable
     public data class ImportedNativeThread(
       val ref: Command.ThreadCreate.ImportedNativeThread.Ref,
@@ -79,6 +89,7 @@ public sealed interface Command {
       val titleSeed: String? = null,
       val scheduledTaskId: String? = null,
       val senderThreadId: String? = null,
+      val linkedSender: LinkedSender? = null,
       // A JSON Schema object (`Record(String, Json)`) the run's output must match.
       val outputSchema: JsonObject? = null,
       val workspaceStrategy: ThreadLaunchWorkspaceStrategy? = null,
@@ -261,17 +272,12 @@ public sealed interface Command {
     val worktreePath: String? = null,
     val expectedWorktreePath: String? = null,
     val expectedBranch: String? = null,
-    val continuation: Command.ThreadMetadataUpdate.Continuation? = null,
+    // TODO(contracts): union of objects without a literal discriminator
+    val continuation: JsonElement? = null,
     val expectedEmpty: Boolean? = null,
     val limitRecovery: LimitRecoveryUpdate? = null,
     val linkedPullRequest: ThreadLinkedPullRequest? = null,
-  ) : Command {
-    @Serializable
-    public data class Continuation(
-      val messageId: String,
-      val text: String,
-    )
-  }
+  ) : Command
 
   @Serializable
   public data class CommandThreadPullRequestLink(
@@ -645,6 +651,7 @@ public sealed interface Command {
     val threadId: String,
     val queuedRunId: String,
     val targetRunId: String,
+    val unattended: Boolean? = null,
   ) : Command
 
   @Serializable
@@ -701,6 +708,7 @@ public sealed interface Command {
     val feedback: String? = null,
     // TODO(contracts): object with no declared properties
     val answers: JsonObject? = null,
+    val modelSelection: ModelSelection? = null,
     val attachmentsByQuestionId:
         Map<String, List<Command.RuntimeRequestRespond.AttachmentsByQuestionIdItem>>? = null,
     val createdBy: String? = null,

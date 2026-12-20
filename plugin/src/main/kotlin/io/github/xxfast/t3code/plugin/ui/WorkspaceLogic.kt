@@ -7,7 +7,6 @@ import io.github.xxfast.t3code.protocol.generated.ChatAttachment
 import io.github.xxfast.t3code.protocol.generated.MessageContext
 import io.github.xxfast.t3code.protocol.generated.ModelSelection
 import io.github.xxfast.t3code.protocol.generated.ThreadLaunchInput
-import io.github.xxfast.t3code.protocol.generated.ThreadLaunchWorkspaceStrategy
 import io.github.xxfast.t3code.protocol.generated.VcsRef
 import io.github.xxfast.t3code.protocol.ServerSession
 import io.github.xxfast.t3code.protocol.generated.Command
@@ -335,18 +334,18 @@ fun launchThreadInput(
 ): ThreadLaunchInput {
   val thread: Thread = view.thread
   val worktreePath: String? = thread.worktreePath
-  val strategy: ThreadLaunchWorkspaceStrategy = when {
-    baseBranch != null -> ThreadLaunchWorkspaceStrategy.Worktree(
+  val strategy: ThreadLaunchInput.WorkspaceStrategy = when {
+    baseBranch != null -> ThreadLaunchInput.WorkspaceStrategy.Worktree(
       baseRef = baseBranch,
       startFromOrigin = if (startFromOrigin) true else null,
     )
 
-    worktreePath != null -> ThreadLaunchWorkspaceStrategy.ExistingWorktree(
+    worktreePath != null -> ThreadLaunchInput.WorkspaceStrategy.ExistingWorktree(
       worktreePath = worktreePath,
       branch = branch ?: thread.branch,
     )
 
-    else -> ThreadLaunchWorkspaceStrategy.Root(branch = branch ?: thread.branch)
+    else -> ThreadLaunchInput.WorkspaceStrategy.Root(branch = branch ?: thread.branch)
   }
   return ThreadLaunchInput(
     commandId = commandId,

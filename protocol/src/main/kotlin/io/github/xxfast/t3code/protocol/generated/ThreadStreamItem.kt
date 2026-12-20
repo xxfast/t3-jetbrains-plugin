@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -36,7 +36,9 @@ public sealed interface ThreadStreamItem {
     val historyCursor: String? = null,
     val hasMoreHistory: Boolean? = null,
     val latestLocalTurnOrdinal: Long? = null,
+    val historyGapCursor: String? = null,
     val turnItemsOmitLocalVisible: Boolean? = null,
+    val snapshotHash: String? = null,
     val idTable: Boolean? = null,
   ) : ThreadStreamItem
 

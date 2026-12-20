@@ -132,6 +132,16 @@
             }
           ]
         },
+        "headSha": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "hasWorkingTreeChanges": {
           "type": "boolean"
         },

@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -14,6 +14,7 @@ public data class ScheduledTask(
   val projectId: String,
   val threadId: String?,
   val threadMode: String? = null,
+  val sendMode: String? = null,
   val workspaceStrategy: ThreadLaunchWorkspaceStrategy,
   val modelSelection: ModelSelection,
   val runtimeMode: String,
@@ -26,6 +27,8 @@ public data class ScheduledTask(
   val lastRunAt: String?,
   val lastRunStatus: String,
   val lastRunError: String?,
+  val lastRunQueued: Boolean? = null,
+  val lastRunInProgress: Boolean? = null,
   val runCount: Long,
   val gateScript: String? = null,
   val webhook: ScheduledTaskWebhookEndpoint? = null,

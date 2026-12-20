@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -47,6 +47,7 @@ public data class PullRequestDetail(
   val autoMergeMethod: String? = null,
   val mergeQueue: PullRequestMergeQueueEntry? = null,
   val workflowApprovalsRequired: Long? = null,
+  val reviewDecision: String? = null,
   val mergeQueueRemoval: PullRequestMergeQueueRemoval? = null,
   val maintainerCanModify: Boolean? = null,
   val visibility: String? = null,

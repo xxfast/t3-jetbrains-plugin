@@ -41,6 +41,9 @@
     },
     "acceptPrunedOffWindowMessages": {
       "type": "boolean"
+    },
+    "acceptHistoryGap": {
+      "type": "boolean"
     }
   },
   "required": [

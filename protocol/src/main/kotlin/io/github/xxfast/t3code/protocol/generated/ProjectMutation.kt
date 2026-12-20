@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -82,6 +82,8 @@ public sealed interface ProjectMutation {
     override val commandId: String,
     override val projectId: String,
     val force: Boolean? = null,
+    val expectedThreadIds: List<String>? = null,
+    val snapshotSequence: Long? = null,
   ) : ProjectMutation
 
   /** A variant this build doesn't know. [raw] is the whole object as received. */

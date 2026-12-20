@@ -1,4 +1,4 @@
-// Generated from v0.1.16 by contracts/generate.ts, do not edit.
+// Generated from v0.1.17 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -297,6 +297,21 @@ public data class LastThreadTitleRegeneration(
   val requestId: String,
   val completedAt: String,
 )
+
+@Serializable
+public data class McpStartupFailure(
+  val name: String,
+  val canDisable: Boolean,
+  val definedBy: String,
+  val projectId: String?,
+  val signIn: McpStartupFailure.SignIn? = null,
+) {
+  @Serializable
+  public data class SignIn(
+    val threadId: String,
+    val providerThreadId: String,
+  )
+}
 
 @Serializable
 public data class ModelCapabilities(
@@ -771,6 +786,7 @@ public data class ConversationMessage(
   val text: String,
   val context: MessageContext? = null,
   val attachments: List<ChatAttachment>,
+  val mediaSizes: Map<String, AssetImageDimensions>? = null,
   val streaming: Boolean,
   val createdAt: String,
   val updatedAt: String,
@@ -846,6 +862,8 @@ public data class HistoricalMessage(
   val role: String,
   val text: String,
   val runStatus: String? = null,
+  val usageLimitResume: Boolean? = null,
+  val compactionCommand: Boolean? = null,
   val threadId: String,
   val runId: String?,
   val itemId: String,
@@ -1293,6 +1311,7 @@ public sealed interface PlanArtifact {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "todo_list",
     val steps: List<PlanStep>,
     val explanation: String? = null,
+    val reportedByRunId: String? = null,
   ) : PlanArtifact
 
   /** A variant this build doesn't know. [raw] is the whole object as received. */
@@ -1617,6 +1636,7 @@ public data class SecretRequestField(
   val label: String,
   val placeholder: String? = null,
   val secret: Boolean? = null,
+  val optional: Boolean? = null,
 )
 
 @Serializable
@@ -1670,6 +1690,7 @@ public data class Subagent(
   val completionDelivery: DelegatedCompletionTaskDelivery? = null,
   val cancelledRunId: String? = null,
   val status: String,
+  val parked: Boolean? = null,
   val progress: String? = null,
   val workflow: SubagentWorkflow? = null,
   val result: String?,
@@ -1822,6 +1843,7 @@ public sealed interface ThreadHandoff {
     val continuationPrompt: String? = null,
     val confirmingImport: Boolean? = null,
     val sentBundle: ThreadHandoff.Departing.SentBundle? = null,
+    val sentScratch: String? = null,
   ) : ThreadHandoff {
     @Serializable
     public data class SentBundle(
@@ -1939,6 +1961,7 @@ public sealed interface ThreadLaunchWorkspaceStrategy {
     override val branch: String? = null,
     val startFromOrigin: Boolean? = null,
     val repositories: List<EnvironmentSpeechModelLinkRequest>? = null,
+    val discoveredOptional: Boolean? = null,
   ) : ThreadLaunchWorkspaceStrategy
 
   /** A variant this build doesn't know. [raw] is the whole object as received. */
@@ -2048,10 +2071,12 @@ public data class ThreadShellPatch(
   val latestRunCompletedAt: String? = null,
   val latestRunStopRequested: Boolean? = null,
   val latestRunBackgroundWake: Boolean? = null,
+  val latestRunQuiet: Boolean? = null,
   val activeRunId: String? = null,
   val activityRunStartedAt: String? = null,
   val activityRunStatus: String? = null,
   val blockedOnThreadWait: Boolean? = null,
+  val handoffBlocked: Boolean? = null,
   val status: String? = null,
   val lastError: String? = null,
   val lastErrorClass: String? = null,
@@ -2244,6 +2269,8 @@ public data class WorkflowAgent(
   val agentId: String? = null,
   val childThreadId: String? = null,
   val state: String,
+  val stopped: Boolean? = null,
+  val cached: Boolean? = null,
   val phaseIndex: Long? = null,
   val phaseTitle: String? = null,
   val model: String? = null,
@@ -2617,6 +2644,7 @@ public data class ProviderApprovalOption(
   val decision: String,
   val label: String,
   val warning: String? = null,
+  val scope: String? = null,
 )
 
 @Serializable
@@ -2735,6 +2763,7 @@ public data class PullRequestCapabilities(
   val review: PullRequestReviewCapabilities,
   val reviewers: PullRequestReviewerCapabilities,
   val edit: PullRequestEditCapabilities? = null,
+  val artifacts: Boolean? = null,
   val stacks: Boolean? = null,
   val stackActions: Boolean? = null,
   val stackAutoMerge: Boolean? = null,
@@ -2765,6 +2794,7 @@ public data class PullRequestEditCapabilities(
 @Serializable
 public data class PullRequestListEntry(
   val stack: PullRequestStackMembership? = null,
+  val viewer: String? = null,
   val provider: String,
   val host: String,
   val projectId: String,
@@ -2886,6 +2916,7 @@ public data class PullRequestViewerPermissions(
   val labels: Boolean? = null,
   val editChangeRequest: Boolean? = null,
   val maintainerEdits: Boolean? = null,
+  val approvalAdvisory: Boolean? = null,
 )
 
 @Serializable
@@ -3306,6 +3337,7 @@ public data class ServerProviderVersionAdvisory(
 @Serializable
 public data class ServerProviderWorkspaceSnapshot(
   val cwd: String,
+  val fallbackCwd: String? = null,
   val checkedAt: String,
   val slashCommands: List<ServerProviderSlashCommand>,
   val slashCommandsPending: Boolean? = null,
@@ -3557,6 +3589,7 @@ public data class TerminalSummary(
 public data class ThreadGroup(
   val id: String,
   val name: String,
+  val icon: ProjectIconOverride? = null,
 )
 
 @Serializable
@@ -3608,6 +3641,7 @@ public data class ThreadPullRequestLink(
   val url: String,
   val repositoryWebUrl: String? = null,
   val source: String,
+  val reviewTarget: Boolean? = null,
   val linkedAt: String,
   val snapshot: ThreadPullRequestSnapshot?,
   val stack: ThreadPullRequestStack?,
@@ -3672,7 +3706,9 @@ public data class ThreadPullRequestWatch(
   val awaitingBaseline: String? = null,
   val checksAwaitedSince: String? = null,
   val checksPending: Boolean? = null,
+  val pushedAt: String? = null,
   val until: String? = null,
+  val stoppedAt: String? = null,
 )
 
 @Serializable
@@ -4130,6 +4166,7 @@ public data class VcsStatusLocalResult(
   val hasPrimaryRemote: Boolean,
   val isDefaultRef: Boolean,
   val refName: String?,
+  val headSha: String? = null,
   val hasWorkingTreeChanges: Boolean,
   val workingTree: VcsStatusLocalResult.WorkingTree,
   val branchChanges: VcsStatusLocalResult.BranchChanges? = null,

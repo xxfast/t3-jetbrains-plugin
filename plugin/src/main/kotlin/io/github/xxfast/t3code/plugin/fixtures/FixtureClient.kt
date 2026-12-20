@@ -98,7 +98,6 @@ import io.github.xxfast.t3code.protocol.generated.ThreadLaunchInput
 import io.github.xxfast.t3code.protocol.generated.SearchThreadsInput
 import io.github.xxfast.t3code.protocol.generated.SearchThreadsResult
 import io.github.xxfast.t3code.protocol.generated.ThreadLaunchResult
-import io.github.xxfast.t3code.protocol.generated.ThreadLaunchWorkspaceStrategy
 import io.github.xxfast.t3code.protocol.generated.ThreadProjection
 import io.github.xxfast.t3code.protocol.generated.VcsListRefsInput
 import io.github.xxfast.t3code.protocol.generated.VcsListRefsResult
@@ -820,7 +819,8 @@ class FixtureClient(
           interactionMode = input.interactionMode,
           branch = input.workspaceStrategy.branch,
           worktreePath =
-            (input.workspaceStrategy as? ThreadLaunchWorkspaceStrategy.ExistingWorktree)?.worktreePath,
+            (input.workspaceStrategy as? ThreadLaunchInput.WorkspaceStrategy.ExistingWorktree)
+              ?.worktreePath,
         ),
         now,
       )
@@ -845,14 +845,14 @@ class FixtureClient(
         modelSelection = input.modelSelection,
       )
     }
-    val strategy: ThreadLaunchWorkspaceStrategy = input.workspaceStrategy
-    if (strategy is ThreadLaunchWorkspaceStrategy.Worktree) {
+    val strategy: ThreadLaunchInput.WorkspaceStrategy = input.workspaceStrategy
+    if (strategy is ThreadLaunchInput.WorkspaceStrategy.Worktree) {
       val branch: String = strategy.branch ?: "t3/${threadId.takeLast(6).lowercase()}"
       val root: String = loaded.value?.projects?.find { it.id == row.projectId }?.workspaceRoot
         ?: directory.toString()
       val path: String = fixtureWorktreePath(root, branch)
       val steps: List<FixtureSetupStep> =
-        fixtureSetupSteps(threadId, strategy.baseRef, branch, path, Instant.now())
+        fixtureSetupSteps(threadId, strategy.baseRef ?: "main", branch, path, Instant.now())
       val stream: MutableStateFlow<WorktreeSetupSnapshot?> = setupOf(threadId)
       updateRow(threadId) { it.copy(status = "running", updatedAt = now) }
       setupJobs[threadId]?.cancel()

@@ -70,7 +70,6 @@ import io.github.xxfast.t3code.protocol.generated.TerminalAttachInput
 import io.github.xxfast.t3code.protocol.generated.TerminalAttachStreamEvent
 import io.github.xxfast.t3code.protocol.generated.ThreadLaunchInput
 import io.github.xxfast.t3code.protocol.generated.ThreadLaunchResult
-import io.github.xxfast.t3code.protocol.generated.ThreadLaunchWorkspaceStrategy
 import io.github.xxfast.t3code.protocol.generated.ThreadSearchMatch
 import io.github.xxfast.t3code.protocol.generated.ThreadTokenUsageSnapshot
 import io.github.xxfast.t3code.protocol.generated.TurnItem
@@ -1079,7 +1078,7 @@ class FixtureClientTest {
       modelSelection = before.modelSelection,
       runtimeMode = before.runtimeMode,
       interactionMode = before.interactionMode,
-      workspaceStrategy = ThreadLaunchWorkspaceStrategy.Worktree(baseRef = "main"),
+      workspaceStrategy = ThreadLaunchInput.WorkspaceStrategy.Worktree(baseRef = "main"),
       initialMessage = ThreadLaunchInput.InitialMessage(
         messageId = "m1",
         text = "hello from a worktree",
@@ -1128,7 +1127,7 @@ class FixtureClientTest {
         modelSelection = before.modelSelection,
         runtimeMode = before.runtimeMode,
         interactionMode = before.interactionMode,
-        workspaceStrategy = ThreadLaunchWorkspaceStrategy.Worktree(baseRef = "main"),
+        workspaceStrategy = ThreadLaunchInput.WorkspaceStrategy.Worktree(baseRef = "main"),
         initialMessage = ThreadLaunchInput.InitialMessage(
           messageId = "m2",
           text = "never",
