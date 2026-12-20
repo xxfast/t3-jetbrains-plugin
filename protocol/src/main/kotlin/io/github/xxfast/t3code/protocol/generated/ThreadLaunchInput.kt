@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -17,6 +17,7 @@ public data class ThreadLaunchInput(
   val runtimeMode: String,
   val interactionMode: String,
   val workspaceStrategy: ThreadLaunchWorkspaceStrategy,
+  val group: ThreadGroup? = null,
   val initialMessage: ThreadLaunchInput.InitialMessage? = null,
 ) {
   @Serializable

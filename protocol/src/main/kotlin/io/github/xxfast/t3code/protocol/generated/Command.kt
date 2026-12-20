@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -43,13 +43,17 @@ public sealed interface Command {
     val threadId: String,
     val projectId: String,
     val title: String,
+    val titleRenamed: Boolean? = null,
     val modelSelection: ModelSelection,
     val runtimeMode: String,
     val interactionMode: String,
     val branch: String?,
     val worktreePath: String?,
+    val toolOverrides: ThreadToolOverrides? = null,
+    val group: ThreadGroup? = null,
     val linkOrigin: LinkOrigin? = null,
     val delegatedFrom: LinkedSender? = null,
+    val workflowRun: WorkflowOrigin? = null,
     val importedNativeThread: Command.ThreadCreate.ImportedNativeThread? = null,
     val initialMessage: Command.ThreadCreate.InitialMessage? = null,
   ) : Command {
@@ -75,6 +79,8 @@ public sealed interface Command {
       val titleSeed: String? = null,
       val scheduledTaskId: String? = null,
       val senderThreadId: String? = null,
+      // TODO(contracts): object with no declared properties
+      val outputSchema: JsonObject? = null,
       val workspaceStrategy: ThreadLaunchWorkspaceStrategy? = null,
     )
   }
@@ -194,6 +200,24 @@ public sealed interface Command {
   ) : Command
 
   @Serializable
+  public data class ThreadGroupSet(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.group.set",
+    override val commandId: String,
+    val threadId: String,
+    val group: ThreadGroup?,
+    val expectedGroup: ThreadGroup? = null,
+  ) : Command
+
+  @Serializable
+  public data class ThreadToolOverridesSet(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS)
+    override val type: String = "thread.tool-overrides.set",
+    override val commandId: String,
+    val threadId: String,
+    val toolOverrides: ThreadToolOverrides,
+  ) : Command
+
+  @Serializable
   public data class ThreadPinReorder(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "thread.pin.reorder",
     override val commandId: String,
@@ -283,6 +307,7 @@ public sealed interface Command {
     val host: String,
     val repository: String,
     val number: Long,
+    val url: String? = null,
     val snapshot: ThreadPullRequestSnapshot,
     val stack: ThreadPullRequestStack?,
   ) : Command
@@ -326,6 +351,7 @@ public sealed interface Command {
     val watching: Boolean,
     val until: String? = null,
     val checksPending: Boolean? = null,
+    val expectedEndedWatch: String? = null,
     val link: Command.CommandThreadPullRequestWatch.Link? = null,
   ) : Command {
     @Serializable
@@ -416,6 +442,8 @@ public sealed interface Command {
     val linkedSender: LinkedSender? = null,
     val idleCompaction: String? = null,
     val freshContext: Boolean? = null,
+    // TODO(contracts): object with no declared properties
+    val outputSchema: JsonObject? = null,
     override val commandId: String,
     val threadId: String,
     val messageId: String,
@@ -432,6 +460,7 @@ public sealed interface Command {
     val steerFollowUpAfterRunOrdinal: Long? = null,
     val usageLimitRecoveryRequestId: String? = null,
     val deliveryIntent: String? = null,
+    val explicitQueue: Boolean? = null,
     val delegatedCompletion: Command.MessageDispatch.DelegatedCompletion? = null,
     val dispatchMode: Command.MessageDispatch.DispatchMode,
   ) : Command {
@@ -653,6 +682,7 @@ public sealed interface Command {
   @Serializable
   public data class QueuedRunEdit(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "queued-run.edit",
+    val modelSelection: ModelSelection? = null,
     val context: MessageContext? = null,
     override val commandId: String,
     val threadId: String,
@@ -673,6 +703,8 @@ public sealed interface Command {
     val answers: JsonObject? = null,
     val attachmentsByQuestionId:
         Map<String, List<Command.RuntimeRequestRespond.AttachmentsByQuestionIdItem>>? = null,
+    val createdBy: String? = null,
+    val creationSource: String? = null,
   ) : Command {
     @Serializable(with = AttachmentsByQuestionIdItem.AttachmentsByQuestionIdItemSerializer::class)
     public sealed interface AttachmentsByQuestionIdItem {
@@ -898,6 +930,8 @@ public object CommandSerializer : KSerializer<Command> {
       "thread.pin" -> Command.ThreadPin.serializer()
       "thread.unpin" -> Command.ThreadUnpin.serializer()
       "thread.tag.set" -> Command.ThreadTagSet.serializer()
+      "thread.group.set" -> Command.ThreadGroupSet.serializer()
+      "thread.tool-overrides.set" -> Command.ThreadToolOverridesSet.serializer()
       "thread.pin.reorder" -> Command.ThreadPinReorder.serializer()
       "thread.active.reorder" -> Command.ThreadActiveReorder.serializer()
       "thread.visit" -> Command.CommandThreadVisit.serializer()
@@ -976,6 +1010,9 @@ public object CommandSerializer : KSerializer<Command> {
       is Command.ThreadPin -> Command.ThreadPin.serializer().serialize(encoder, value)
       is Command.ThreadUnpin -> Command.ThreadUnpin.serializer().serialize(encoder, value)
       is Command.ThreadTagSet -> Command.ThreadTagSet.serializer().serialize(encoder, value)
+      is Command.ThreadGroupSet -> Command.ThreadGroupSet.serializer().serialize(encoder, value)
+      is Command.ThreadToolOverridesSet ->
+        Command.ThreadToolOverridesSet.serializer().serialize(encoder, value)
       is Command.ThreadPinReorder -> Command.ThreadPinReorder.serializer().serialize(encoder, value)
       is Command.ThreadActiveReorder ->
         Command.ThreadActiveReorder.serializer().serialize(encoder, value)

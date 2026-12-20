@@ -148,6 +148,8 @@ class BackgroundWorkLogicTest {
       nativeItemId = null,
       runId = null,
       awaited = null,
+      needsUserAction = null,
+      needsUserActionAt = null,
       kind = "scheduled",
       raw = JsonObject(emptyMap()),
     )

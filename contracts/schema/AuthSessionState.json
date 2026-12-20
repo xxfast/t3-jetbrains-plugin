@@ -63,9 +63,7 @@
               "relay:configure"
             ]
           },
-          {
-            "type": "null"
-          }
+          {}
         ]
       }
     },
@@ -76,6 +74,9 @@
         "bearer-access-token",
         "dpop-access-token"
       ]
+    },
+    "sessionId": {
+      "type": "string"
     },
     "expiresAt": {
       "type": "string"

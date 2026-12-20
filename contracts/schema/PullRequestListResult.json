@@ -25,7 +25,7 @@
     "errors": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/IssueListProjectError"
+        "$ref": "#/$defs/PullRequestListProjectError"
       }
     },
     "truncated": {
@@ -129,26 +129,6 @@
       "required": [
         "name",
         "color"
-      ],
-      "additionalProperties": true
-    },
-    "IssueListProjectError": {
-      "type": "object",
-      "properties": {
-        "projectId": {
-          "type": "string"
-        },
-        "projectTitle": {
-          "type": "string"
-        },
-        "message": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "projectId",
-        "projectTitle",
-        "message"
       ],
       "additionalProperties": true
     },
@@ -300,6 +280,20 @@
               "type": "null"
             }
           ]
+        },
+        "visibility": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "public",
+                "private"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -323,6 +317,45 @@
         "updatedAt",
         "viewerReviewRequested",
         "labels"
+      ],
+      "additionalProperties": true
+    },
+    "PullRequestListProjectError": {
+      "type": "object",
+      "properties": {
+        "projectId": {
+          "type": "string"
+        },
+        "projectTitle": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "missing-tool",
+                "unauthenticated",
+                "forbidden",
+                "rate-limited",
+                "not-found",
+                "unreachable",
+                "invalid"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "projectId",
+        "projectTitle",
+        "message"
       ],
       "additionalProperties": true
     },
@@ -360,9 +393,7 @@
                       "approve-workflows"
                     ]
                   },
-                  {
-                    "type": "null"
-                  }
+                  {}
                 ]
               }
             },

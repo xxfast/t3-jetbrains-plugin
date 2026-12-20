@@ -95,9 +95,7 @@
                   "full-access"
                 ]
               },
-              {
-                "type": "null"
-              }
+              {}
             ]
           }
         },
@@ -319,6 +317,9 @@
     "modelsRetained": {
       "type": "boolean"
     },
+    "modelsIncomplete": {
+      "type": "boolean"
+    },
     "updateRequiredModels": {
       "type": "array",
       "items": {
@@ -463,6 +464,19 @@
               "type": "null"
             }
           ]
+        },
+        "role": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "mode"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -487,6 +501,9 @@
               "type": "null"
             }
           ]
+        },
+        "optionProfileId": {
+          "type": "string"
         }
       },
       "additionalProperties": true
@@ -596,7 +613,8 @@
             {
               "type": "string",
               "enum": [
-                "reasoning"
+                "reasoning",
+                "mode"
               ]
             },
             {
@@ -882,6 +900,16 @@
             }
           ]
         },
+        "supportsAudioInput": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "capabilities": {
           "anyOf": [
             {
@@ -974,9 +1002,7 @@
                   {
                     "$ref": "#/$defs/ServerProviderResetCreditOption"
                   },
-                  {
-                    "type": "null"
-                  }
+                  {}
                 ]
               }
             },
@@ -1248,9 +1274,7 @@
               {
                 "$ref": "#/$defs/ServerProviderUsageWindow"
               },
-              {
-                "type": "null"
-              }
+              {}
             ]
           }
         },
@@ -1301,6 +1325,19 @@
                 "url"
               ],
               "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "needsUsageAccess": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
             },
             {
               "type": "null"

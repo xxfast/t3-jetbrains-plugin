@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -71,6 +71,7 @@ public sealed interface TerminalAttachStreamEvent {
     val terminalId: String,
     val sequence: Long? = null,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "cleared",
+    val pendingControlSequence: String? = null,
   ) : TerminalAttachStreamEvent
 
   @Serializable

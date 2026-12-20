@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -12,4 +12,7 @@ public data class SubscribeShellInput(
   val requestCompletionMarker: Boolean? = null,
   val omitIdleSubagents: Boolean? = null,
   val omitOlderSettled: Boolean? = null,
+  val compactShell: Boolean? = null,
+  val compactIds: Boolean? = null,
+  val acceptShellDeltas: Boolean? = null,
 )

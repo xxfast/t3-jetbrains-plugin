@@ -70,7 +70,7 @@
         "sizeBytes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 52428800
+          "maximum": 2147483648
         },
         "source": {
           "anyOf": [
@@ -81,6 +81,11 @@
               "type": "null"
             }
           ]
+        },
+        "fullSizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
         }
       },
       "required": [

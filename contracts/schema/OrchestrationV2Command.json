@@ -85,6 +85,16 @@
         "title": {
           "type": "string"
         },
+        "titleRenamed": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "modelSelection": {
           "$ref": "#/$defs/ModelSelection"
         },
@@ -124,6 +134,26 @@
             }
           ]
         },
+        "toolOverrides": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThreadToolOverrides"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThreadGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "linkOrigin": {
           "anyOf": [
             {
@@ -138,6 +168,16 @@
           "anyOf": [
             {
               "$ref": "#/$defs/OrchestrationV2LinkedSender"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workflowRun": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OrchestrationV2WorkflowOrigin"
             },
             {
               "type": "null"
@@ -244,6 +284,16 @@
                   "anyOf": [
                     {
                       "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "outputSchema": {
+                  "anyOf": [
+                    {
+                      "type": "object"
                     },
                     {
                       "type": "null"
@@ -723,6 +773,84 @@
         "type": {
           "type": "string",
           "enum": [
+            "thread.group.set"
+          ]
+        },
+        "commandId": {
+          "type": "string"
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThreadGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expectedGroup": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/ThreadGroup"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "commandId",
+        "threadId",
+        "group"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "thread.tool-overrides.set"
+          ]
+        },
+        "commandId": {
+          "type": "string"
+        },
+        "threadId": {
+          "type": "string"
+        },
+        "toolOverrides": {
+          "$ref": "#/$defs/ThreadToolOverrides"
+        }
+      },
+      "required": [
+        "type",
+        "commandId",
+        "threadId",
+        "toolOverrides"
+      ],
+      "additionalProperties": true
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
             "thread.pin.reorder"
           ]
         },
@@ -1145,6 +1273,16 @@
           "minimum": 1,
           "maximum": 9007199254740991
         },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "snapshot": {
           "$ref": "#/$defs/ThreadPullRequestSnapshot"
         },
@@ -1320,6 +1458,23 @@
           "anyOf": [
             {
               "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "expectedEndedWatch": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
             },
             {
               "type": "null"
@@ -1765,6 +1920,16 @@
             }
           ]
         },
+        "outputSchema": {
+          "anyOf": [
+            {
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "commandId": {
           "type": "string"
         },
@@ -1906,6 +2071,19 @@
                 "auto",
                 "steer",
                 "restart"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "explicitQueue": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
               ]
             },
             {
@@ -2436,6 +2614,16 @@
             "queued-run.edit"
           ]
         },
+        "modelSelection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModelSelection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "context": {
           "anyOf": [
             {
@@ -2554,6 +2742,38 @@
                 },
                 "maxItems": 100
               }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdBy": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "user",
+                "agent",
+                "system"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "creationSource": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "web",
+                "mobile",
+                "mcp",
+                "provider",
+                "server"
+              ]
             },
             {
               "type": "null"
@@ -3129,7 +3349,7 @@
         "sizeBytes": {
           "type": "integer",
           "minimum": 1,
-          "maximum": 52428800
+          "maximum": 2147483648
         },
         "source": {
           "anyOf": [
@@ -3140,6 +3360,11 @@
               "type": "null"
             }
           ]
+        },
+        "fullSizeBytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483648
         }
       },
       "required": [
@@ -3221,6 +3446,18 @@
         "name",
         "mimeType",
         "sizeBytes"
+      ],
+      "additionalProperties": true
+    },
+    "EnvironmentSpeechModelLinkRequest": {
+      "type": "object",
+      "properties": {
+        "path": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
       ],
       "additionalProperties": true
     },
@@ -3321,7 +3558,26 @@
         "model": {},
         "options": {
           "anyOf": [
-            {},
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/ProviderOptionSelection"
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             {
               "type": "null"
             }
@@ -3424,6 +3680,19 @@
               "type": "null"
             }
           ]
+        },
+        "adopted": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -3457,6 +3726,16 @@
       "properties": {
         "source": {
           "$ref": "#/$defs/OrchestrationV2NotificationSource"
+        },
+        "sourceRunId": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "outcome": {
           "type": "string",
@@ -3905,6 +4184,9 @@
               "type": "null"
             }
           ]
+        },
+        "verificationUrl": {
+          "type": "string"
         }
       },
       "required": [
@@ -4016,6 +4298,19 @@
                 "pagesUsed"
               ],
               "additionalProperties": true
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "claudeDeliveredAppContext": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              }
             },
             {
               "type": "null"
@@ -4169,6 +4464,21 @@
                   "type": "null"
                 }
               ]
+            },
+            "repositories": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/EnvironmentSpeechModelLinkRequest"
+                  },
+                  "maxItems": 128,
+                  "description": "Tracked Git folders to give a worktree. Default: all, or none above 8."
+                },
+                {
+                  "type": "null"
+                }
+              ]
             }
           },
           "required": [
@@ -4178,6 +4488,30 @@
           "additionalProperties": true
         }
       ]
+    },
+    "OrchestrationV2WorkflowOrigin": {
+      "type": "object",
+      "properties": {
+        "environmentId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "environmentId",
+        "runId",
+        "workflow",
+        "step"
+      ],
+      "additionalProperties": true
     },
     "PastedTextAttachmentSource": {
       "type": "object",
@@ -4191,6 +4525,29 @@
       },
       "required": [
         "_tag"
+      ],
+      "additionalProperties": true
+    },
+    "ProviderOptionSelection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
       ],
       "additionalProperties": true
     },
@@ -4496,6 +4853,22 @@
         "capturedAt",
         "appName",
         "windowTitle"
+      ],
+      "additionalProperties": true
+    },
+    "ThreadGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
       ],
       "additionalProperties": true
     },
@@ -4821,6 +5194,24 @@
       "required": [
         "status"
       ],
+      "additionalProperties": true
+    },
+    "ThreadToolOverrides": {
+      "type": "object",
+      "properties": {
+        "mcpServers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "skills": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
       "additionalProperties": true
     }
   }

@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -42,6 +42,8 @@ public data class ThreadShell(
   val historyOrigin: String? = null,
   val linkOrigin: LinkOrigin? = null,
   val delegatedFrom: LinkedSender? = null,
+  val workflowRun: WorkflowOrigin? = null,
+  val handoff: ThreadHandoff? = null,
   val latestRunId: String?,
   val latestRunRequestedAt: String? = null,
   val latestRunStartedAt: String? = null,
@@ -64,6 +66,7 @@ public data class ThreadShell(
   val latestUserAuthoredMessageAt: String? = null,
   val hasActionableProposedPlan: Boolean,
   val pendingBackgroundTasks: List<PendingBackgroundTask>? = null,
+  val runningSubagentCount: Long? = null,
   val providerInstanceHistory: List<String>? = null,
   val goal: ProviderGoal? = null,
   val itemCount: Long,
@@ -81,7 +84,10 @@ public data class ThreadShell(
   val autoSettleDisabledAt: String? = null,
   val pinOrderKey: String? = null,
   val activeOrderKey: String? = null,
+  val activeOrderAt: String? = null,
   val tags: List<String>? = null,
+  val group: ThreadGroup? = null,
+  val toolOverrides: ThreadToolOverrides? = null,
   val lastVisitedAt: String? = null,
   val opens: ThreadOpens? = null,
   val titleRegeneration: ThreadTitleRegeneration? = null,

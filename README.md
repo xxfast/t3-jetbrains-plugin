@@ -1,4 +1,7 @@
-# T3 Code for JetBrains
+# T3 Code Client
+
+[![Version](https://img.shields.io/jetbrains/plugin/v/37361)](https://plugins.jetbrains.com/plugin/37361-t3-code-client)
+[![Downloads](https://img.shields.io/jetbrains/plugin/d/37361)](https://plugins.jetbrains.com/plugin/37361-t3-code-client)
 
 A native JetBrains plugin for [T3 Code](https://github.com/pingdotgg/t3code). Threads, tool calls and
 permission prompts in a tool window; files, diffs and terminals in the IDE you already have.
@@ -13,10 +16,10 @@ Unofficial. Built for my own use, published in case it's useful to others.
 
 ## Status
 
-0.1.0 is the first release. Built and tested on IntelliJ IDEA, against T3 Code 0.1.2. Android
-Studio and Rider are checked by the plugin verifier on every build. Android Studio 2026.1 was
-also opened by hand (2026-10-27, the design harness): the Sidebar, the Chat View, Thread
-Details, sending and the composer banners all worked; Rider hasn't been tried by hand yet.
+0.2.0 is the current release, on the
+[Marketplace](https://plugins.jetbrains.com/plugin/37361-t3-code-client). Built and tested on
+IntelliJ IDEA; its contracts match T3 Code 0.1.16. Android Studio and Rider are checked by the
+plugin verifier on every build, and both were tried by hand for 0.2 (#66).
 Other IDEs on IntelliJ Platform 2025.3 and later share IDEA's platform build and should work;
 report it if one doesn't.
 What each release adds is in its [release notes](https://github.com/xxfast/t3-jetbrains-plugin/releases);
@@ -24,13 +27,15 @@ what's next is in the [milestones](https://github.com/xxfast/t3-jetbrains-plugin
 
 ## Install
 
-1. Download the zip from [Releases](https://github.com/xxfast/t3-jetbrains-plugin/releases).
-2. Settings > Plugins > gear > Install Plugin from Disk, pick the zip.
-3. In T3's desktop app, Settings > Connections, make a pairing code or link. Paste it into the
+1. Settings > Plugins > Marketplace, search for
+   [T3 Code Client](https://plugins.jetbrains.com/plugin/37361-t3-code-client) and install it.
+   Or grab the zip from [Releases](https://github.com/xxfast/t3-jetbrains-plugin/releases) and
+   Settings > Plugins > gear > Install Plugin from Disk.
+2. In T3's desktop app, Settings > Connections, make a pairing code or link. Paste it into the
    banner in the T3 Sidebar tool window, or Settings > Tools > T3 Code > Pair.
-4. The server URL defaults to the desktop app's `http://127.0.0.1:3773`. Change it in
+3. The server URL defaults to the desktop app's `http://127.0.0.1:3773`. Change it in
    Settings > Tools > T3 Code for any other server.
-5. Paired before and a control is locked, the branch picker say? The plugin asked for fewer scopes
+4. Paired before and a control is locked, the branch picker say? The plugin asked for fewer scopes
    back then. Settings > Tools > T3 Code > Forget, then pair again.
 
 ## Why
@@ -54,7 +59,7 @@ client is a supported shape, not a hack.
 
 | Module | What |
 | --- | --- |
-| `:protocol` | Plain Kotlin client for the T3 server. No IDE dependency. Reusable for a CLI or anything else, see [Protocol](#protocol). |
+| `:protocol` | Plain Kotlin client for the T3 server. No IDE dependency, not published on its own. |
 | `:plugin` | The JetBrains plugin. Jewel UI on top of `:protocol`. |
 | `:cli` | A tiny command-line client on `:protocol` alone, see [CLI](#cli). |
 | `contracts/` | Pinned upstream version and the schema generator. |
@@ -67,15 +72,6 @@ Targets IntelliJ Platform 2025.3 and later, so IDEA, Android Studio, WebStorm, R
 `:cli` pairs, lists threads and tails one using nothing but `:protocol`, a proof that the client
 holds up without an IDE. Run it with `./gradlew :cli:run --args="threads"`, more in
 [`cli/README.md`](cli/README.md).
-
-## Protocol
-
-`:protocol` publishes to Maven Central as `io.github.xxfast:t3code-protocol`, same version as the
-plugin, JDK 21 bytecode. Its POM declares no dependencies, they're `compileOnly` so the plugin
-picks where they come from. Bring your own `kotlin-stdlib`, `kotlinx-coroutines-core` and
-`kotlinx-serialization-json` (versions in `gradle/libs.versions.toml`), as
-[`:cli`](cli/build.gradle.kts) does. `generated/` is generated from upstream, see
-[`contracts/`](contracts/README.md).
 
 ## Roadmap
 

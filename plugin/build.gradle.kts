@@ -102,14 +102,30 @@ tasks.test {
 intellijPlatform {
   pluginConfiguration {
     id = "io.github.xxfast.t3code"
-    name = "T3 Code"
+    // Not "T3 Code": T3 Tools never answered, and a bare name reads as the official plugin
+    name = "T3 Code Client"
     version = project.version.toString()
     description = """
-      Unofficial native client for <a href="https://github.com/pingdotgg/t3code">T3 Code</a>.
-      Pair with a running T3 server, work its threads from the T3 Sidebar and T3 Chat View tool
-      windows, and open the files, diffs and terminals they touch in the IDE.
+      A native client for <a href="https://github.com/pingdotgg/t3code">T3 Code</a>.
+      Unofficial, not affiliated with T3 Tools.
+      <p>
+      Pair with a running T3 server and work its threads from the IDE: the T3 Sidebar lists
+      them, each one opens in a T3 Chat View tab, and T3 Thread Details shows its lineage,
+      workspace and servers. Files, diffs and terminals the agent touches open in the IDE you
+      already have, not in a web view.
+      </p>
     """.trimIndent()
     changeNotes = """
+      <b>0.2.0</b>
+      <ul>
+        <li>Works with T3 Code 0.1.16.</li>
+        <li>Sidebar: drag to reorder, multi-select and bulk actions, search, keyboard navigation, a Working shelf and the new shelves.</li>
+        <li>ChatView: syntax highlighting, find, a timeline minimap, subagents, tasks and background work, error and usage limit banners.</li>
+        <li>Composer: queued messages, steering by default, private secret prompts, SVG attachments, pull requests under <code>#</code>.</li>
+        <li>T3 Thread Details: lineage, automations, workspace, version control and running servers.</li>
+        <li>Scheduled tasks, device and preview panes, a T3 command palette, notifications in the IDE's event log.</li>
+        <li>Offline mode shows the last snapshot while the server is away.</li>
+      </ul>
       <b>0.1.0</b>
       <ul>
         <li>Pair with a T3 Code server using a pairing code or link.</li>
@@ -123,6 +139,7 @@ intellijPlatform {
     """.trimIndent()
     vendor {
       name = "xxfast"
+      url = "https://github.com/xxfast/t3-jetbrains-plugin"
     }
     ideaVersion {
       sinceBuild = "253"

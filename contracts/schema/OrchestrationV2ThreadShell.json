@@ -269,6 +269,26 @@
         }
       ]
     },
+    "workflowRun": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OrchestrationV2WorkflowOrigin"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "handoff": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OrchestrationV2ThreadHandoff"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "latestRunId": {
       "anyOf": [
         {
@@ -584,6 +604,18 @@
         }
       ]
     },
+    "runningSubagentCount": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "providerInstanceHistory": {
       "anyOf": [
         {
@@ -807,6 +839,23 @@
         }
       ]
     },
+    "activeOrderAt": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "tags": {
       "anyOf": [
         {
@@ -814,6 +863,33 @@
           "items": {
             "type": "string"
           }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "group": {
+      "anyOf": [
+        {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThreadGroup"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "toolOverrides": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ThreadToolOverrides"
         },
         {
           "type": "null"
@@ -1033,7 +1109,26 @@
         "model": {},
         "options": {
           "anyOf": [
-            {},
+            {
+              "anyOf": [
+                {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/ProviderOptionSelection"
+                      }
+                    },
+                    {
+                      "type": "object"
+                    }
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             {
               "type": "null"
             }
@@ -1076,6 +1171,16 @@
           "type": "string"
         },
         "sideChat": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "workflowStep": {
           "anyOf": [
             {
               "type": "boolean"
@@ -1181,6 +1286,19 @@
                 "auto-accept-edits",
                 "auto",
                 "full-access"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "adopted": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
               ]
             },
             {
@@ -1300,6 +1418,29 @@
                   "enum": [
                     true
                   ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserAction": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserActionAt": {
+              "anyOf": [
+                {
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -1428,6 +1569,29 @@
                 }
               ]
             },
+            "needsUserAction": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserActionAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "kind": {
               "type": "string",
               "enum": [
@@ -1524,6 +1688,29 @@
                   "enum": [
                     true
                   ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserAction": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserActionAt": {
+              "anyOf": [
+                {
+                  "type": "string"
                 },
                 {
                   "type": "null"
@@ -1632,6 +1819,29 @@
                 }
               ]
             },
+            "needsUserAction": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserActionAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "kind": {
               "type": "string",
               "enum": [
@@ -1734,6 +1944,29 @@
                 }
               ]
             },
+            "needsUserAction": {
+              "anyOf": [
+                {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "needsUserActionAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
             "kind": {
               "anyOf": [
                 {
@@ -1819,6 +2052,19 @@
             "complete"
           ]
         },
+        "resumeOnWake": {
+          "anyOf": [
+            {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "tokensUsed": {
           "anyOf": [
             {
@@ -1891,11 +2137,228 @@
       ],
       "additionalProperties": true
     },
+    "OrchestrationV2ThreadHandoff": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending"
+              ]
+            },
+            "handoffId": {
+              "type": "string"
+            },
+            "environmentId": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "projectId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "continuationPrompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "acceptedAt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "state",
+            "handoffId",
+            "environmentId",
+            "label"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "departing"
+              ]
+            },
+            "handoffId": {
+              "type": "string"
+            },
+            "environmentId": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "projectId": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "continuationPrompt": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "confirmingImport": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "sentBundle": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "type": "string"
+                },
+                "branch": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tip": {
+                  "type": "string"
+                },
+                "snapshot": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "attachmentId",
+                "branch",
+                "tip",
+                "snapshot"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "required": [
+            "state",
+            "handoffId",
+            "environmentId",
+            "label"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "departed"
+              ]
+            },
+            "handoffId": {
+              "type": "string"
+            },
+            "environmentId": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "threadId": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "handoffId",
+            "environmentId",
+            "label",
+            "threadId"
+          ],
+          "additionalProperties": true
+        },
+        {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "failed"
+              ]
+            },
+            "handoffId": {
+              "type": "string"
+            },
+            "environmentId": {
+              "type": "string"
+            },
+            "label": {
+              "type": "string"
+            },
+            "lastError": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "state",
+            "handoffId",
+            "environmentId",
+            "label",
+            "lastError"
+          ],
+          "additionalProperties": true
+        }
+      ]
+    },
     "OrchestrationV2ThreadOpens": {
       "type": "object",
       "properties": {
         "openedAt": {
           "type": "number"
+        },
+        "scoredAt": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
         },
         "score": {
           "type": "number",
@@ -1927,6 +2390,69 @@
         "openedAt",
         "score",
         "picks"
+      ],
+      "additionalProperties": true
+    },
+    "OrchestrationV2WorkflowOrigin": {
+      "type": "object",
+      "properties": {
+        "environmentId": {
+          "type": "string"
+        },
+        "runId": {
+          "type": "string"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "step": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "environmentId",
+        "runId",
+        "workflow",
+        "step"
+      ],
+      "additionalProperties": true
+    },
+    "ProviderOptionSelection": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "value"
+      ],
+      "additionalProperties": true
+    },
+    "ThreadGroup": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
       ],
       "additionalProperties": true
     },
@@ -2571,6 +3097,24 @@
         "requestId",
         "startedAt"
       ],
+      "additionalProperties": true
+    },
+    "ThreadToolOverrides": {
+      "type": "object",
+      "properties": {
+        "mcpServers": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "skills": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        }
+      },
       "additionalProperties": true
     }
   }

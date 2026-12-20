@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -17,6 +17,7 @@ public data class WorktreeSetupSnapshot(
   val stages: List<WorktreeSetupStage>,
   val error: String?,
   val sequence: Long,
+  val attemptId: String? = null,
 ) {
   @Serializable
   public data class SetupScript(

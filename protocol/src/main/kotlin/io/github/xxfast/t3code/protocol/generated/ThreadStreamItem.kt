@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -47,6 +47,21 @@ public sealed interface ThreadStreamItem {
     val event: DomainEvent,
   ) : ThreadStreamItem
 
+  @Serializable
+  public data class TextDelta(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "text-delta",
+    val sequence: Long,
+    val target: String,
+    val id: String,
+    val mirrorItemId: String? = null,
+    val offset: Long,
+    val chunk: String,
+    val occurredAt: String,
+    val updatedAt: String? = null,
+    val mirrorUpdatedAt: String? = null,
+    val done: Boolean? = null,
+  ) : ThreadStreamItem
+
   /** A variant this build doesn't know. [raw] is the whole object as received. */
   @Serializable(with = UnknownThreadStreamItemSerializer::class)
   public data class Unknown(
@@ -63,6 +78,7 @@ public object ThreadStreamItemSerializer : KSerializer<ThreadStreamItem> {
       "synchronized" -> ThreadStreamItem.Synchronized.serializer()
       "snapshot" -> ThreadStreamItem.Snapshot.serializer()
       "event" -> ThreadStreamItem.Event.serializer()
+      "text-delta" -> ThreadStreamItem.TextDelta.serializer()
       else -> ThreadStreamItem.Unknown.serializer()
     }
 
@@ -83,6 +99,8 @@ public object ThreadStreamItemSerializer : KSerializer<ThreadStreamItem> {
       is ThreadStreamItem.Snapshot ->
         ThreadStreamItem.Snapshot.serializer().serialize(encoder, value)
       is ThreadStreamItem.Event -> ThreadStreamItem.Event.serializer().serialize(encoder, value)
+      is ThreadStreamItem.TextDelta ->
+        ThreadStreamItem.TextDelta.serializer().serialize(encoder, value)
       is ThreadStreamItem.Unknown -> ThreadStreamItem.Unknown.serializer().serialize(encoder, value)
     }
   }

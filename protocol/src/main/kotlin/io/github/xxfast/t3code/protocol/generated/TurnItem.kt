@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -63,15 +63,18 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "notification",
     val source: NotificationSource,
+    val sourceRunId: String? = null,
     val outcome: String,
     val summary: String,
     val detail: String? = null,
+    val detailTruncated: Boolean? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -118,6 +121,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -144,6 +148,7 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "assistant_message",
     val phase: String? = null,
+    val delivery: String? = null,
     val messageId: String,
     val text: String,
     val textOmitted: Boolean? = null,
@@ -155,6 +160,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -181,6 +187,7 @@ public sealed interface TurnItem {
     override val updatedAt: String,
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "reasoning",
     val text: String,
+    val textOmitted: Boolean? = null,
     val streaming: Boolean,
   ) : TurnItem {
     @Serializable
@@ -188,6 +195,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -222,6 +230,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -256,6 +265,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -291,6 +301,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -329,6 +340,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -367,6 +379,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -400,6 +413,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -433,6 +447,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -464,6 +479,7 @@ public sealed interface TurnItem {
     val reason: String? = null,
     val fullAccessOverride: String? = null,
     val appName: String? = null,
+    val pushHooks: ProviderApprovalPushHooks? = null,
     val options: List<ProviderApprovalOption>? = null,
   ) : TurnItem {
     @Serializable
@@ -471,6 +487,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -507,6 +524,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -540,6 +558,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -572,6 +591,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -599,12 +619,20 @@ public sealed interface TurnItem {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "system_notice",
     val message: String,
     val level: String? = null,
+    val mcpSignIn: TurnItem.SystemNotice.McpSignIn? = null,
   ) : TurnItem {
     @Serializable
     public data class DeferredWork(
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
+    )
+
+    @Serializable
+    public data class McpSignIn(
+      val server: String,
+      val requested: Boolean? = null,
     )
   }
 
@@ -638,6 +666,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -673,6 +702,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -713,6 +743,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -746,6 +777,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
 
     @Serializable(with = Source.SourceSerializer::class)
@@ -862,6 +894,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -892,6 +925,7 @@ public sealed interface TurnItem {
     val url: String? = null,
     val placeholder: String? = null,
     val delivery: String? = null,
+    val fields: List<SecretRequestField>? = null,
     val secretStatus: String,
   ) : TurnItem {
     @Serializable
@@ -899,6 +933,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -941,6 +976,83 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
+    )
+  }
+
+  @Serializable
+  public data class FeedbackRequest(
+    val deferredWork: TurnItem.FeedbackRequest.DeferredWork? = null,
+    override val toolNonExecutionKind: String? = null,
+    override val toolSurface: String? = null,
+    val toolIcon: ToolActivityIcon? = null,
+    val toolSource: ToolActivitySource? = null,
+    override val id: String,
+    override val threadId: String,
+    override val runId: String?,
+    override val nodeId: String?,
+    override val providerThreadId: String?,
+    override val providerTurnId: String?,
+    val nativeItemRef: ProviderRef?,
+    override val parentItemId: String?,
+    override val ordinal: Long,
+    override val status: String,
+    override val title: String?,
+    override val startedAt: String?,
+    override val completedAt: String?,
+    override val updatedAt: String,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "feedback_request",
+    val preview: AgentFeedbackPreview,
+    val conversationTrace: AgentFeedbackTrace? = null,
+    val feedbackStatus: String,
+  ) : TurnItem {
+    @Serializable
+    public data class DeferredWork(
+      val cursor: String,
+      val itemCount: Long,
+      val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
+    )
+  }
+
+  @Serializable
+  public data class HandoffRequest(
+    val deferredWork: TurnItem.HandoffRequest.DeferredWork? = null,
+    override val toolNonExecutionKind: String? = null,
+    override val toolSurface: String? = null,
+    val toolIcon: ToolActivityIcon? = null,
+    val toolSource: ToolActivitySource? = null,
+    override val id: String,
+    override val threadId: String,
+    override val runId: String?,
+    override val nodeId: String?,
+    override val providerThreadId: String?,
+    override val providerTurnId: String?,
+    val nativeItemRef: ProviderRef?,
+    override val parentItemId: String?,
+    override val ordinal: Long,
+    override val status: String,
+    override val title: String?,
+    override val startedAt: String?,
+    override val completedAt: String?,
+    override val updatedAt: String,
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val type: String = "handoff_request",
+    val environmentId: String? = null,
+    val label: String? = null,
+    val projectId: String? = null,
+    val continuationPrompt: String? = null,
+    val handoffStatus: String,
+    val acceptedEnvironmentId: String? = null,
+    val acceptedLabel: String? = null,
+    val acceptedHandoffId: String? = null,
+    val failure: String? = null,
+  ) : TurnItem {
+    @Serializable
+    public data class DeferredWork(
+      val cursor: String,
+      val itemCount: Long,
+      val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -983,6 +1095,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -1021,6 +1134,7 @@ public sealed interface TurnItem {
       val cursor: String,
       val itemCount: Long,
       val lastOrdinal: Long,
+      val deferredTurn: Boolean? = null,
     )
   }
 
@@ -1075,6 +1189,8 @@ public object TurnItemSerializer : KSerializer<TurnItem> {
       "thread_created" -> TurnItem.ThreadCreated.serializer()
       "secret_request" -> TurnItem.SecretRequest.serializer()
       "link_request" -> TurnItem.LinkRequest.serializer()
+      "feedback_request" -> TurnItem.FeedbackRequest.serializer()
+      "handoff_request" -> TurnItem.HandoffRequest.serializer()
       "subagent" -> TurnItem.TurnItemSubagent.serializer()
       "dynamic_tool" -> TurnItem.DynamicTool.serializer()
       else -> TurnItem.Unknown.serializer()
@@ -1122,6 +1238,8 @@ public object TurnItemSerializer : KSerializer<TurnItem> {
       is TurnItem.ThreadCreated -> TurnItem.ThreadCreated.serializer().serialize(encoder, value)
       is TurnItem.SecretRequest -> TurnItem.SecretRequest.serializer().serialize(encoder, value)
       is TurnItem.LinkRequest -> TurnItem.LinkRequest.serializer().serialize(encoder, value)
+      is TurnItem.FeedbackRequest -> TurnItem.FeedbackRequest.serializer().serialize(encoder, value)
+      is TurnItem.HandoffRequest -> TurnItem.HandoffRequest.serializer().serialize(encoder, value)
       is TurnItem.TurnItemSubagent ->
         TurnItem.TurnItemSubagent.serializer().serialize(encoder, value)
       is TurnItem.DynamicTool -> TurnItem.DynamicTool.serializer().serialize(encoder, value)

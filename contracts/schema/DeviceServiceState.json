@@ -469,6 +469,16 @@
         "deviceId": {
           "type": "string"
         },
+        "openedAs": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "platform": {
           "type": "string",
           "enum": [

@@ -55,6 +55,8 @@ keeps going.
   are nullable and default to `null`; optional arrays and maps default to empty. `NullOr` fields
   are nullable with no default.
 - Literal string enums stay `String`, so unknown values still decode.
+- Upstream's `ForwardCompatibleArray` exports its elements as `[T, {}]` after `v0.1.7` (`[T, null]`
+  before). In an array's items the `{}` reads as null, so the element is `T?`.
 - Unions of objects with a literal discriminator (`type`, `_tag`, `kind`, ...) become a sealed
   interface. Each branch gets its own class, and an `Unknown` branch carries the raw `JsonObject`.
   Upstream's catch-all members are left to `Unknown`.

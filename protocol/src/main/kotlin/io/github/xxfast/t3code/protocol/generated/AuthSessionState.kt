@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 package io.github.xxfast.t3code.protocol.generated
 
@@ -11,5 +11,6 @@ public data class AuthSessionState(
   val scopes: List<String> = emptyList(),
   val permissions: List<String?> = emptyList(),
   val sessionMethod: String? = null,
+  val sessionId: String? = null,
   val expiresAt: String? = null,
 )

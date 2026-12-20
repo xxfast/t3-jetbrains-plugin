@@ -26,6 +26,15 @@
     },
     "omitOlderSettled": {
       "type": "boolean"
+    },
+    "compactShell": {
+      "type": "boolean"
+    },
+    "compactIds": {
+      "type": "boolean"
+    },
+    "acceptShellDeltas": {
+      "type": "boolean"
     }
   },
   "additionalProperties": true

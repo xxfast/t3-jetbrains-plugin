@@ -1,6 +1,6 @@
 <idea-plugin>
   <id>io.github.xxfast.t3code</id>
-  <name>T3 Code</name>
+  <name>T3 Code Client</name>
   <vendor>xxfast</vendor>
 
   <dependencies>

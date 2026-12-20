@@ -1,4 +1,4 @@
-// Generated from v0.1.11 by contracts/generate.ts, do not edit.
+// Generated from v0.1.16 by contracts/generate.ts, do not edit.
 
 @file:OptIn(ExperimentalSerializationApi::class)
 
@@ -26,6 +26,7 @@ public sealed interface ShellStreamItem {
   @Serializable
   public data class Synchronized(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "synchronized",
+    val throughSequence: Long? = null,
   ) : ShellStreamItem
 
   @Serializable
@@ -34,10 +35,18 @@ public sealed interface ShellStreamItem {
   ) : ShellStreamItem
 
   @Serializable
+  public data class Cursor(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "cursor",
+    val sequence: Long,
+  ) : ShellStreamItem
+
+  @Serializable
   public data class Snapshot(
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "snapshot",
     val snapshot: ShellSnapshot,
     val resolvedRepositoryIdentityRoots: List<String> = emptyList(),
+    val compactShell: Boolean? = null,
+    val idTable: Boolean? = null,
   ) : ShellStreamItem
 
   @Serializable
@@ -45,6 +54,7 @@ public sealed interface ShellStreamItem {
     @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "project.updated",
     val sequence: Long,
     val project: ProjectShell,
+    val compactShell: Boolean? = null,
   ) : ShellStreamItem
 
   @Serializable
@@ -60,6 +70,16 @@ public sealed interface ShellStreamItem {
     val sequence: Long,
     val location: String,
     val thread: ThreadShell,
+    val compactShell: Boolean? = null,
+  ) : ShellStreamItem
+
+  @Serializable
+  public data class ThreadPatched(
+    @EncodeDefault(EncodeDefault.Mode.ALWAYS) override val kind: String = "thread.patched",
+    val sequence: Long,
+    val location: String,
+    val threadId: String,
+    val patch: ThreadShellPatch,
   ) : ShellStreamItem
 
   @Serializable
@@ -85,10 +105,12 @@ public object ShellStreamItemSerializer : KSerializer<ShellStreamItem> {
     when (element["kind"]?.jsonPrimitive?.contentOrNull) {
       "synchronized" -> ShellStreamItem.Synchronized.serializer()
       "snapshot-required" -> ShellStreamItem.SnapshotRequired.serializer()
+      "cursor" -> ShellStreamItem.Cursor.serializer()
       "snapshot" -> ShellStreamItem.Snapshot.serializer()
       "project.updated" -> ShellStreamItem.ProjectUpdated.serializer()
       "project.removed" -> ShellStreamItem.ProjectRemoved.serializer()
       "thread.updated" -> ShellStreamItem.ThreadUpdated.serializer()
+      "thread.patched" -> ShellStreamItem.ThreadPatched.serializer()
       "thread.removed" -> ShellStreamItem.ThreadRemoved.serializer()
       else -> ShellStreamItem.Unknown.serializer()
     }
@@ -109,6 +131,7 @@ public object ShellStreamItemSerializer : KSerializer<ShellStreamItem> {
         ShellStreamItem.Synchronized.serializer().serialize(encoder, value)
       is ShellStreamItem.SnapshotRequired ->
         ShellStreamItem.SnapshotRequired.serializer().serialize(encoder, value)
+      is ShellStreamItem.Cursor -> ShellStreamItem.Cursor.serializer().serialize(encoder, value)
       is ShellStreamItem.Snapshot -> ShellStreamItem.Snapshot.serializer().serialize(encoder, value)
       is ShellStreamItem.ProjectUpdated ->
         ShellStreamItem.ProjectUpdated.serializer().serialize(encoder, value)
@@ -116,6 +139,8 @@ public object ShellStreamItemSerializer : KSerializer<ShellStreamItem> {
         ShellStreamItem.ProjectRemoved.serializer().serialize(encoder, value)
       is ShellStreamItem.ThreadUpdated ->
         ShellStreamItem.ThreadUpdated.serializer().serialize(encoder, value)
+      is ShellStreamItem.ThreadPatched ->
+        ShellStreamItem.ThreadPatched.serializer().serialize(encoder, value)
       is ShellStreamItem.ThreadRemoved ->
         ShellStreamItem.ThreadRemoved.serializer().serialize(encoder, value)
       is ShellStreamItem.Unknown -> ShellStreamItem.Unknown.serializer().serialize(encoder, value)

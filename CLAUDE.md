@@ -28,7 +28,9 @@ Working an item:
 
 Don't relitigate these. Change them only if the user asks.
 
-- Plugin ID `io.github.xxfast.t3code`, Gradle group `io.github.xxfast`, Marketplace name "T3 Code".
+- Plugin ID `io.github.xxfast.t3code`, Gradle group `io.github.xxfast`, Marketplace name "T3 Code Client"
+  (2026-12-15: T3 Tools never answered about plain "T3 Code", which would read as the official
+  plugin next to two other T3 listings. Rename if they ever okay it, the ID stays).
 - Native Kotlin client, UI in Jewel (Compose for the IntelliJ Platform). Not a JCEF wrapper, except as an
   escape hatch for views not worth owning.
 - Two Gradle modules when the code lands: `:protocol` (plain Kotlin, no IDE dependency, `explicitApi()`)
@@ -221,7 +223,7 @@ Hard-won, so recorded here rather than rediscovered.
 - Upstream preview tags aren't a linear history. `v0.1.1-preview.20261021.3449` isn't a
   descendant of `.20261019.3339`, and it dropped remote delegation (`delegatedFrom`, `linkOrigin`,
   the `link_request` item). Bumping can remove fields as well as add them; diff the schema first.
-- Contracts pin upstream's stable releases (`vX.Y.Z`, `v0.1.11` since 2026-11-23), not previews
+- Contracts pin upstream's stable releases (`vX.Y.Z`, `v0.1.16` since 2026-12-15), not previews
   or nightlies. The desktop's default update channel is stable, so that's what users run;
   nightlies ship several times a day and their schemas churn. The drift job tracks the newest
   stable tag too. Nightly users still work through `ignoreUnknownKeys` and the generic renderer.
